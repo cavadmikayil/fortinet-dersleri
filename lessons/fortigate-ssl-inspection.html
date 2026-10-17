@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>SSL/SSH Inspection — Fortinet Dərsləri</title>
+    <meta name="description" content="Certificate və deep inspection, CA sertifikatının paylanması, istisnalar, inbound server qoruması və tipik problemlər.">
+    <link rel="canonical" href="https://cavadmikayil.github.io/fortinet-dersleri/lessons/fortigate-ssl-inspection.html">
+    <meta name="theme-color" content="#0a0a0a">
+    <meta name="author" content="Cavad Mikayil">
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="../assets/favicon-32.png" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Fortinet Dərsləri">
+    <meta property="og:locale" content="az_AZ">
+    <meta property="og:title" content="SSL/SSH Inspection — Fortinet Dərsləri">
+    <meta property="og:description" content="Certificate və deep inspection, CA sertifikatının paylanması, istisnalar, inbound server qoruması və tipik problemlər.">
+    <meta property="og:url" content="https://cavadmikayil.github.io/fortinet-dersleri/lessons/fortigate-ssl-inspection.html">
+    <meta property="og:image" content="https://cavadmikayil.github.io/fortinet-dersleri/assets/og.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="../assets/fonts.css">
+    <link rel="stylesheet" href="../assets/theme.css">
+    <link rel="stylesheet" href="../assets/lesson.css">
+    <link rel="stylesheet" href="../assets/site.css">
+    <link rel="stylesheet" href="../assets/tailwind.css">
+</head>
+<body class="antialiased">
+
+    <header class="lesson-header" data-site-header>
+        <div class="lesson-header-inner">
+            <div class="lesson-head-title">
+                <a href="../index.html#fortigate" class="lesson-back" title="Bütün dərslər"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-left"></use></svg></a>
+                <h1><svg class="icon text-amber-600" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#lock-keyhole"></use></svg> SSL/SSH Inspection</h1>
+                <span class="lesson-badge">FortiGate · 9-ci dərs</span>
+            </div>
+            <nav class="lesson-nav" aria-label="Dərsin bölmələri">
+                <a href="#intro" class="nav-link">Giriş</a>
+                <a href="#modes" class="nav-link">İki rejim</a>
+                <a href="#ca" class="nav-link">CA sertifikatı</a>
+                <a href="#exempt" class="nav-link">İstisnalar</a>
+                <a href="#inbound" class="nav-link">Serverin qorunması</a>
+                <a href="#trouble" class="nav-link">Problemlər</a>
+                <a href="../quiz.html?t=sslinsp" class="nav-link nav-quiz"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#notebook-pen"></use></svg> Quiz</a>
+                <button class="theme-toggle-btn" aria-label="Tema dəyiş"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#moon"></use></svg></button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 sm:px-6 py-8 max-w-6xl">
+        <section id="intro" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#lock-keyhole"></use></svg> Giriş: Şifrəli Trafik Kor Nöqtədir</h2>
+            <p class="lead">
+                İnternet trafikinin böyük əksəriyyəti HTTPS-dir. Şifrəni açmadan FortiGate yalnız <strong>kimə</strong> qoşulduğunuzu görür,
+                <strong>nə</strong> yüklədiyinizi yox. Zərərli proqramlar da məhz HTTPS ilə gəlir. <strong>SSL/SSH Inspection</strong> profili
+                FortiGate-in şifrəli trafikə nə qədər dərindən baxacağını müəyyən edir.
+            </p>
+        </section>
+
+        <section id="modes" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#git-compare"></use></svg> 1. Certificate Inspection və Deep Inspection</h2>
+            <div class="card-grid mb-6">
+                <div class="info-card"><h3><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#badge-check"></use></svg> certificate-inspection</h3><p class="text-neutral-700">Şifrə açılmır. FortiGate TLS əl sıxışmasındakı <strong>SNI</strong> və server sertifikatına baxır. Web filter domen/kateqoriya səviyyəsində işləyir; AV və tam URL yoxlaması işləmir. Klientlərdə heç bir dəyişiklik lazım deyil.</p></div>
+                <div class="info-card accent"><h3><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#scan-eye"></use></svg> deep-inspection</h3><p class="text-neutral-700">FortiGate sessiyanı ortada açır (man-in-the-middle): server ilə öz TLS sessiyasını qurur, klientə isə saytın sertifikatını <strong>öz CA-sı ilə yenidən imzalayıb</strong> göstərir. AV, IPS, DLP və tam URL filtri bütün trafikdə işləyir.</p></div>
+            </div>
+            <div class="code-block no-copy">
+                <pre><code>  Klient  ──TLS (FortiGate CA ilə imzalanmış sertifikat)──►  FortiGate  ──TLS (saytın əsl sertifikatı)──►  Server
+                                                        ▲
+                                         burada trafik açıq görünür: AV, IPS, web filter</code></pre>
+            </div>
+            <div class="code-block">
+                <pre><code>config firewall ssl-ssh-profile
+    edit "DEEP-CORP"
+        config https
+            set ports 443
+            set status deep-inspection
+        end
+        set server-cert-mode re-sign
+        set caname "Fortinet_CA_SSL"
+        set untrusted-caname "Fortinet_CA_Untrusted"
+    next
+end</code></pre>
+                <p class="code-note">Hazır profillər: <code>certificate-inspection</code> və <code>deep-inspection</code>. Öz profilinizi yaradıb istisnaları ona əlavə etmək daha rahatdır.</p>
+            </div>
+        </section>
+
+        <section id="ca" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#file-key"></use></svg> 2. CA Sertifikatını Klientlərə Paylamaq</h2>
+            <p class="lead">Deep inspection-da brauzer FortiGate-in imzaladığı sertifikata yalnız <strong>CA sertifikatı etibarlı siyahıdadırsa</strong> güvənir. Əks halda hər saytda xəbərdarlıq çıxır.</p>
+            <ol class="steps max-w-3xl mx-auto mb-6">
+                <li><p class="text-neutral-700">FortiGate-dən CA sertifikatını yükləyin (System → Certificates və ya SSL/SSH Inspection profilində "Download").</p></li>
+                <li><p class="text-neutral-700">Domen kompüterlərinə <strong>Group Policy</strong> ilə "Trusted Root Certification Authorities"-ə paylayın; domendə olmayan cihazlara MDM ilə.</p></li>
+                <li><p class="text-neutral-700">Firefox öz sertifikat bazasını istifadə edə bilər — "security.enterprise_roots.enabled" siyasəti ilə Windows bazasına güvənməsini təmin edin.</p></li>
+            </ol>
+            <div class="note-box">
+                <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#lightbulb"></use></svg>
+                <p class="text-neutral-800"><strong>Best practice:</strong> defolt <code>Fortinet_CA_SSL</code> əvəzinə şirkətin daxili PKI-si (məs. Active Directory Certificate Services) tərəfindən verilmiş <strong>subordinate CA</strong> sertifikatını FortiGate-ə yükləyin — domen kompüterləri ona artıq güvənir.</p>
+            </div>
+        </section>
+
+        <section id="exempt" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-slash"></use></svg> 3. İstisnalar (Exemptions)</h2>
+            <div class="feature-grid mb-6">
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#landmark"></use></svg><p class="text-neutral-700"><strong>Məxfilik və qanun:</strong> bank, səhiyyə kateqoriyalarını açmamaq çox şirkətdə hüquqi tələbdir. İstifadəçiləri trafikin yoxlandığı barədə siyasətlə məlumatlandırın.</p></div>
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#pin"></use></svg><p class="text-neutral-700"><strong>Certificate pinning:</strong> bəzi tətbiqlər yalnız öz sertifikatını qəbul edir və inspection zamanı işləmir — onları istisnaya əlavə edin.</p></div>
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#globe"></use></svg><p class="text-neutral-700"><strong>Etibarlı xidmətlər:</strong> FortiGuard-ın hazır siyahısı və ISDB obyektləri (məs. əməliyyat sistemi yeniləmələri) istisna kimi seçilə bilər.</p></div>
+            </div>
+            <p class="text-neutral-700">GUI: SSL/SSH Inspection profili → <strong>Exempt from SSL Inspection</strong>: Web kateqoriyaları (Finance and Banking, Health and Wellness), adreslər, ISDB.</p>
+        </section>
+
+        <section id="inbound" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#server"></use></svg> 4. Daxili Serveri Qorumaq (Inbound)</h2>
+            <p class="lead">İnternetdən öz web serverinizə gələn HTTPS trafikini yoxlamaq üçün <strong>"Protecting SSL Server"</strong> rejimi istifadə olunur: serverin öz sertifikatı və açarı FortiGate-ə yüklənir.</p>
+            <div class="code-block">
+                <pre><code>config firewall ssl-ssh-profile
+    edit "INBOUND-WEB"
+        set server-cert-mode replace
+        set server-cert "portal.example.az"
+        config https
+            set ports 443
+            set status deep-inspection
+        end
+    next
+end</code></pre>
+                <p class="code-note">Bu profil VIP policy-sinə IPS ilə birlikdə qoşulur — IPS şifrəli exploit-ləri də görə bilir.</p>
+            </div>
+        </section>
+
+        <section id="trouble" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#wrench"></use></svg> 5. Tez-tez Rast Gəlinən Problemlər</h2>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead><tr><th>Simptom</th><th>Səbəb və həll</th></tr></thead>
+                    <tbody>
+                        <tr><td>Hər saytda sertifikat xəbərdarlığı</td><td>CA sertifikatı klientdə etibarlı deyil — GPO/MDM ilə paylayın</td></tr>
+                        <tr><td>Bir tətbiq (Teams, bank proqramı) qoşulmur</td><td>Certificate pinning — həmin domen/ISDB-ni istisnaya əlavə edin</td></tr>
+                        <tr><td>Sürət kəskin düşdü, CPU yüksəkdir</td><td>Modelin SSL inspection gücü azdır — yalnız lazım olan trafikə tətbiq edin, istisnaları genişləndirin</td></tr>
+                        <tr><td>Bəzi saytlar inspection-dan yan keçir</td><td>Brauzer HTTP/3 (QUIC, UDP 443) istifadə edir — çox şirkət QUIC-i bloklayır ki, brauzer TCP-yə keçsin</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="note-box mt-6">
+                <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#triangle-alert"></use></svg>
+                <p class="text-neutral-800">Deep inspection-ı birdən bütün şirkətə tətbiq etməyin: əvvəlcə IT qrupu üçün ayrıca policy, sonra pilot şöbə, sonra hamı. Hər mərhələdə işləməyən tətbiqləri istisnaya əlavə edin.</p>
+            </div>
+        </section>
+
+
+        <section class="section-card lesson-end" data-lesson="lessons/fortigate-ssl-inspection.html">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#flag"></use></svg> Dərsi bitirdiniz?</h2>
+            <p class="lead">Dərsi oxumusunuzsa qeyd edin — irəliləyişiniz Ana Səhifədə görünür. Sonra 6 sualdan ibarət testlə özünüzü yoxlayın.</p>
+            <div class="lesson-end-actions">
+                <button type="button" class="done-btn" data-href="lessons/fortigate-ssl-inspection.html" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-dot"></use></svg> <span>Oxudum</span></button>
+                <a class="btn-primary" href="../quiz.html?t=sslinsp"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#notebook-pen"></use></svg> Mövzu testi</a>
+            </div>
+            <nav class="pager" aria-label="Dərslər arasında keçid"><a class="pager-link" href="fortigate-security-profiles.html"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-left"></use></svg> <span><small>Əvvəlki dərs</small>Security Profiles: AV, Web Filter, App Control, IPS</span></a><a class="pager-link next" href="fortigate-authentication.html"><span><small>Növbəti dərs</small>İstifadəçilər və Autentifikasiya: LDAP, RADIUS, FSSO</span> <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-right"></use></svg></a></nav>
+        </section>
+    </main>
+
+    <footer class="brand-footer">
+        <div class="brand-footer-inner">
+            <div class="brand-footer-top">
+                <div>
+                    <a href="../index.html" class="brand-footer-name"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#shield-check"></use></svg> Fortinet Dərsləri</a>
+                    <p class="brand-footer-tagline">Cavad Mikayil — IT Director, IT Instructor, Network Security Engineer · PCNSA · FCP · Security+ · 2xCCNA</p>
+                </div>
+                <nav class="brand-footer-links" aria-label="Footer keçidləri">
+                    <a href="../index.html">Ana Səhifə</a>
+                    <a href="../quiz.html">Quiz</a>
+                    <a href="../cli.html">CLI Arayışı</a>
+                    <a href="https://portal.cavadmikayil.com/" target="_blank" rel="noopener">Təlim Portalı</a>
+                </nav>
+            </div>
+            <div class="brand-footer-social-wrap">
+                <div class="brand-footer-social" aria-label="Sosial şəbəkələr">
+                    <a href="https://youtube.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="YouTube kanalı" aria-label="YouTube kanalı"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-youtube"></use></svg></a>
+                    <a href="https://az.linkedin.com/in/cavad-mikayil-0a8153212" target="_blank" rel="noopener noreferrer" title="LinkedIn" aria-label="LinkedIn"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-linkedin-in"></use></svg></a>
+                    <a href="https://instagram.com/cavadmikayil.com_" target="_blank" rel="noopener noreferrer" title="Instagram" aria-label="Instagram"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-instagram"></use></svg></a>
+                    <a href="https://t.me/cavadmikayil" target="_blank" rel="noopener noreferrer" title="Telegram" aria-label="Telegram"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-telegram"></use></svg></a>
+                    <a href="https://tiktok.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="TikTok" aria-label="TikTok"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-tiktok"></use></svg></a>
+                    <a href="https://cavadmikayil.com" target="_blank" rel="noopener noreferrer" title="Blog sayt" aria-label="Blog sayt"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#globe"></use></svg></a>
+                    <a href="mailto:info@cavadmikayil.com" title="Email" aria-label="Email"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#mail"></use></svg></a>
+                </div>
+            </div>
+            <p class="brand-footer-disclaimer">Fortinet, FortiGate, FortiManager, FortiAnalyzer və digər məhsul adları Fortinet, Inc. şirkətinin ticarət nişanlarıdır. Bu sayt müstəqil təhsil resursudur və Fortinet ilə rəsmi əlaqəsi yoxdur.</p>
+            <p class="brand-footer-copy">&copy; 2026 <strong>Cavad Mikayil</strong>. Bütün hüquqlar qorunur.</p>
+        </div>
+    </footer>
+
+    <script src="../assets/lesson.js"></script>
+    <script src="../assets/theme.js"></script>
+</body>
+</html>

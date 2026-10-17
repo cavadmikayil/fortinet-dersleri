@@ -1,0 +1,52 @@
+    <section class="hero">
+        <div class="hero-inner">
+            <span class="hero-eyebrow">{{i:shield-check}} Azərbaycan dilində pulsuz dərslər</span>
+            <h1><span>Fortinet</span> Dərsləri</h1>
+            <p>FortiGate firewall-dan FortiManager və FortiAnalyzer-ə qədər Fortinet məhsullarını sıfırdan öyrənin: real CLI nümunələri, addım-addım konfiqurasiya, troubleshooting və hər dərsin sonunda izahlı test.</p>
+            <div class="hero-chips">
+                <span>FortiGate</span><span>FortiManager</span><span>FortiAnalyzer</span><span>FortiClient EMS</span><span>FortiSwitch və FortiAP</span><span>FortiAuthenticator</span>
+            </div>
+        </div>
+    </section>
+
+    <main class="wrap">
+        <div class="stat-row">
+            <div class="stat-tile"><span class="stat-icon">{{i:book-open}}</span><div class="flex-1"><p class="lbl">Oxunmuş dərslər</p><p class="num" id="stat-done">0</p><div class="stat-bar"><i id="stat-done-bar"></i></div></div></div>
+            <div class="stat-tile"><span class="stat-icon">{{i:list-checks}}</span><div class="flex-1"><p class="lbl">Test verilmiş dərslər</p><p class="num" id="stat-tests">0</p><div class="stat-bar"><i id="stat-tests-bar"></i></div></div></div>
+            <div class="stat-tile"><span class="stat-icon">{{i:trophy}}</span><div><p class="lbl">Orta nəticə</p><p class="num" id="stat-avg">—</p></div></div>
+            <div class="stat-tile"><span class="stat-icon">{{i:notebook-pen}}</span><div><p class="lbl">İzahlı test sualı</p><p class="num" id="stat-q">0</p></div></div>
+        </div>
+
+        <div class="next-panel" id="next-panel">
+            <div>
+                <p class="panel-label">{{i:play}} <span id="next-label">Növbəti dərs</span></p>
+                <h3 id="next-title">—</h3>
+                <p id="next-desc"></p>
+            </div>
+            <div class="flex flex-wrap gap-3">
+                <a class="btn-primary" id="next-go" href="index.html">Dərsə başla {{i:arrow-right}}</a>
+                <a class="btn-secondary" id="next-quiz" href="quiz.html">{{i:notebook-pen}} Mövzu testi</a>
+            </div>
+        </div>
+
+        <h2 class="block-title" id="dersler">{{i:book-open}} Dərslər</h2>
+        <p class="block-sub">Dərslər tövsiyə olunan ardıcıllıqla düzülüb. Oxuduğunuz dərsi "Oxudum" ilə qeyd edin — irəliləyiş yalnız bu brauzerdə saxlanılır.</p>
+        <div class="toolbar">
+            <label class="search-box">
+                {{i:search}}
+                <span class="sr-only">Dərs axtar</span>
+                <input id="search" class="field" type="search" placeholder="Axtar: SD-WAN, IPsec, ADOM, HA..." autocomplete="off">
+            </label>
+            <span id="result-count" class="text-sm text-neutral-600" aria-live="polite"></span>
+        </div>
+        <div id="chips" class="chip-row" role="group" aria-label="Kateqoriyalar"></div>
+        <div id="lesson-list"></div>
+
+        <div class="about-card">
+            <span class="about-icon">{{i:user-round}}</span>
+            <div>
+                <h3>Müəllif: Cavad Mikayil</h3>
+                <p>IT Director, IT Instructor və Network Security Engineer. PCNSA, FCP, Security+, 2xCCNA, AZ-900 sertifikatları. Dərslər real layihə təcrübəsi əsasında hazırlanıb. Digər IT dərsləri üçün <a href="https://portal.cavadmikayil.com/" target="_blank" rel="noopener">Cavad Mikayil Təlim Portalı</a>na, video dərslər üçün <a href="https://youtube.com/@cavadmikayil" target="_blank" rel="noopener">YouTube kanalı</a>na baxın.</p>
+            </div>
+        </div>
+    </main>

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>FortiClient və EMS: Endpoint İdarəetməsi — Fortinet Dərsləri</title>
+    <meta name="description" content="FortiClient növləri, EMS server, endpoint profilləri, Security Fabric inteqrasiyası, ZTNA tag-ları və troubleshooting.">
+    <link rel="canonical" href="https://cavadmikayil.github.io/fortinet-dersleri/lessons/forticlient-ems.html">
+    <meta name="theme-color" content="#0a0a0a">
+    <meta name="author" content="Cavad Mikayil">
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="../assets/favicon-32.png" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Fortinet Dərsləri">
+    <meta property="og:locale" content="az_AZ">
+    <meta property="og:title" content="FortiClient və EMS: Endpoint İdarəetməsi — Fortinet Dərsləri">
+    <meta property="og:description" content="FortiClient növləri, EMS server, endpoint profilləri, Security Fabric inteqrasiyası, ZTNA tag-ları və troubleshooting.">
+    <meta property="og:url" content="https://cavadmikayil.github.io/fortinet-dersleri/lessons/forticlient-ems.html">
+    <meta property="og:image" content="https://cavadmikayil.github.io/fortinet-dersleri/assets/og.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="../assets/fonts.css">
+    <link rel="stylesheet" href="../assets/theme.css">
+    <link rel="stylesheet" href="../assets/lesson.css">
+    <link rel="stylesheet" href="../assets/site.css">
+    <link rel="stylesheet" href="../assets/tailwind.css">
+</head>
+<body class="antialiased">
+
+    <header class="lesson-header" data-site-header>
+        <div class="lesson-header-inner">
+            <div class="lesson-head-title">
+                <a href="../index.html#access" class="lesson-back" title="Bütün dərslər"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-left"></use></svg></a>
+                <h1><svg class="icon text-amber-600" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#laptop"></use></svg> FortiClient və EMS: Endpoint İdarəetməsi</h1>
+                <span class="lesson-badge">Access · 1-ci dərs</span>
+            </div>
+            <nav class="lesson-nav" aria-label="Dərsin bölmələri">
+                <a href="#intro" class="nav-link">Giriş</a>
+                <a href="#editions" class="nav-link">FortiClient növləri</a>
+                <a href="#ems" class="nav-link">EMS</a>
+                <a href="#profiles" class="nav-link">Profillər</a>
+                <a href="#fabric" class="nav-link">Fabric inteqrasiyası</a>
+                <a href="#ztna" class="nav-link">ZTNA</a>
+                <a href="#ops" class="nav-link">Əməliyyat</a>
+                <a href="#videos" class="nav-link">Video</a>
+                <a href="../quiz.html?t=ems" class="nav-link nav-quiz"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#notebook-pen"></use></svg> Quiz</a>
+                <button class="theme-toggle-btn" aria-label="Tema dəyiş"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#moon"></use></svg></button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 sm:px-6 py-8 max-w-6xl">
+        <section id="intro" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#laptop"></use></svg> Giriş: Firewall-dan Kənarda Qalan Cihazlar</h2>
+            <p class="lead">
+                Noutbuklar ofisdən çıxır, evdən, kafedən, hoteldən işləyir. FortiGate yalnız onun üzərindən keçən trafiki görür.
+                <strong>FortiClient</strong> endpoint-də işləyən agentdir: VPN, web filter, vulnerability scan və ZTNA verir.
+                <strong>FortiClient EMS</strong> (Endpoint Management Server) isə yüzlərlə FortiClient-i mərkəzdən idarə edir.
+            </p>
+            <div class="card-grid">
+                <div class="info-card accent"><h3><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#globe-lock"></use></svg> Remote access</h3><p class="text-neutral-700">IPsec və SSL VPN, ZTNA ilə tətbiqə əsaslanan giriş.</p></div>
+                <div class="info-card"><h3><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#shield-check"></use></svg> Endpoint qoruma</h3><p class="text-neutral-700">Web filter, vulnerability scan, application firewall, malware qoruması (lisenziyaya görə).</p></div>
+                <div class="info-card dark"><h3><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#radar"></use></svg> Görünürlük</h3><p>Hər endpoint-in OS-i, istifadəçisi, zəiflikləri və vəziyyəti Security Fabric-də görünür.</p></div>
+            </div>
+        </section>
+
+        <section id="editions" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#layers"></use></svg> 1. FortiClient Növləri</h2>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead><tr><th>Versiya</th><th>Nə verir</th><th>EMS ilə idarə</th></tr></thead>
+                    <tbody>
+                        <tr><td><strong>FortiClient VPN</strong> (pulsuz)</td><td>Yalnız IPsec/SSL VPN klienti</td><td class="no">Yox</td></tr>
+                        <tr><td><strong>FortiClient (EMS lisenziyalı)</strong></td><td>VPN + telemetry + ZTNA + web filter + vulnerability scan və s.</td><td class="yes">Bəli</td></tr>
+                        <tr><td><strong>FortiClient EPP/ATP lisenziyası</strong></td><td>Üstəlik AV, sandbox inteqrasiyası, anti-ransomware</td><td class="yes">Bəli</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="note-box mt-6">
+                <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#lightbulb"></use></svg>
+                <p class="text-neutral-800">EMS ilə idarə olunan FortiClient-də istifadəçi ayarları özbaşına dəyişə bilmir — profil EMS-dən gəlir. Pulsuz VPN klientində isə hər şeyi istifadəçi özü qurur.</p>
+            </div>
+        </section>
+
+        <section id="ems" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#server"></use></svg> 2. EMS Server</h2>
+            <div class="feature-grid mb-6">
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#monitor-cog"></use></svg><p class="text-neutral-700"><strong>Quraşdırma:</strong> Windows Server üzərində (SQL Server ilə) və ya FortiClient EMS Cloud. Lisenziya endpoint sayına görədir.</p></div>
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#download"></use></svg><p class="text-neutral-700"><strong>Deployment:</strong> EMS-də hazırlanan FortiClient installer-i GPO, SCCM/Intune və ya link ilə paylanır; installer EMS ünvanını özündə saxlayır.</p></div>
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#folder-tree"></use></svg><p class="text-neutral-700"><strong>Qruplar:</strong> AD inteqrasiyası ilə endpoint-lər domen OU-larına görə qruplaşır, profillər qruplara təyin olunur.</p></div>
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#activity"></use></svg><p class="text-neutral-700"><strong>Telemetry:</strong> FortiClient EMS-ə daim vəziyyətini göndərir (defolt TCP 8013) — online/offline, OS, zəifliklər.</p></div>
+            </div>
+        </section>
+
+        <section id="profiles" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#sliders-horizontal"></use></svg> 3. Endpoint Profilləri</h2>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead><tr><th>Profil bölməsi</th><th>Nümunə</th></tr></thead>
+                    <tbody>
+                        <tr><td><strong>Remote Access</strong></td><td>Şirkət VPN tunelləri əvvəlcədən qurulur, "always-up" və ya "auto-connect" rejimi</td></tr>
+                        <tr><td><strong>Web Filter</strong></td><td>Ofisdən kənarda da kateqoriya bloklaması (FortiGuard)</td></tr>
+                        <tr><td><strong>Vulnerability Scan</strong></td><td>OS və tətbiq zəiflikləri, kritik yamaların siyahısı</td></tr>
+                        <tr><td><strong>Malware Protection</strong></td><td>Real vaxtda AV, anti-ransomware, USB cihaz nəzarəti (lisenziyaya görə)</td></tr>
+                        <tr><td><strong>System Settings</strong></td><td>FortiClient-in silinməsini və ya söndürülməsini parolla qorumaq</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="fabric" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#workflow"></use></svg> 4. Security Fabric İnteqrasiyası</h2>
+            <ol class="steps max-w-3xl mx-auto mb-6">
+                <li><p class="text-neutral-700">FortiGate-də <strong>Security Fabric → Fabric Connectors → FortiClient EMS</strong> connector-u yaradın.</p></li>
+                <li><p class="text-neutral-700">EMS-də FortiGate-i <strong>Fabric Devices</strong> bölməsində authorize edin; sertifikatları təsdiqləyin.</p></li>
+                <li><p class="text-neutral-700">FortiGate EMS-dən endpoint məlumatlarını və <strong>ZTNA tag</strong>-larını alır.</p></li>
+            </ol>
+            <div class="code-block">
+                <pre><code>config endpoint-control fctems
+    edit 1
+        set status enable
+        set name "EMS"
+        set server "10.0.0.30"
+    next
+end</code></pre>
+                <p class="code-note">Bağlantıdan sonra FortiGate-də <strong>Dashboard → FortiClient</strong> görünür və kompromis olunmuş endpoint-i bir kliklə karantinə almaq mümkündür (EMS vasitəsilə).</p>
+            </div>
+        </section>
+
+        <section id="ztna" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#fingerprint"></use></svg> 5. ZTNA — Zero Trust Network Access</h2>
+            <p class="lead">VPN istifadəçini bütün şəbəkəyə buraxır. <strong>ZTNA</strong> isə hər tətbiqə girişi ayrıca yoxlayır: <strong>kim</strong> (istifadəçi), <strong>hansı cihazdan</strong> (EMS sertifikatı) və <strong>cihaz hansı vəziyyətdədir</strong> (ZTNA tag).</p>
+            <div class="feature-grid mb-6">
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#tags"></use></svg><p class="text-neutral-700"><strong>ZTNA tag-ları:</strong> EMS-də qaydalar — "domain-joined", "AV aktivdir", "Windows yamaları tamdır", "kritik zəiflik yoxdur".</p></div>
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#file-key"></use></svg><p class="text-neutral-700"><strong>Cihaz sertifikatı:</strong> EMS hər FortiClient-ə sertifikat verir; FortiGate cihazı bununla tanıyır.</p></div>
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#door-open"></use></svg><p class="text-neutral-700"><strong>Access proxy:</strong> FortiGate tətbiqin qarşısında proxy kimi dayanır və yalnız şərtlərə uyğun cihazı buraxır.</p></div>
+            </div>
+            <div class="note-box">
+                <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#lightbulb"></use></svg>
+                <p class="text-neutral-800">Nümunə: "ERP sisteminə yalnız domen-joined, AV-si işləyən və kritik zəifliyi olmayan noutbukdan giriş". Noutbukda AV söndürülən kimi tag itir və giriş avtomatik bağlanır.</p>
+            </div>
+        </section>
+
+        <section id="ops" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#wrench"></use></svg> 6. Əməliyyat və Troubleshooting</h2>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead><tr><th>Problem</th><th>Yoxlayın</th></tr></thead>
+                    <tbody>
+                        <tr><td>Endpoint EMS-də görünmür</td><td>FortiClient EMS ünvanına qoşulubmu (About → Zero Trust Telemetry), TCP 8013 açıqdırmı</td></tr>
+                        <tr><td>Profil tətbiq olunmur</td><td>Endpoint doğru qrupdadırmı, profil həmin qrupa təyin olunubmu</td></tr>
+                        <tr><td>FortiGate tag-ları görmür</td><td>Fabric connector statusu, EMS-də FortiGate authorize olunubmu, sertifikat etibarlıdırmı</td></tr>
+                        <tr><td>VPN qoşulmur</td><td>FortiClient diaqnostika logları; FortiGate-də <code>diagnose debug application sslvpn -1</code> və ya IKE debug</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="videos" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-youtube"></use></svg> Video Dərslər</h2>
+            <p class="lead">Mövzunu praktikada görmək üçün müəllifin YouTube kanalındakı video dərslər (yeni pəncərədə açılır).</p>
+            <div class="video-list">
+                <a class="video-link" href="https://www.youtube.com/watch?v=571ssn50Nzo" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-play"></use></svg><span>Fortigate Firewall 17 - Forticlient ilə VPN qoşulmaq</span><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#external-link"></use></svg></a>
+                <a class="video-link" href="https://www.youtube.com/watch?v=Rcr2y5z_FRI" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-play"></use></svg><span>Fortigate Firewall 31 - Remote Access VPN üzərindən LAN şəbəkəyə Forticlient ilə qoşul</span><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#external-link"></use></svg></a>
+            </div>
+        </section>
+
+        <section class="section-card lesson-end" data-lesson="lessons/forticlient-ems.html">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#flag"></use></svg> Dərsi bitirdiniz?</h2>
+            <p class="lead">Dərsi oxumusunuzsa qeyd edin — irəliləyişiniz Ana Səhifədə görünür. Sonra 6 sualdan ibarət testlə özünüzü yoxlayın.</p>
+            <div class="lesson-end-actions">
+                <button type="button" class="done-btn" data-href="lessons/forticlient-ems.html" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-dot"></use></svg> <span>Oxudum</span></button>
+                <a class="btn-primary" href="../quiz.html?t=ems"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#notebook-pen"></use></svg> Mövzu testi</a>
+            </div>
+            <nav class="pager" aria-label="Dərslər arasında keçid"><a class="pager-link" href="fortianalyzer.html"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-left"></use></svg> <span><small>Əvvəlki dərs</small>FortiAnalyzer: Loglar, Hesabatlar və SOC</span></a><a class="pager-link next" href="fortiswitch-fortiap.html"><span><small>Növbəti dərs</small>FortiSwitch və FortiAP: FortiLink və Wireless Controller</span> <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-right"></use></svg></a></nav>
+        </section>
+    </main>
+
+    <footer class="brand-footer">
+        <div class="brand-footer-inner">
+            <div class="brand-footer-top">
+                <div>
+                    <a href="../index.html" class="brand-footer-name"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#shield-check"></use></svg> Fortinet Dərsləri</a>
+                    <p class="brand-footer-tagline">Cavad Mikayil — IT Director, IT Instructor, Network Security Engineer · PCNSA · FCP · Security+ · 2xCCNA</p>
+                </div>
+                <nav class="brand-footer-links" aria-label="Footer keçidləri">
+                    <a href="../index.html">Ana Səhifə</a>
+                    <a href="../quiz.html">Quiz</a>
+                    <a href="../cli.html">CLI Arayışı</a>
+                    <a href="https://portal.cavadmikayil.com/" target="_blank" rel="noopener">Təlim Portalı</a>
+                </nav>
+            </div>
+            <div class="brand-footer-social-wrap">
+                <div class="brand-footer-social" aria-label="Sosial şəbəkələr">
+                    <a href="https://youtube.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="YouTube kanalı" aria-label="YouTube kanalı"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-youtube"></use></svg></a>
+                    <a href="https://az.linkedin.com/in/cavad-mikayil-0a8153212" target="_blank" rel="noopener noreferrer" title="LinkedIn" aria-label="LinkedIn"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-linkedin-in"></use></svg></a>
+                    <a href="https://instagram.com/cavadmikayil.com_" target="_blank" rel="noopener noreferrer" title="Instagram" aria-label="Instagram"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-instagram"></use></svg></a>
+                    <a href="https://t.me/cavadmikayil" target="_blank" rel="noopener noreferrer" title="Telegram" aria-label="Telegram"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-telegram"></use></svg></a>
+                    <a href="https://tiktok.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="TikTok" aria-label="TikTok"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-tiktok"></use></svg></a>
+                    <a href="https://cavadmikayil.com" target="_blank" rel="noopener noreferrer" title="Blog sayt" aria-label="Blog sayt"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#globe"></use></svg></a>
+                    <a href="mailto:info@cavadmikayil.com" title="Email" aria-label="Email"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#mail"></use></svg></a>
+                </div>
+            </div>
+            <p class="brand-footer-disclaimer">Fortinet, FortiGate, FortiManager, FortiAnalyzer və digər məhsul adları Fortinet, Inc. şirkətinin ticarət nişanlarıdır. Bu sayt müstəqil təhsil resursudur və Fortinet ilə rəsmi əlaqəsi yoxdur.</p>
+            <p class="brand-footer-copy">&copy; 2026 <strong>Cavad Mikayil</strong>. Bütün hüquqlar qorunur.</p>
+        </div>
+    </footer>
+
+    <script src="../assets/lesson.js"></script>
+    <script src="../assets/theme.js"></script>
+</body>
+</html>

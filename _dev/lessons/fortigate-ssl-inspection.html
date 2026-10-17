@@ -1,0 +1,98 @@
+<!--PAGE title="SSL/SSH Inspection" icon="lock-keyhole" nav="intro:Giriş|modes:İki rejim|ca:CA sertifikatı|exempt:İstisnalar|inbound:Serverin qorunması|trouble:Problemlər"-->
+        <section id="intro" class="section-card">
+            <h2 class="section-title">{{i:lock-keyhole}} Giriş: Şifrəli Trafik Kor Nöqtədir</h2>
+            <p class="lead">
+                İnternet trafikinin böyük əksəriyyəti HTTPS-dir. Şifrəni açmadan FortiGate yalnız <strong>kimə</strong> qoşulduğunuzu görür,
+                <strong>nə</strong> yüklədiyinizi yox. Zərərli proqramlar da məhz HTTPS ilə gəlir. <strong>SSL/SSH Inspection</strong> profili
+                FortiGate-in şifrəli trafikə nə qədər dərindən baxacağını müəyyən edir.
+            </p>
+        </section>
+
+        <section id="modes" class="section-card">
+            <h2 class="section-title">{{i:git-compare}} 1. Certificate Inspection və Deep Inspection</h2>
+            <div class="card-grid mb-6">
+                <div class="info-card"><h3>{{i:badge-check}} certificate-inspection</h3><p class="text-neutral-700">Şifrə açılmır. FortiGate TLS əl sıxışmasındakı <strong>SNI</strong> və server sertifikatına baxır. Web filter domen/kateqoriya səviyyəsində işləyir; AV və tam URL yoxlaması işləmir. Klientlərdə heç bir dəyişiklik lazım deyil.</p></div>
+                <div class="info-card accent"><h3>{{i:scan-eye}} deep-inspection</h3><p class="text-neutral-700">FortiGate sessiyanı ortada açır (man-in-the-middle): server ilə öz TLS sessiyasını qurur, klientə isə saytın sertifikatını <strong>öz CA-sı ilə yenidən imzalayıb</strong> göstərir. AV, IPS, DLP və tam URL filtri bütün trafikdə işləyir.</p></div>
+            </div>
+            <div class="code-block no-copy">
+                <pre><code>  Klient  ──TLS (FortiGate CA ilə imzalanmış sertifikat)──►  FortiGate  ──TLS (saytın əsl sertifikatı)──►  Server
+                                                        ▲
+                                         burada trafik açıq görünür: AV, IPS, web filter</code></pre>
+            </div>
+            <div class="code-block">
+                <pre><code>config firewall ssl-ssh-profile
+    edit "DEEP-CORP"
+        config https
+            set ports 443
+            set status deep-inspection
+        end
+        set server-cert-mode re-sign
+        set caname "Fortinet_CA_SSL"
+        set untrusted-caname "Fortinet_CA_Untrusted"
+    next
+end</code></pre>
+                <p class="code-note">Hazır profillər: <code>certificate-inspection</code> və <code>deep-inspection</code>. Öz profilinizi yaradıb istisnaları ona əlavə etmək daha rahatdır.</p>
+            </div>
+        </section>
+
+        <section id="ca" class="section-card">
+            <h2 class="section-title">{{i:file-key}} 2. CA Sertifikatını Klientlərə Paylamaq</h2>
+            <p class="lead">Deep inspection-da brauzer FortiGate-in imzaladığı sertifikata yalnız <strong>CA sertifikatı etibarlı siyahıdadırsa</strong> güvənir. Əks halda hər saytda xəbərdarlıq çıxır.</p>
+            <ol class="steps max-w-3xl mx-auto mb-6">
+                <li><p class="text-neutral-700">FortiGate-dən CA sertifikatını yükləyin (System → Certificates və ya SSL/SSH Inspection profilində "Download").</p></li>
+                <li><p class="text-neutral-700">Domen kompüterlərinə <strong>Group Policy</strong> ilə "Trusted Root Certification Authorities"-ə paylayın; domendə olmayan cihazlara MDM ilə.</p></li>
+                <li><p class="text-neutral-700">Firefox öz sertifikat bazasını istifadə edə bilər — "security.enterprise_roots.enabled" siyasəti ilə Windows bazasına güvənməsini təmin edin.</p></li>
+            </ol>
+            <div class="note-box">
+                {{i:lightbulb}}
+                <p class="text-neutral-800"><strong>Best practice:</strong> defolt <code>Fortinet_CA_SSL</code> əvəzinə şirkətin daxili PKI-si (məs. Active Directory Certificate Services) tərəfindən verilmiş <strong>subordinate CA</strong> sertifikatını FortiGate-ə yükləyin — domen kompüterləri ona artıq güvənir.</p>
+            </div>
+        </section>
+
+        <section id="exempt" class="section-card">
+            <h2 class="section-title">{{i:circle-slash}} 3. İstisnalar (Exemptions)</h2>
+            <div class="feature-grid mb-6">
+                <div class="feature-item">{{i:landmark}}<p class="text-neutral-700"><strong>Məxfilik və qanun:</strong> bank, səhiyyə kateqoriyalarını açmamaq çox şirkətdə hüquqi tələbdir. İstifadəçiləri trafikin yoxlandığı barədə siyasətlə məlumatlandırın.</p></div>
+                <div class="feature-item">{{i:pin}}<p class="text-neutral-700"><strong>Certificate pinning:</strong> bəzi tətbiqlər yalnız öz sertifikatını qəbul edir və inspection zamanı işləmir — onları istisnaya əlavə edin.</p></div>
+                <div class="feature-item">{{i:globe}}<p class="text-neutral-700"><strong>Etibarlı xidmətlər:</strong> FortiGuard-ın hazır siyahısı və ISDB obyektləri (məs. əməliyyat sistemi yeniləmələri) istisna kimi seçilə bilər.</p></div>
+            </div>
+            <p class="text-neutral-700">GUI: SSL/SSH Inspection profili → <strong>Exempt from SSL Inspection</strong>: Web kateqoriyaları (Finance and Banking, Health and Wellness), adreslər, ISDB.</p>
+        </section>
+
+        <section id="inbound" class="section-card">
+            <h2 class="section-title">{{i:server}} 4. Daxili Serveri Qorumaq (Inbound)</h2>
+            <p class="lead">İnternetdən öz web serverinizə gələn HTTPS trafikini yoxlamaq üçün <strong>"Protecting SSL Server"</strong> rejimi istifadə olunur: serverin öz sertifikatı və açarı FortiGate-ə yüklənir.</p>
+            <div class="code-block">
+                <pre><code>config firewall ssl-ssh-profile
+    edit "INBOUND-WEB"
+        set server-cert-mode replace
+        set server-cert "portal.example.az"
+        config https
+            set ports 443
+            set status deep-inspection
+        end
+    next
+end</code></pre>
+                <p class="code-note">Bu profil VIP policy-sinə IPS ilə birlikdə qoşulur — IPS şifrəli exploit-ləri də görə bilir.</p>
+            </div>
+        </section>
+
+        <section id="trouble" class="section-card">
+            <h2 class="section-title">{{i:wrench}} 5. Tez-tez Rast Gəlinən Problemlər</h2>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead><tr><th>Simptom</th><th>Səbəb və həll</th></tr></thead>
+                    <tbody>
+                        <tr><td>Hər saytda sertifikat xəbərdarlığı</td><td>CA sertifikatı klientdə etibarlı deyil — GPO/MDM ilə paylayın</td></tr>
+                        <tr><td>Bir tətbiq (Teams, bank proqramı) qoşulmur</td><td>Certificate pinning — həmin domen/ISDB-ni istisnaya əlavə edin</td></tr>
+                        <tr><td>Sürət kəskin düşdü, CPU yüksəkdir</td><td>Modelin SSL inspection gücü azdır — yalnız lazım olan trafikə tətbiq edin, istisnaları genişləndirin</td></tr>
+                        <tr><td>Bəzi saytlar inspection-dan yan keçir</td><td>Brauzer HTTP/3 (QUIC, UDP 443) istifadə edir — çox şirkət QUIC-i bloklayır ki, brauzer TCP-yə keçsin</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="note-box mt-6">
+                {{i:triangle-alert}}
+                <p class="text-neutral-800">Deep inspection-ı birdən bütün şirkətə tətbiq etməyin: əvvəlcə IT qrupu üçün ayrıca policy, sonra pilot şöbə, sonra hamı. Hər mərhələdə işləməyən tətbiqləri istisnaya əlavə edin.</p>
+            </div>
+        </section>
+<!--END-->

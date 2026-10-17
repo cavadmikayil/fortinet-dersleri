@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>Site-to-Site IPsec VPN — Fortinet Dərsləri</title>
+    <meta name="description" content="Route-based VPN, phase 1 və phase 2, route və policy, digər vendorlarla (Cisco ASA, MikroTik, pfSense) uyğunluq və troubleshooting.">
+    <link rel="canonical" href="https://cavadmikayil.github.io/fortinet-dersleri/lessons/fortigate-ipsec-vpn.html">
+    <meta name="theme-color" content="#0a0a0a">
+    <meta name="author" content="Cavad Mikayil">
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="../assets/favicon-32.png" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Fortinet Dərsləri">
+    <meta property="og:locale" content="az_AZ">
+    <meta property="og:title" content="Site-to-Site IPsec VPN — Fortinet Dərsləri">
+    <meta property="og:description" content="Route-based VPN, phase 1 və phase 2, route və policy, digər vendorlarla (Cisco ASA, MikroTik, pfSense) uyğunluq və troubleshooting.">
+    <meta property="og:url" content="https://cavadmikayil.github.io/fortinet-dersleri/lessons/fortigate-ipsec-vpn.html">
+    <meta property="og:image" content="https://cavadmikayil.github.io/fortinet-dersleri/assets/og.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="../assets/fonts.css">
+    <link rel="stylesheet" href="../assets/theme.css">
+    <link rel="stylesheet" href="../assets/lesson.css">
+    <link rel="stylesheet" href="../assets/site.css">
+    <link rel="stylesheet" href="../assets/tailwind.css">
+</head>
+<body class="antialiased">
+
+    <header class="lesson-header" data-site-header>
+        <div class="lesson-header-inner">
+            <div class="lesson-head-title">
+                <a href="../index.html#fortigate" class="lesson-back" title="Bütün dərslər"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-left"></use></svg></a>
+                <h1><svg class="icon text-amber-600" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#lock"></use></svg> Site-to-Site IPsec VPN</h1>
+                <span class="lesson-badge">FortiGate · 11-ci dərs</span>
+            </div>
+            <nav class="lesson-nav" aria-label="Dərsin bölmələri">
+                <a href="#intro" class="nav-link">Giriş</a>
+                <a href="#plan" class="nav-link">Planlama</a>
+                <a href="#phase1" class="nav-link">Phase 1</a>
+                <a href="#phase2" class="nav-link">Phase 2</a>
+                <a href="#routes" class="nav-link">Route və policy</a>
+                <a href="#interop" class="nav-link">Digər vendorlar</a>
+                <a href="#trouble" class="nav-link">Troubleshooting</a>
+                <a href="#videos" class="nav-link">Video</a>
+                <a href="../quiz.html?t=ipsec" class="nav-link nav-quiz"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#notebook-pen"></use></svg> Quiz</a>
+                <button class="theme-toggle-btn" aria-label="Tema dəyiş"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#moon"></use></svg></button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 sm:px-6 py-8 max-w-6xl">
+        <section id="intro" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#lock"></use></svg> Giriş: İki Ofisi İnternet Üzərindən Birləşdirmək</h2>
+            <p class="lead">
+                <strong>Site-to-site IPsec VPN</strong> mərkəzi ofis (HQ) ilə filial arasında şifrəli tunel qurur. FortiGate-də tövsiyə olunan model
+                <strong>route-based (interface mode)</strong> VPN-dir: tunel virtual interfeys kimi görünür, ona route və policy yazılır.
+            </p>
+            <div class="code-block no-copy">
+                <pre><code>  HQ LAN 10.10.0.0/16 ── FGT-HQ (203.0.113.2) ═══ IPsec tunel (internet) ═══ FGT-BRANCH (198.51.100.2) ── Filial LAN 10.20.0.0/16</code></pre>
+            </div>
+            <div class="card-grid">
+                <div class="info-card accent"><h3><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#key-round"></use></svg> Phase 1 (IKE)</h3><p class="text-neutral-700">Tərəflər bir-birini autentifikasiya edir (PSK və ya sertifikat) və idarəetmə kanalı qurur.</p></div>
+                <div class="info-card"><h3><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#lock"></use></svg> Phase 2 (IPsec SA)</h3><p class="text-neutral-700">Hansı şəbəkələrin (selector) hansı şifrələmə ilə daşınacağı razılaşdırılır.</p></div>
+                <div class="info-card dark"><h3><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#route"></use></svg> Route + Policy</h3><p>Tunel interfeysinə route və hər iki istiqamətdə firewall policy — bunlar olmadan tunel "up" olsa da trafik keçmir.</p></div>
+            </div>
+        </section>
+
+        <section id="plan" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#clipboard-list"></use></svg> 1. Planlama Cədvəli</h2>
+            <p class="lead">Hər iki tərəfdə eyni olmalı olan parametrləri əvvəlcədən yazın — xüsusilə fərqli vendorlarla.</p>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead><tr><th>Parametr</th><th>HQ</th><th>Filial</th></tr></thead>
+                    <tbody>
+                        <tr><td>Peer (remote gateway)</td><td>198.51.100.2</td><td>203.0.113.2</td></tr>
+                        <tr><td>IKE versiyası</td><td colspan="2">IKEv2</td></tr>
+                        <tr><td>Autentifikasiya</td><td colspan="2">Pre-shared key (güclü, ən azı 20 simvol) və ya sertifikat</td></tr>
+                        <tr><td>Phase 1 proposal / DH</td><td colspan="2">AES256-SHA256, DH group 14 (və ya 19/20)</td></tr>
+                        <tr><td>Phase 2 proposal / PFS</td><td colspan="2">AES256-SHA256, PFS DH 14</td></tr>
+                        <tr><td>Lokal / uzaq şəbəkə</td><td>10.10.0.0/16 → 10.20.0.0/16</td><td>10.20.0.0/16 → 10.10.0.0/16</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="note-box mt-6">
+                <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#lightbulb"></use></svg>
+                <p class="text-neutral-800">GUI-də <strong>VPN → IPsec Wizard</strong> eyni konfiqurasiyanı (phase 1, phase 2, route, policy, adres obyektləri) bir neçə addımda yaradır. Wizard-dan sonra CLI-da nəyin yarandığına baxmaq yaxşı öyrənmə üsuludur.</p>
+            </div>
+        </section>
+
+        <section id="phase1" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#key-round"></use></svg> 2. Phase 1</h2>
+            <div class="code-block">
+                <pre><code>config vpn ipsec phase1-interface
+    edit "to-BRANCH"
+        set interface "port1"
+        set ike-version 2
+        set peertype any
+        set net-device disable
+        set proposal aes256-sha256
+        set dhgrp 14
+        set remote-gw 198.51.100.2
+        set psksecret <güclü-açar>
+        set dpd on-idle
+    next
+end</code></pre>
+                <p class="code-note"><code>dpd</code> (Dead Peer Detection) qarşı tərəfin əlçatmaz olduğunu aşkarlayıb tuneli yenidən qurmağa kömək edir. NAT arxasındakı peer-lər üçün NAT-T (UDP 4500) avtomatik istifadə olunur.</p>
+            </div>
+        </section>
+
+        <section id="phase2" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#lock"></use></svg> 3. Phase 2</h2>
+            <div class="code-block">
+                <pre><code>config vpn ipsec phase2-interface
+    edit "to-BRANCH-p2"
+        set phase1name "to-BRANCH"
+        set proposal aes256-sha256
+        set dhgrp 14
+        set src-subnet 10.10.0.0 255.255.0.0
+        set dst-subnet 10.20.0.0 255.255.0.0
+        set auto-negotiate enable
+    next
+end</code></pre>
+                <p class="code-note">İki FortiGate arasında selector-ları <code>0.0.0.0/0</code> qoymaq olar — trafik route və policy ilə idarə olunur. Policy-based VPN istifadə edən başqa vendorlarla isə selector-lar <strong>dəqiq uyğun</strong> olmalıdır.</p>
+            </div>
+        </section>
+
+        <section id="routes" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#route"></use></svg> 4. Route və Policy</h2>
+            <div class="code-block">
+                <pre><code>config router static
+    edit 0
+        set dst 10.20.0.0 255.255.0.0
+        set device "to-BRANCH"
+    next
+    edit 0
+        set dst 10.20.0.0 255.255.0.0
+        set blackhole enable
+        set distance 254
+    next
+end
+
+config firewall policy
+    edit 0
+        set name "HQ-to-BRANCH"
+        set srcintf "port2"
+        set dstintf "to-BRANCH"
+        set srcaddr "NET-HQ"
+        set dstaddr "NET-BRANCH"
+        set action accept
+        set schedule "always"
+        set service "ALL"
+        set logtraffic all
+    next
+    edit 0
+        set name "BRANCH-to-HQ"
+        set srcintf "to-BRANCH"
+        set dstintf "port2"
+        set srcaddr "NET-BRANCH"
+        set dstaddr "NET-HQ"
+        set action accept
+        set schedule "always"
+        set service "ALL"
+        set logtraffic all
+    next
+end</code></pre>
+                <p class="code-note">VPN policy-lərində <strong>NAT aktiv etməyin</strong> — şəbəkələr bir-birini real IP ilə görməlidir. Service-i real ehtiyaca görə məhdudlaşdırmaq daha təhlükəsizdir.</p>
+            </div>
+        </section>
+
+        <section id="interop" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#handshake"></use></svg> 5. Digər Vendorlarla (Cisco ASA, MikroTik, pfSense, SonicWall)</h2>
+            <div class="feature-grid">
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#list-checks"></use></svg><p class="text-neutral-700"><strong>Eyni parametrlər:</strong> IKE versiyası, encryption, hash, DH group, lifetime və PFS hər iki tərəfdə eyni olmalıdır.</p></div>
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#split"></use></svg><p class="text-neutral-700"><strong>Selector-lar:</strong> çox vendor policy-based işləyir — hər lokal/uzaq şəbəkə cütü üçün ayrıca phase 2 lazım ola bilər.</p></div>
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#id-card"></use></svg><p class="text-neutral-700"><strong>Peer ID:</strong> peer NAT arxasındadırsa local/remote ID (IP və ya FQDN) uyğunluğunu yoxlayın.</p></div>
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#timer"></use></svg><p class="text-neutral-700"><strong>Lifetime:</strong> fərqli lifetime tunelin vaxtaşırı qopmasına səbəb ola bilər.</p></div>
+            </div>
+        </section>
+
+        <section id="trouble" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#stethoscope"></use></svg> 6. Troubleshooting</h2>
+            <div class="code-block">
+                <pre><code>get vpn ipsec tunnel summary
+diagnose vpn ike gateway list name to-BRANCH
+diagnose vpn tunnel list name to-BRANCH
+
+diagnose vpn ike log filter clear
+diagnose vpn ike log filter rem-addr4 198.51.100.2
+diagnose debug application ike -1
+diagnose debug console timestamp enable
+diagnose debug enable
+# ... tuneli qaldırmağa çalışın ...
+diagnose debug disable
+diagnose debug reset</code></pre>
+                <p class="code-note">FortiOS 7.0 və köhnə versiyalarda filtr əmri: <code>diagnose vpn ike log-filter dst-addr4 198.51.100.2</code>.</p>
+            </div>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead><tr><th>Simptom</th><th>Ehtimal olunan səbəb</th></tr></thead>
+                    <tbody>
+                        <tr><td>Phase 1 qalxmır</td><td>PSK səhvdir, proposal/DH uyğun deyil, UDP 500/4500 bloklanıb, peer ID uyğun deyil</td></tr>
+                        <tr><td>Phase 1 up, phase 2 down</td><td>Selector-lar və ya PFS/DH uyğun deyil</td></tr>
+                        <tr><td>Tunel up, ping getmir</td><td>Route yoxdur, policy yoxdur, policy-də NAT aktivdir, qarşı tərəfdə route/policy yoxdur</td></tr>
+                        <tr><td>Bir istiqamət işləyir, digəri yox</td><td>Qarşı tərəfdə əks istiqamətli policy və ya route çatışmır; serverin Windows firewall-u</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="videos" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-youtube"></use></svg> Video Dərslər</h2>
+            <p class="lead">Mövzunu praktikada görmək üçün müəllifin YouTube kanalındakı video dərslər (yeni pəncərədə açılır).</p>
+            <div class="video-list">
+                <a class="video-link" href="https://www.youtube.com/watch?v=ol6pOZnOyow" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-play"></use></svg><span>Fortigate Firewall 15 - IPsec VPN yaradılması</span><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#external-link"></use></svg></a>
+                <a class="video-link" href="https://www.youtube.com/watch?v=_3JQfC77sxk" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-play"></use></svg><span>Fortigate Firewall 23 - Site to Site VPN ilə 2 şəbəkəni birləşdir. HQ and Branch Office Networks</span><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#external-link"></use></svg></a>
+                <a class="video-link" href="https://www.youtube.com/watch?v=AYuIntXgx6Q" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-play"></use></svg><span>Fortigate və Cisco ASA Firewall arasında S2S VPN qurulması</span><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#external-link"></use></svg></a>
+                <a class="video-link" href="https://www.youtube.com/watch?v=QgFsEf5Kr-8" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-play"></use></svg><span>Fortigate Firewall və Mikrotik Router arasında Site to Site VPN qurulması</span><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#external-link"></use></svg></a>
+                <a class="video-link" href="https://www.youtube.com/watch?v=xUEyWE4AI9U" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-play"></use></svg><span>Fortigate və Pfsense Firewall arasında Site to Site VPN IPsec Tunnel</span><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#external-link"></use></svg></a>
+                <a class="video-link" href="https://www.youtube.com/watch?v=P61nTxzW-98" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-play"></use></svg><span>Fortigate və SonicWall Firewalllar arasında Site to site vpn qurulması, IPsec Tunnel</span><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#external-link"></use></svg></a>
+                <a class="video-link" href="https://www.youtube.com/watch?v=vcv25qbbHtk" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-play"></use></svg><span>Fortigate Automation ilə IPsec Tunnel down olanda mail almaq</span><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#external-link"></use></svg></a>
+            </div>
+        </section>
+
+        <section class="section-card lesson-end" data-lesson="lessons/fortigate-ipsec-vpn.html">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#flag"></use></svg> Dərsi bitirdiniz?</h2>
+            <p class="lead">Dərsi oxumusunuzsa qeyd edin — irəliləyişiniz Ana Səhifədə görünür. Sonra 6 sualdan ibarət testlə özünüzü yoxlayın.</p>
+            <div class="lesson-end-actions">
+                <button type="button" class="done-btn" data-href="lessons/fortigate-ipsec-vpn.html" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-dot"></use></svg> <span>Oxudum</span></button>
+                <a class="btn-primary" href="../quiz.html?t=ipsec"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#notebook-pen"></use></svg> Mövzu testi</a>
+            </div>
+            <nav class="pager" aria-label="Dərslər arasında keçid"><a class="pager-link" href="fortigate-authentication.html"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-left"></use></svg> <span><small>Əvvəlki dərs</small>İstifadəçilər və Autentifikasiya: LDAP, RADIUS, FSSO</span></a><a class="pager-link next" href="fortigate-remote-access.html"><span><small>Növbəti dərs</small>Uzaqdan Giriş: IPsec Dial-up, SSL VPN və ZTNA</span> <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-right"></use></svg></a></nav>
+        </section>
+    </main>
+
+    <footer class="brand-footer">
+        <div class="brand-footer-inner">
+            <div class="brand-footer-top">
+                <div>
+                    <a href="../index.html" class="brand-footer-name"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#shield-check"></use></svg> Fortinet Dərsləri</a>
+                    <p class="brand-footer-tagline">Cavad Mikayil — IT Director, IT Instructor, Network Security Engineer · PCNSA · FCP · Security+ · 2xCCNA</p>
+                </div>
+                <nav class="brand-footer-links" aria-label="Footer keçidləri">
+                    <a href="../index.html">Ana Səhifə</a>
+                    <a href="../quiz.html">Quiz</a>
+                    <a href="../cli.html">CLI Arayışı</a>
+                    <a href="https://portal.cavadmikayil.com/" target="_blank" rel="noopener">Təlim Portalı</a>
+                </nav>
+            </div>
+            <div class="brand-footer-social-wrap">
+                <div class="brand-footer-social" aria-label="Sosial şəbəkələr">
+                    <a href="https://youtube.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="YouTube kanalı" aria-label="YouTube kanalı"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-youtube"></use></svg></a>
+                    <a href="https://az.linkedin.com/in/cavad-mikayil-0a8153212" target="_blank" rel="noopener noreferrer" title="LinkedIn" aria-label="LinkedIn"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-linkedin-in"></use></svg></a>
+                    <a href="https://instagram.com/cavadmikayil.com_" target="_blank" rel="noopener noreferrer" title="Instagram" aria-label="Instagram"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-instagram"></use></svg></a>
+                    <a href="https://t.me/cavadmikayil" target="_blank" rel="noopener noreferrer" title="Telegram" aria-label="Telegram"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-telegram"></use></svg></a>
+                    <a href="https://tiktok.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="TikTok" aria-label="TikTok"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-tiktok"></use></svg></a>
+                    <a href="https://cavadmikayil.com" target="_blank" rel="noopener noreferrer" title="Blog sayt" aria-label="Blog sayt"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#globe"></use></svg></a>
+                    <a href="mailto:info@cavadmikayil.com" title="Email" aria-label="Email"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#mail"></use></svg></a>
+                </div>
+            </div>
+            <p class="brand-footer-disclaimer">Fortinet, FortiGate, FortiManager, FortiAnalyzer və digər məhsul adları Fortinet, Inc. şirkətinin ticarət nişanlarıdır. Bu sayt müstəqil təhsil resursudur və Fortinet ilə rəsmi əlaqəsi yoxdur.</p>
+            <p class="brand-footer-copy">&copy; 2026 <strong>Cavad Mikayil</strong>. Bütün hüquqlar qorunur.</p>
+        </div>
+    </footer>
+
+    <script src="../assets/lesson.js"></script>
+    <script src="../assets/theme.js"></script>
+</body>
+</html>

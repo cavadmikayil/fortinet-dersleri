@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>Quiz — Fortinet Dərsləri</title>
+    <meta name="description" content="Fortinet dərsləri üzrə izahlı test sualları: dərs və ya kateqoriya seçin, nəticənizi yoxlayın.">
+    <link rel="canonical" href="https://cavadmikayil.github.io/fortinet-dersleri/quiz.html">
+    <meta name="theme-color" content="#0a0a0a">
+    <meta name="author" content="Cavad Mikayil">
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Fortinet Dərsləri">
+    <meta property="og:locale" content="az_AZ">
+    <meta property="og:title" content="Quiz — Fortinet Dərsləri">
+    <meta property="og:description" content="Fortinet dərsləri üzrə izahlı test sualları: dərs və ya kateqoriya seçin, nəticənizi yoxlayın.">
+    <meta property="og:url" content="https://cavadmikayil.github.io/fortinet-dersleri/quiz.html">
+    <meta property="og:image" content="https://cavadmikayil.github.io/fortinet-dersleri/assets/og.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="assets/fonts.css">
+    <link rel="stylesheet" href="assets/theme.css">
+    <link rel="stylesheet" href="assets/lesson.css">
+    <link rel="stylesheet" href="assets/site.css">
+    <link rel="stylesheet" href="assets/tailwind.css">
+</head>
+<body class="antialiased">
+
+    <header class="site-header" data-site-header>
+        <div class="site-header-inner">
+            <a href="index.html" class="site-brand"><span class="site-logo"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=f4970381#shield-check"></use></svg></span> Fortinet Dərsləri</a>
+            <nav class="site-nav" aria-label="Sayt menyusu">
+                <a href="index.html" data-nav="home"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=f4970381#house"></use></svg> Ana Səhifə</a>
+                <a href="quiz.html" data-nav="quiz" class="active" aria-current="page"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=f4970381#notebook-pen"></use></svg> Quiz</a>
+                <a href="cli.html" data-nav="cli"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=f4970381#square-terminal"></use></svg> CLI Arayışı</a>
+                <a href="https://portal.cavadmikayil.com/" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=f4970381#graduation-cap"></use></svg> Təlim Portalı</a>
+            </nav>
+            <button class="theme-toggle-btn" aria-label="Tema dəyiş"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=f4970381#moon"></use></svg></button>
+        </div>
+    </header>
+    <main class="quiz-wrap">
+        <section id="start-screen" class="quiz-card">
+            <h1><svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=f4970381#notebook-pen"></use></svg> Quiz</h1>
+            <p class="text-neutral-600 mt-2">Dərs, kateqoriya və ya bütün mövzular üzrə izahlı test. Cavablar hər dəfə qarışdırılır.</p>
+            <div class="quiz-form">
+                <label><span>Mövzu</span><select id="topic-select" class="field"></select></label>
+                <label><span>Sual sayı</span>
+                    <select id="count-select" class="field">
+                        <option value="5">5</option>
+                        <option value="10" selected>10</option>
+                        <option value="20">20</option>
+                        <option value="all">Hamısı</option>
+                    </select>
+                </label>
+            </div>
+            <p id="best-score" class="text-sm text-neutral-600 mb-4"></p>
+            <button id="btn-start" class="btn-primary" type="button">Başla <svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=f4970381#arrow-right"></use></svg></button>
+        </section>
+
+        <section id="question-screen" class="quiz-card" hidden>
+            <div class="q-meta"><span id="q-counter"></span><span id="q-score"></span></div>
+            <div class="progress-track"><div id="q-progress" class="progress-fill"></div></div>
+            <span id="q-topic" class="q-topic"></span>
+            <h2 id="q-text" class="q-text"></h2>
+            <div id="q-options" class="q-options"></div>
+            <div id="q-explain" class="q-explain" hidden></div>
+            <div class="q-actions"><button id="btn-next" class="btn-primary" type="button" hidden><span>Növbəti</span> <svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=f4970381#arrow-right"></use></svg></button></div>
+        </section>
+
+        <section id="result-screen" class="quiz-card" hidden>
+            <h1><svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=f4970381#trophy"></use></svg> Nəticə</h1>
+            <p id="r-score" class="result-score"></p>
+            <p id="r-message" class="result-msg"></p>
+            <div id="r-review"></div>
+            <div class="result-actions">
+                <button id="btn-retry" class="btn-primary" type="button"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=f4970381#rotate-ccw"></use></svg> Yenidən</button>
+                <button id="btn-home" class="btn-secondary" type="button"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=f4970381#list-checks"></use></svg> Mövzu seç</button>
+                <a id="r-lesson" class="btn-secondary" href="index.html" hidden><svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=f4970381#book-open"></use></svg> Dərsə qayıt</a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="brand-footer">
+        <div class="brand-footer-inner">
+            <div class="brand-footer-top">
+                <div>
+                    <a href="index.html" class="brand-footer-name"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=f4970381#shield-check"></use></svg> Fortinet Dərsləri</a>
+                    <p class="brand-footer-tagline">Cavad Mikayil — IT Director, IT Instructor, Network Security Engineer · PCNSA · FCP · Security+ · 2xCCNA</p>
+                </div>
+                <nav class="brand-footer-links" aria-label="Footer keçidləri">
+                    <a href="index.html">Ana Səhifə</a>
+                    <a href="quiz.html">Quiz</a>
+                    <a href="cli.html">CLI Arayışı</a>
+                    <a href="https://portal.cavadmikayil.com/" target="_blank" rel="noopener">Təlim Portalı</a>
+                </nav>
+            </div>
+            <div class="brand-footer-social-wrap">
+                <div class="brand-footer-social" aria-label="Sosial şəbəkələr">
+                    <a href="https://youtube.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="YouTube kanalı" aria-label="YouTube kanalı"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=f4970381#brand-youtube"></use></svg></a>
+                    <a href="https://az.linkedin.com/in/cavad-mikayil-0a8153212" target="_blank" rel="noopener noreferrer" title="LinkedIn" aria-label="LinkedIn"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=f4970381#brand-linkedin-in"></use></svg></a>
+                    <a href="https://instagram.com/cavadmikayil.com_" target="_blank" rel="noopener noreferrer" title="Instagram" aria-label="Instagram"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=f4970381#brand-instagram"></use></svg></a>
+                    <a href="https://t.me/cavadmikayil" target="_blank" rel="noopener noreferrer" title="Telegram" aria-label="Telegram"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=f4970381#brand-telegram"></use></svg></a>
+                    <a href="https://tiktok.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="TikTok" aria-label="TikTok"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=f4970381#brand-tiktok"></use></svg></a>
+                    <a href="https://cavadmikayil.com" target="_blank" rel="noopener noreferrer" title="Blog sayt" aria-label="Blog sayt"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=f4970381#globe"></use></svg></a>
+                    <a href="mailto:info@cavadmikayil.com" title="Email" aria-label="Email"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=f4970381#mail"></use></svg></a>
+                </div>
+            </div>
+            <p class="brand-footer-disclaimer">Fortinet, FortiGate, FortiManager, FortiAnalyzer və digər məhsul adları Fortinet, Inc. şirkətinin ticarət nişanlarıdır. Bu sayt müstəqil təhsil resursudur və Fortinet ilə rəsmi əlaqəsi yoxdur.</p>
+            <p class="brand-footer-copy">&copy; 2026 <strong>Cavad Mikayil</strong>. Bütün hüquqlar qorunur.</p>
+        </div>
+    </footer>
+
+    <script src="assets/catalog.js"></script>
+    <script src="assets/questions.js"></script>
+    <script src="assets/store.js"></script>
+    <script src="assets/quiz.js"></script>
+    <script src="assets/theme.js"></script>
+</body>
+</html>

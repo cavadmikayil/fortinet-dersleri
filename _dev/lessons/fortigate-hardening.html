@@ -1,0 +1,146 @@
+<!--PAGE title="Best Practices və Hardening" icon="shield-plus" nav="intro:Giriş|admin:Admin girişi|mgmt:İdarəetmə interfeysi|localin:Local-in policy|patch:Yamalar|config:Konfiqurasiya|checklist:Yoxlama siyahısı"-->
+        <section id="intro" class="section-card">
+            <h2 class="section-title">{{i:shield-plus}} Giriş: Firewall-un Özünü Qorumaq</h2>
+            <p class="lead">
+                Firewall şəbəkəni qoruyur, bəs firewall-u kim qoruyur? Hücumçular üçün FortiGate-in idarəetmə interfeysi və VPN portalı
+                <strong>ən dəyərli hədəfdir</strong> — ələ keçirilsə, bütün şəbəkə açıq olur. Bu dərs FortiGate-in özünü sərtləşdirmək
+                (hardening) üçün praktik addımları toplayır.
+            </p>
+        </section>
+
+        <section id="admin" class="section-card">
+            <h2 class="section-title">{{i:user-cog}} 1. Admin Hesabları</h2>
+            <div class="feature-grid mb-6">
+                <div class="feature-item">{{i:users}}<p class="text-neutral-700"><strong>Adlı hesablar:</strong> ümumi "admin" yerinə hər mütəxəssisə öz hesabı — loglarda kimin nə etdiyi görünür.</p></div>
+                <div class="feature-item">{{i:user-lock}}<p class="text-neutral-700"><strong>Admin profilləri:</strong> super_admin yalnız lazım olanlara; NOC üçün read-only, helpdesk üçün yalnız lazım olan bölmələr.</p></div>
+                <div class="feature-item">{{i:key-round}}<p class="text-neutral-700"><strong>MFA:</strong> admin girişinə FortiToken və ya RADIUS/SAML üzərindən ikinci faktor.</p></div>
+                <div class="feature-item">{{i:map-pin}}<p class="text-neutral-700"><strong>Trusted hosts:</strong> admin yalnız idarəetmə şəbəkəsindən daxil ola bilsin.</p></div>
+            </div>
+            <div class="code-block">
+                <pre><code>config system accprofile
+    edit "NOC-READONLY"
+        set secfabgrp read
+        set ftviewgrp read
+        set authgrp read
+        set sysgrp read
+        set netgrp read
+        set loggrp read
+        set fwgrp read
+        set vpngrp read
+        set utmgrp read
+        set wifi read
+    next
+end
+
+config system admin
+    edit "cavad.m"
+        set accprofile "super_admin"
+        set password <güclü-parol>
+        set trusthost1 10.0.99.0 255.255.255.0
+        set two-factor fortitoken
+        set fortitoken "FTKMOB0000000002"
+    next
+end
+
+config system global
+    set admin-lockout-threshold 3
+    set admin-lockout-duration 300
+    set admintimeout 10
+end</code></pre>
+                <p class="code-note">Trusted host qoyulan kimi həmin admin başqa şəbəkədən daxil ola bilməz — əvvəlcə öz IP-nizin siyahıda olduğuna əmin olun. Fövqəladə hal üçün console girişi saxlanılır.</p>
+            </div>
+        </section>
+
+        <section id="mgmt" class="section-card">
+            <h2 class="section-title">{{i:monitor-cog}} 2. İdarəetmə Interfeysi</h2>
+            <div class="feature-grid mb-6">
+                <div class="feature-item">{{i:ban}}<p class="text-neutral-700"><strong>WAN-da HTTPS/SSH yoxdur.</strong> Uzaqdan idarəetmə yalnız VPN və ya ayrıca idarəetmə şəbəkəsi üzərindən.</p></div>
+                <div class="feature-item">{{i:lock}}<p class="text-neutral-700"><strong>Yalnız şifrəli protokollar:</strong> HTTP və Telnet söndürülür, TLS 1.2/1.3 və güclü şifrələr.</p></div>
+                <div class="feature-item">{{i:file-key}}<p class="text-neutral-700"><strong>Etibarlı sertifikat:</strong> GUI üçün daxili CA-dan sertifikat — öz-özünə imzalanmış sertifikat xəbərdarlığına öyrəşmək phishing riskidir.</p></div>
+            </div>
+            <div class="code-block">
+                <pre><code>config system global
+    set admin-sport 8443
+    set admin-https-redirect enable
+    set admin-https-ssl-versions tlsv1-2 tlsv1-3
+    set strong-crypto enable
+    set admin-server-cert "fgt-gui-cert"
+end
+
+config system interface
+    edit "port1"
+        set allowaccess ping
+    next
+end
+
+config system auto-install
+    set auto-install-config disable
+    set auto-install-image disable
+end</code></pre>
+            </div>
+        </section>
+
+        <section id="localin" class="section-card">
+            <h2 class="section-title">{{i:brick-wall}} 3. Local-in Policy</h2>
+            <p class="lead">Adi firewall policy-lər FortiGate-dən <strong>keçən</strong> trafikə aiddir. FortiGate-in <strong>özünə</strong> gələn trafik (VPN, idarəetmə, BGP) üçün əlavə məhdudiyyət <strong>local-in policy</strong> ilə yazılır.</p>
+            <div class="code-block">
+                <pre><code>config firewall local-in-policy
+    edit 1
+        set intf "port1"
+        set srcaddr "GEO-ALLOWED-COUNTRIES"
+        set dstaddr "all"
+        set action accept
+        set service "IKE"
+        set schedule "always"
+    next
+    edit 2
+        set intf "port1"
+        set srcaddr "all"
+        set dstaddr "all"
+        set action deny
+        set service "IKE"
+        set schedule "always"
+    next
+end</code></pre>
+                <p class="code-note">Nümunə: IPsec VPN (IKE) yalnız icazəli ölkələrdən qəbul olunur. Local-in policy səhv yazılarsa VPN və ya idarəetmə girişi kəsilə bilər — console girişi hazır olsun.</p>
+            </div>
+        </section>
+
+        <section id="patch" class="section-card">
+            <h2 class="section-title">{{i:refresh-cw}} 4. Firmware və Zəifliklər</h2>
+            <div class="feature-grid">
+                <div class="feature-item">{{i:bell-ring}}<p class="text-neutral-700"><strong>PSIRT bülletenləri:</strong> Fortinet zəiflikləri <code>fortiguard.com/psirt</code>-də dərc edir — abunə olun və kritik (xüsusən VPN və idarəetmə interfeysi ilə bağlı) zəiflikləri dərhal qiymətləndirin.</p></div>
+                <div class="feature-item">{{i:calendar-check}}<p class="text-neutral-700"><strong>Plan:</strong> müntəzəm yeniləmə pəncərəsi; kritik zəifliklərdə fövqəladə yeniləmə prosesi.</p></div>
+                <div class="feature-item">{{i:git-branch}}<p class="text-neutral-700"><strong>Versiya seçimi:</strong> Fortinet-in tövsiyə etdiyi stabil versiya — ən yenisi həmişə ən yaxşısı deyil.</p></div>
+                <div class="feature-item">{{i:shield-alert}}<p class="text-neutral-700"><strong>Kompromis əlamətləri:</strong> zəiflik istismar olunubsa, yalnız yeniləmək kifayət deyil — Fortinet-in tövsiyə etdiyi IoC yoxlamalarını edin və admin parollarını dəyişin.</p></div>
+            </div>
+        </section>
+
+        <section id="config" class="section-card">
+            <h2 class="section-title">{{i:archive-restore}} 5. Konfiqurasiya İdarəetməsi</h2>
+            <div class="feature-grid">
+                <div class="feature-item">{{i:save}}<p class="text-neutral-700"><strong>Avtomatik backup:</strong> FortiManager revision history və ya automation stitch ilə dəyişiklikdən sonra backup.</p></div>
+                <div class="feature-item">{{i:lock}}<p class="text-neutral-700"><strong>Şifrəli backup:</strong> konfiqurasiya faylında parol hash-ları və açarlar var.</p></div>
+                <div class="feature-item">{{i:eraser}}<p class="text-neutral-700"><strong>Təmizlik:</strong> istifadə olunmayan policy, VIP, istifadəçi və admin hesablarını müntəzəm silin.</p></div>
+                <div class="feature-item">{{i:gauge}}<p class="text-neutral-700"><strong>Security Rating:</strong> Security Fabric → Security Rating — konfiqurasiyanı best practice-lərə qarşı yoxlayan daxili audit.</p></div>
+            </div>
+        </section>
+
+        <section id="checklist" class="section-card">
+            <h2 class="section-title">{{i:clipboard-check}} 6. Yoxlama Siyahısı</h2>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead><tr><th>Sahə</th><th>Yoxlama</th></tr></thead>
+                    <tbody>
+                        <tr><td>Admin</td><td>Adlı hesablar, MFA, trusted host, lockout, ehtiyat admin hesabı seyfdə</td></tr>
+                        <tr><td>İdarəetmə</td><td>WAN-da HTTPS/SSH/SNMP yoxdur, HTTP/Telnet söndürülüb, strong-crypto</td></tr>
+                        <tr><td>VPN</td><td>MFA, geo-məhdudiyyət (local-in), son firmware</td></tr>
+                        <tr><td>Policy</td><td>"ALL/any" minimum, deny-lər loglanır, köhnə qaydalar silinib</td></tr>
+                        <tr><td>Loglar</td><td>NTP, FortiAnalyzer/SIEM, kritik hadisələr üçün alert</td></tr>
+                        <tr><td>Firmware</td><td>Tövsiyə olunan versiya, PSIRT izlənir</td></tr>
+                        <tr><td>Fiziki</td><td>Cihaz kilidli otaqda, USB auto-install söndürülüb</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+<!--END-->

@@ -1,0 +1,115 @@
+<!--PAGE title="Uzaqdan Giriş: IPsec Dial-up, SSL VPN və ZTNA" icon="laptop" nav="intro:Giriş|options:Seçimlər|dialup:IPsec dial-up|sslvpn:SSL VPN|forticlient:FortiClient|security:Təhlükəsizlik"-->
+        <section id="intro" class="section-card">
+            <h2 class="section-title">{{i:laptop}} Giriş: Evdən İşləyən İstifadəçini Ofisə Qoşmaq</h2>
+            <p class="lead">
+                <strong>Remote access VPN</strong> istifadəçinin kompüteri ilə FortiGate arasında şifrəli tunel qurur. FortiGate-də üç əsas yol var:
+                <strong>IPsec dial-up</strong>, <strong>SSL VPN</strong> və daha müasir <strong>ZTNA</strong>. Hər üçünün əsas klienti <strong>FortiClient</strong>-dir.
+            </p>
+        </section>
+
+        <section id="options" class="section-card">
+            <h2 class="section-title">{{i:git-compare}} 1. Hansını Seçmək?</h2>
+            <div class="table-wrap mb-6">
+                <table class="data-table">
+                    <thead><tr><th></th><th>IPsec dial-up</th><th>SSL VPN</th><th>ZTNA</th></tr></thead>
+                    <tbody>
+                        <tr><td>Giriş modeli</td><td>Şəbəkəyə giriş</td><td>Şəbəkəyə giriş (tunnel) və ya brauzer portalı (web)</td><td class="yes">Yalnız icazəli tətbiqlərə giriş</td></tr>
+                        <tr><td>Port</td><td>UDP 500/4500 (və ya TCP üzərində IKE, 7.4+)</td><td>TCP 443 (və ya 10443)</td><td>TCP 443 (access proxy)</td></tr>
+                        <tr><td>Cihaz yoxlaması</td><td>EMS ilə</td><td>Məhdud</td><td class="yes">EMS tag-ları ilə daim (posture)</td></tr>
+                        <tr><td>Fortinet-in tövsiyəsi</td><td class="yes">Remote access üçün əsas seçim</td><td class="no">Tədricən IPsec-ə keçid tövsiyə olunur</td><td class="yes">Zero Trust strategiyası üçün</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="note-box">
+                {{i:triangle-alert}}
+                <p class="text-neutral-800"><strong>Versiyaya diqqət:</strong> Fortinet FortiOS 7.6 xəttində SSL VPN <strong>tunnel mode</strong>-dan imtina edir və IPsec dial-up VPN-ə keçidi tövsiyə edir (7.6.3-dən tunnel mode çıxarılıb, web mode isə "Agentless VPN" adlanır; aşağı yaddaşlı bəzi modellərdə SSL VPN ümumiyyətlə yoxdur). Yeni layihələrdə IPsec dial-up və ya ZTNA seçin və istifadə etdiyiniz versiyanın Release Notes-una baxın.</p>
+            </div>
+        </section>
+
+        <section id="dialup" class="section-card">
+            <h2 class="section-title">{{i:lock}} 2. IPsec Dial-up VPN</h2>
+            <p class="lead">Ən rahat yol: <strong>VPN → IPsec Wizard → Remote Access → FortiClient</strong>. Wizard phase 1 (dynamic), IP hovuzu, DNS, split tunnel, istifadəçi qrupu və policy-ni birlikdə yaradır.</p>
+            <ol class="steps max-w-3xl mx-auto mb-6">
+                <li><p class="text-neutral-700"><strong>İstifadəçi qrupu:</strong> LDAP/RADIUS qrupu (məs. VPN-USERS) — mümkünsə MFA ilə.</p></li>
+                <li><p class="text-neutral-700"><strong>Phase 1:</strong> <code>type dynamic</code> (hər yerdən qoşulan klientlər), IKEv2 + EAP və ya IKEv1 + XAuth, mode-cfg ilə IP hovuzu və DNS.</p></li>
+                <li><p class="text-neutral-700"><strong>Split tunnel:</strong> yalnız ofis şəbəkələri tunelə getsin (internet istifadəçinin öz xəttindən) və ya full tunnel — bütün trafik FortiGate-dən keçsin və yoxlansın.</p></li>
+                <li><p class="text-neutral-700"><strong>Policy:</strong> VPN interfeysi → daxili şəbəkə, source olaraq VPN hovuzu və istifadəçi qrupu.</p></li>
+            </ol>
+            <div class="code-block">
+                <pre><code>config vpn ipsec phase1-interface
+    edit "RA-VPN"
+        set type dynamic
+        set interface "port1"
+        set ike-version 2
+        set peertype any
+        set net-device disable
+        set mode-cfg enable
+        set proposal aes256-sha256
+        set dhgrp 14
+        set eap enable
+        set eap-identity send-request
+        set authusrgrp "VPN-USERS"
+        set ipv4-start-ip 10.99.99.10
+        set ipv4-end-ip 10.99.99.200
+        set ipv4-netmask 255.255.255.0
+        set dns-mode auto
+        set ipv4-split-include "NET-INTERNAL"
+        set psksecret <güclü-açar>
+    next
+end</code></pre>
+                <p class="code-note">Nümunə illüstrativdir — parametrlər versiyaya görə fərqlənə bilər, ona görə Wizard ilə yaradıb sonra yoxlamaq daha etibarlıdır. Phase 2-də selector-lar adətən <code>0.0.0.0/0</code> olur.</p>
+            </div>
+            <div class="code-block">
+                <pre><code>config firewall policy
+    edit 0
+        set name "VPN-to-LAN"
+        set srcintf "RA-VPN"
+        set dstintf "port2"
+        set srcaddr "VPN-POOL"
+        set dstaddr "NET-INTERNAL"
+        set groups "VPN-USERS"
+        set action accept
+        set schedule "always"
+        set service "ALL"
+        set logtraffic all
+    next
+end</code></pre>
+            </div>
+        </section>
+
+        <section id="sslvpn" class="section-card">
+            <h2 class="section-title">{{i:globe-lock}} 3. SSL VPN (Mövcud Quraşdırmalar Üçün)</h2>
+            <div class="card-grid mb-6">
+                <div class="info-card"><h3>{{i:app-window}} Web mode</h3><p class="text-neutral-700">Brauzerdə portal: bookmark-lar ilə RDP, SSH, HTTP/HTTPS — klient proqramı lazım deyil.</p></div>
+                <div class="info-card accent"><h3>{{i:laptop}} Tunnel mode</h3><p class="text-neutral-700">FortiClient virtual adapter yaradır, istifadəçi şəbəkəyə tam qoşulur.</p></div>
+            </div>
+            <p class="text-neutral-700 mb-3">Əsas komponentlər: <strong>SSL-VPN Settings</strong> (port, sertifikat, IP hovuzu, icazəli istifadəçilər), <strong>SSL-VPN Portals</strong> (tunnel/web, split tunnel) və <code>ssl.root</code> interfeysindən daxili şəbəkəyə <strong>policy</strong>.</p>
+            <div class="code-block">
+                <pre><code>get vpn ssl monitor                     # qoşulmuş istifadəçilər
+diagnose debug application sslvpn -1    # qoşulma problemləri
+diagnose debug enable</code></pre>
+            </div>
+        </section>
+
+        <section id="forticlient" class="section-card">
+            <h2 class="section-title">{{i:shield-check}} 4. FortiClient</h2>
+            <div class="feature-grid">
+                <div class="feature-item">{{i:download}}<p class="text-neutral-700"><strong>FortiClient VPN:</strong> pulsuz, yalnız VPN funksiyası olan versiya — kiçik şirkətlər üçün kifayətdir.</p></div>
+                <div class="feature-item">{{i:server}}<p class="text-neutral-700"><strong>FortiClient + EMS:</strong> lisenziyalı — VPN profillərinin mərkəzdən paylanması, ZTNA, vulnerability scan, web filter və cihaz vəziyyətinin yoxlanması.</p></div>
+                <div class="feature-item">{{i:key-round}}<p class="text-neutral-700"><strong>MFA:</strong> FortiToken Mobile, RADIUS üzərindən MFA və ya SAML (Entra ID) ilə.</p></div>
+                <div class="feature-item">{{i:zap}}<p class="text-neutral-700"><strong>ZTNA:</strong> istifadəçi şəbəkəyə deyil, konkret tətbiqə qoşulur; giriş istifadəçinin kimliyi və cihazın vəziyyəti (EMS tag) yoxlanandan sonra verilir. EMS dərsində ətraflı.</p></div>
+            </div>
+        </section>
+
+        <section id="security" class="section-card">
+            <h2 class="section-title">{{i:shield-alert}} 5. Remote Access Təhlükəsizliyi</h2>
+            <p class="lead">VPN portalı internetə açıq olan ən həssas xidmətdir — hücumçular parol təxmini və məlum zəifliklərlə ilk buraya gəlir.</p>
+            <div class="feature-grid">
+                <div class="feature-item">{{i:key-round}}<p class="text-neutral-700"><strong>MFA mütləqdir.</strong> Yalnız parolla VPN — ən çox istifadə olunan giriş yollarından biridir.</p></div>
+                <div class="feature-item">{{i:refresh-cw}}<p class="text-neutral-700"><strong>Yamalar:</strong> Fortinet PSIRT bülletenlərini izləyin; VPN ilə bağlı kritik zəifliklərdə dərhal yeniləyin.</p></div>
+                <div class="feature-item">{{i:globe}}<p class="text-neutral-700"><strong>Geo məhdudiyyət:</strong> yalnız lazım olan ölkələrdən girişə icazə (local-in policy və ya VPN-ə aid policy ilə).</p></div>
+                <div class="feature-item">{{i:user-check}}<p class="text-neutral-700"><strong>Least privilege:</strong> VPN istifadəçisi bütün şəbəkəyə yox, yalnız lazım olan serverlərə və portlara.</p></div>
+                <div class="feature-item">{{i:scroll-text}}<p class="text-neutral-700"><strong>Monitorinq:</strong> uğursuz girişlər üçün alert və log analizi (FortiAnalyzer, SIEM).</p></div>
+            </div>
+        </section>
+<!--END-->

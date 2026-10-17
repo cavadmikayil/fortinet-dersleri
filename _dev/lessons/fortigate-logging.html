@@ -1,0 +1,137 @@
+<!--PAGE title="Loglar, FortiView və Monitorinq" icon="scroll-text" nav="intro:Giriş|types:Log növləri|dest:Log hara gedir|settings:Log ayarları|view:FortiView|alerts:Alert və automation|snmp:SNMP"-->
+        <section id="intro" class="section-card">
+            <h2 class="section-title">{{i:scroll-text}} Giriş: Görmədiyini Qoruya Bilməzsən</h2>
+            <p class="lead">
+                Loglar həm troubleshooting, həm təhlükəsizlik araşdırması, həm də audit üçün əsas mənbədir. Düzgün qurulmamış loglama
+                ya heç nə göstərmir, ya da diski dolduran mənasız səs-küyə çevrilir. Bu dərsdə <strong>nəyi</strong>, <strong>hara</strong> və
+                <strong>necə</strong> loglamağı öyrənirik.
+            </p>
+        </section>
+
+        <section id="types" class="section-card">
+            <h2 class="section-title">{{i:layers}} 1. Log Növləri</h2>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead><tr><th>Növ</th><th>Nə yazılır</th><th>Nümunə</th></tr></thead>
+                    <tbody>
+                        <tr><td><strong>Traffic — Forward</strong></td><td>FortiGate-dən keçən sessiyalar (policy-dəki <code>logtraffic</code>-ə görə)</td><td>10.10.10.50 → 8.8.8.8:53, policy 3, accept</td></tr>
+                        <tr><td><strong>Traffic — Local</strong></td><td>FortiGate-in özünə gələn/özündən çıxan trafik</td><td>Admin GUI girişi, VPN bağlantısı</td></tr>
+                        <tr><td><strong>Event</strong></td><td>Sistem, admin, VPN, HA, istifadəçi, SD-WAN hadisələri</td><td>Admin login failed, tunnel down, HA failover</td></tr>
+                        <tr><td><strong>Security</strong></td><td>Security profile hadisələri</td><td>IPS signature, virus blocked, web category blocked</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="dest" class="section-card">
+            <h2 class="section-title">{{i:hard-drive-download}} 2. Loglar Hara Göndərilir?</h2>
+            <div class="card-grid mb-6">
+                <div class="info-card"><h3>{{i:hard-drive}} Disk / Memory</h3><p class="text-neutral-700">Diskli modellərdə lokal saxlama; kiçik modellərdə yalnız yaddaş — qısa müddətlik və yenidən başlamada itir.</p></div>
+                <div class="info-card accent"><h3>{{i:server}} FortiAnalyzer</h3><p class="text-neutral-700">Mərkəzi log, hesabatlar, FortiView və SOC funksiyaları — böyük mühitlər üçün tövsiyə olunan həll.</p></div>
+                <div class="info-card"><h3>{{i:cloud}} FortiGate Cloud</h3><p class="text-neutral-700">Fortinet-in bulud xidməti — kiçik şirkətlər üçün sadə mərkəzi log.</p></div>
+                <div class="info-card dark"><h3>{{i:send}} Syslog / SIEM</h3><p>Splunk, QRadar, Wazuh və s. üçün syslog formatında ötürmə.</p></div>
+            </div>
+            <div class="code-block">
+                <pre><code>config log fortianalyzer setting
+    set status enable
+    set server "10.0.0.50"
+    set upload-option realtime
+    set enc-algorithm high
+end
+
+config log syslogd setting
+    set status enable
+    set server "10.0.0.60"
+    set mode reliable
+    set format default
+end
+
+execute log fortianalyzer test-connectivity</code></pre>
+                <p class="code-note"><code>mode reliable</code> — syslog TCP üzərindən göndərilir (UDP-də loglar itə bilər). FortiAnalyzer-də yeni FortiGate-i Device Manager-də authorize etməyi unutmayın.</p>
+            </div>
+        </section>
+
+        <section id="settings" class="section-card">
+            <h2 class="section-title">{{i:sliders-horizontal}} 3. Vacib Log Ayarları</h2>
+            <div class="code-block">
+                <pre><code>config log setting
+    set fwpolicy-implicit-log enable
+    set resolve-ip enable
+    set log-user-in-upper enable
+end</code></pre>
+                <p class="code-note"><code>fwpolicy-implicit-log</code> — implicit deny ilə bloklanan trafik də loglanır (troubleshooting üçün çox faydalıdır, amma log sayını artırır).</p>
+            </div>
+            <div class="feature-grid">
+                <div class="feature-item">{{i:circle-check}}<p class="text-neutral-700"><strong>Accept policy-ləri:</strong> internetə çıxış və serverlərə giriş üçün <code>logtraffic all</code> — araşdırma zamanı "kim, nə vaxt, haraya" sualının cavabı.</p></div>
+                <div class="feature-item">{{i:ban}}<p class="text-neutral-700"><strong>Deny policy-ləri:</strong> həmişə loglayın — skan və hücum cəhdləri burada görünür.</p></div>
+                <div class="feature-item">{{i:clock}}<p class="text-neutral-700"><strong>Vaxt:</strong> NTP olmadan loglar etibarsızdır — müxtəlif sistemlərin loglarını müqayisə etmək mümkün olmur.</p></div>
+                <div class="feature-item">{{i:file-archive}}<p class="text-neutral-700"><strong>Saxlama müddəti:</strong> şirkət siyasəti və qanunvericiliyə görə (məs. 6–12 ay) — FortiAnalyzer-də retention ayarlanır.</p></div>
+            </div>
+        </section>
+
+        <section id="view" class="section-card">
+            <h2 class="section-title">{{i:chart-pie}} 4. FortiView və Log &amp; Report</h2>
+            <div class="feature-grid">
+                <div class="feature-item">{{i:chart-bar}}<p class="text-neutral-700"><strong>FortiView:</strong> top mənbələr, təyinatlar, tətbiqlər, saytlar, təhdidlər — real vaxtda və tarixi. Sətrə klikləyib detallara enmək olar.</p></div>
+                <div class="feature-item">{{i:filter}}<p class="text-neutral-700"><strong>Log &amp; Report:</strong> Forward Traffic, Events və Security Events — mənbə IP, istifadəçi, policy ID və action-a görə filtr.</p></div>
+                <div class="feature-item">{{i:search}}<p class="text-neutral-700"><strong>Policy-dən log-a:</strong> policy cədvəlində sağ klik → "Show Matching Logs" — həmin qaydaya düşən trafik.</p></div>
+            </div>
+        </section>
+
+        <section id="alerts" class="section-card">
+            <h2 class="section-title">{{i:bell-ring}} 5. Alert və Automation Stitch</h2>
+            <p class="lead">Kritik hadisələrdən dərhal xəbər tutmaq üçün <strong>automation stitch</strong>: trigger (hadisə) → action (email, Telegram/webhook, script, IP-ni karantinə almaq).</p>
+            <div class="code-block">
+                <pre><code>config system automation-trigger
+    edit "ADMIN-LOGIN-FAILED"
+        set event-type event-log
+        set logid 32002
+    next
+end
+
+config system automation-action
+    edit "EMAIL-IT"
+        set action-type email
+        set email-to "it@example.az"
+        set email-subject "FortiGate: uğursuz admin girişi"
+    next
+end
+
+config system automation-stitch
+    edit "ALERT-ADMIN-LOGIN"
+        set trigger "ADMIN-LOGIN-FAILED"
+        config actions
+            edit 1
+                set action "EMAIL-IT"
+            next
+        end
+    next
+end</code></pre>
+                <p class="code-note">Email göndərmək üçün <strong>System → Settings → Email Service</strong>-də SMTP server qurulmalıdır. Digər faydalı trigger-lər: HA failover, IPsec tunnel down, konfiqurasiya dəyişikliyi, lisenziyanın bitməsi.</p>
+            </div>
+        </section>
+
+        <section id="snmp" class="section-card">
+            <h2 class="section-title">{{i:activity}} 6. SNMP Monitorinq</h2>
+            <p class="lead">Zabbix, PRTG kimi monitorinq sistemləri CPU, yaddaş, interfeys trafiki və sessiya sayını SNMP ilə toplayır. Mümkünsə <strong>SNMPv3</strong> (autentifikasiya və şifrələmə) istifadə edin.</p>
+            <div class="code-block">
+                <pre><code>config system snmp sysinfo
+    set status enable
+    set description "HQ firewall"
+    set location "Baki, server otagi"
+end
+
+config system snmp user
+    edit "zabbix"
+        set notify-hosts 10.0.0.70
+        set security-level auth-priv
+        set auth-proto sha256
+        set auth-pwd <parol>
+        set priv-proto aes256
+        set priv-pwd <parol>
+    next
+end</code></pre>
+                <p class="code-note">SNMP sorğusu gələn interfeysdə <code>allowaccess</code>-ə <code>snmp</code> əlavə edin — yalnız idarəetmə şəbəkəsində.</p>
+            </div>
+        </section>
+<!--END-->

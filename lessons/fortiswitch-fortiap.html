@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>FortiSwitch və FortiAP: FortiLink və Wireless Controller — Fortinet Dərsləri</title>
+    <meta name="description" content="FortiLink, VLAN və switch portları, NAC, CAPWAP, FortiAP profile, tunnel və bridge SSID, yoxlama əmrləri.">
+    <link rel="canonical" href="https://cavadmikayil.github.io/fortinet-dersleri/lessons/fortiswitch-fortiap.html">
+    <meta name="theme-color" content="#0a0a0a">
+    <meta name="author" content="Cavad Mikayil">
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="../assets/favicon-32.png" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Fortinet Dərsləri">
+    <meta property="og:locale" content="az_AZ">
+    <meta property="og:title" content="FortiSwitch və FortiAP: FortiLink və Wireless Controller — Fortinet Dərsləri">
+    <meta property="og:description" content="FortiLink, VLAN və switch portları, NAC, CAPWAP, FortiAP profile, tunnel və bridge SSID, yoxlama əmrləri.">
+    <meta property="og:url" content="https://cavadmikayil.github.io/fortinet-dersleri/lessons/fortiswitch-fortiap.html">
+    <meta property="og:image" content="https://cavadmikayil.github.io/fortinet-dersleri/assets/og.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="../assets/fonts.css">
+    <link rel="stylesheet" href="../assets/theme.css">
+    <link rel="stylesheet" href="../assets/lesson.css">
+    <link rel="stylesheet" href="../assets/site.css">
+    <link rel="stylesheet" href="../assets/tailwind.css">
+</head>
+<body class="antialiased">
+
+    <header class="lesson-header" data-site-header>
+        <div class="lesson-header-inner">
+            <div class="lesson-head-title">
+                <a href="../index.html#access" class="lesson-back" title="Bütün dərslər"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-left"></use></svg></a>
+                <h1><svg class="icon text-amber-600" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#router"></use></svg> FortiSwitch və FortiAP: FortiLink və Wireless Controller</h1>
+                <span class="lesson-badge">Access · 2-ci dərs</span>
+            </div>
+            <nav class="lesson-nav" aria-label="Dərsin bölmələri">
+                <a href="#intro" class="nav-link">Giriş</a>
+                <a href="#fortilink" class="nav-link">FortiLink</a>
+                <a href="#switchcfg" class="nav-link">Switch portları</a>
+                <a href="#nac" class="nav-link">NAC</a>
+                <a href="#capwap" class="nav-link">FortiAP</a>
+                <a href="#ssid" class="nav-link">SSID</a>
+                <a href="#verify" class="nav-link">Yoxlama</a>
+                <a href="#videos" class="nav-link">Video</a>
+                <a href="../quiz.html?t=swap" class="nav-link nav-quiz"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#notebook-pen"></use></svg> Quiz</a>
+                <button class="theme-toggle-btn" aria-label="Tema dəyiş"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#moon"></use></svg></button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 sm:px-6 py-8 max-w-6xl">
+        <section id="intro" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#router"></use></svg> Giriş: Switch və Wi-Fi FortiGate-dən İdarə Olunur</h2>
+            <p class="lead">
+                Fortinet-in LAN yanaşması sadədir: <strong>FortiGate</strong> həm firewall, həm də switch və access point controller-dir.
+                FortiSwitch-lər <strong>FortiLink</strong>, FortiAP-lər isə <strong>CAPWAP</strong> ilə FortiGate-ə qoşulur və bütün konfiqurasiya,
+                VLAN-lar, SSID-lər və təhlükəsizlik siyasətləri bir paneldən idarə olunur.
+            </p>
+            <div class="code-block no-copy">
+                <pre><code>          FortiGate (firewall + switch controller + wireless controller)
+              │ FortiLink
+          FortiSwitch ──── PC, IP telefon, printer
+              │ PoE
+          FortiAP ── SSID "CORP" (802.1X)  /  SSID "GUEST" (captive portal)</code></pre>
+            </div>
+        </section>
+
+        <section id="fortilink" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#link"></use></svg> 1. FortiLink</h2>
+            <div class="feature-grid mb-6">
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#ethernet-port"></use></svg><p class="text-neutral-700"><strong>FortiLink interfeysi:</strong> çox modeldə hazır "fortilink" aggregate interfeysi var; switch bu porta qoşulanda avtomatik tapılır.</p></div>
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#user-check"></use></svg><p class="text-neutral-700"><strong>Authorize:</strong> WiFi &amp; Switch Controller → Managed FortiSwitches-də yeni switch-i təsdiqləyin.</p></div>
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#git-merge"></use></svg><p class="text-neutral-700"><strong>Redundancy:</strong> iki FortiLink uplink LAG kimi; böyük mühitlərdə switch-lər arasında MCLAG.</p></div>
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#upload"></use></svg><p class="text-neutral-700"><strong>Firmware:</strong> switch firmware-i FortiGate-dən yenilənir.</p></div>
+            </div>
+            <div class="code-block">
+                <pre><code>config system interface
+    edit "fortilink"
+        set fortilink enable
+        set ip 10.255.1.1 255.255.255.0
+        set allowaccess ping fabric
+    next
+end
+
+execute switch-controller get-conn-status</code></pre>
+                <p class="code-note">FortiLink rejimində switch-in öz GUI-sindən konfiqurasiya edilmir — bütün dəyişikliklər FortiGate-dən gəlir.</p>
+            </div>
+        </section>
+
+        <section id="switchcfg" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#network"></use></svg> 2. VLAN və Switch Portları</h2>
+            <ol class="steps max-w-3xl mx-auto mb-6">
+                <li><p class="text-neutral-700">FortiGate-də FortiLink interfeysi altında VLAN interfeysi yaradın (məs. VLAN20 — 10.10.20.1/24, DHCP server).</p></li>
+                <li><p class="text-neutral-700"><strong>FortiSwitch Ports</strong> səhifəsində portun <strong>Native VLAN</strong>-ını seçin; IP telefon üçün əlavə (tagged) VLAN.</p></li>
+                <li><p class="text-neutral-700">VLAN-lar arası trafik FortiGate-də <strong>firewall policy</strong> ilə idarə olunur — hər VLAN ayrıca seqment.</p></li>
+            </ol>
+            <div class="code-block">
+                <pre><code>config switch-controller managed-switch
+    edit "S124EPTF00000001"
+        config ports
+            edit "port5"
+                set vlan "VLAN20"
+                set allowed-vlans "VOICE"
+            next
+        end
+    next
+end</code></pre>
+            </div>
+        </section>
+
+        <section id="nac" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#scan-eye"></use></svg> 3. NAC və Port Təhlükəsizliyi</h2>
+            <div class="feature-grid">
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#id-card"></use></svg><p class="text-neutral-700"><strong>802.1X:</strong> port yalnız RADIUS (məs. FortiAuthenticator) ilə autentifikasiyadan sonra açılır.</p></div>
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#tags"></use></svg><p class="text-neutral-700"><strong>NAC policy:</strong> cihaz növünə (printer, IP telefon, kamera) və ya MAC-a görə avtomatik VLAN təyini.</p></div>
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#ban"></use></svg><p class="text-neutral-700"><strong>Karantin:</strong> kompromis olunmuş cihaz FortiGate-dən bir kliklə karantin VLAN-ına keçirilir.</p></div>
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#shield-half"></use></svg><p class="text-neutral-700"><strong>Qoruma:</strong> DHCP snooping, STP root guard, BPDU guard, port security.</p></div>
+            </div>
+        </section>
+
+        <section id="capwap" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#wifi"></use></svg> 4. FortiAP və Wireless Controller</h2>
+            <div class="feature-grid mb-6">
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#plug"></use></svg><p class="text-neutral-700"><strong>CAPWAP:</strong> FortiAP FortiGate-ə UDP 5246 (control) və 5247 (data) ilə qoşulur. AP-nin qoşulduğu interfeysdə <code>allowaccess</code>-də <code>fabric</code> olmalıdır.</p></div>
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#user-check"></use></svg><p class="text-neutral-700"><strong>Authorize:</strong> WiFi &amp; Switch Controller → Managed FortiAPs-də AP təsdiqlənir və <strong>FortiAP profile</strong> təyin olunur.</p></div>
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#radio-tower"></use></svg><p class="text-neutral-700"><strong>FortiAP profile:</strong> radio-lar (2.4/5/6 GHz), kanal və güc (DARRP — avtomatik kanal seçimi), hansı SSID-lərin yayımlanacağı.</p></div>
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#cloud"></use></svg><p class="text-neutral-700"><strong>Alternativ:</strong> FortiGate olmayan yerlərdə FortiAP-lər FortiLAN Cloud-dan idarə oluna bilər.</p></div>
+            </div>
+        </section>
+
+        <section id="ssid" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#signal"></use></svg> 5. SSID: Tunnel və Bridge</h2>
+            <div class="table-wrap mb-6">
+                <table class="data-table">
+                    <thead><tr><th>Rejim</th><th>Trafik</th><th>Nə vaxt</th></tr></thead>
+                    <tbody>
+                        <tr><td><strong>Tunnel</strong></td><td>Bütün Wi-Fi trafiki CAPWAP tuneli ilə FortiGate-ə gəlir, SSID FortiGate-də interfeys kimi görünür</td><td>Mərkəzi təhlükəsizlik, qonaq şəbəkəsi</td></tr>
+                        <tr><td><strong>Bridge (local bridging)</strong></td><td>Trafik AP-dən birbaşa lokal LAN/VLAN-a çıxır</td><td>Yüksək trafik, uzaq filial</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="code-block">
+                <pre><code>config wireless-controller vap
+    edit "CORP-WIFI"
+        set ssid "CORP"
+        set security wpa2-only-enterprise
+        set auth radius
+        set radius-server "FAC"
+        set schedule "always"
+    next
+end</code></pre>
+                <p class="code-note">Korporativ SSID üçün WPA2/WPA3-Enterprise (802.1X, RADIUS); qonaqlar üçün ayrıca SSID, captive portal və yalnız internetə çıxış verən firewall policy.</p>
+            </div>
+        </section>
+
+        <section id="verify" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#search-check"></use></svg> 6. Yoxlama</h2>
+            <div class="code-block">
+                <pre><code>execute switch-controller get-conn-status
+diagnose switch-controller switch-info mac-table
+diagnose wireless-controller wlac -c wtp
+diagnose wireless-controller wlac -d sta</code></pre>
+            </div>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead><tr><th>Problem</th><th>Yoxlayın</th></tr></thead>
+                    <tbody>
+                        <tr><td>Switch tapılmır</td><td>Kabel FortiLink portundadırmı, switch FortiLink rejimindədirmi (standalone deyil)</td></tr>
+                        <tr><td>AP "offline"</td><td>AP IP alıbmı (DHCP), CAPWAP portları açıqdırmı, interfeysdə <code>fabric</code> access</td></tr>
+                        <tr><td>Wi-Fi istifadəçisi autentifikasiya olunmur</td><td>RADIUS server əlçatandırmı, shared secret, FortiAuthenticator logları</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="videos" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-youtube"></use></svg> Video Dərslər</h2>
+            <p class="lead">Mövzunu praktikada görmək üçün müəllifin YouTube kanalındakı video dərslər (yeni pəncərədə açılır).</p>
+            <div class="video-list">
+                <a class="video-link" href="https://www.youtube.com/watch?v=hT92r2CWYE0" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-play"></use></svg><span>HPE Aruba Switch Vlan Konfiqurasiyası, Fortigate Inter Vlan Routing, Tagged Untagged Ports,IP Phones</span><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#external-link"></use></svg></a>
+            </div>
+        </section>
+
+        <section class="section-card lesson-end" data-lesson="lessons/fortiswitch-fortiap.html">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#flag"></use></svg> Dərsi bitirdiniz?</h2>
+            <p class="lead">Dərsi oxumusunuzsa qeyd edin — irəliləyişiniz Ana Səhifədə görünür. Sonra 6 sualdan ibarət testlə özünüzü yoxlayın.</p>
+            <div class="lesson-end-actions">
+                <button type="button" class="done-btn" data-href="lessons/fortiswitch-fortiap.html" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-dot"></use></svg> <span>Oxudum</span></button>
+                <a class="btn-primary" href="../quiz.html?t=swap"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#notebook-pen"></use></svg> Mövzu testi</a>
+            </div>
+            <nav class="pager" aria-label="Dərslər arasında keçid"><a class="pager-link" href="forticlient-ems.html"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-left"></use></svg> <span><small>Əvvəlki dərs</small>FortiClient və EMS: Endpoint İdarəetməsi</span></a><a class="pager-link next" href="fortiauthenticator.html"><span><small>Növbəti dərs</small>FortiAuthenticator və FortiToken: MFA, RADIUS, SSO</span> <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-right"></use></svg></a></nav>
+        </section>
+    </main>
+
+    <footer class="brand-footer">
+        <div class="brand-footer-inner">
+            <div class="brand-footer-top">
+                <div>
+                    <a href="../index.html" class="brand-footer-name"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#shield-check"></use></svg> Fortinet Dərsləri</a>
+                    <p class="brand-footer-tagline">Cavad Mikayil — IT Director, IT Instructor, Network Security Engineer · PCNSA · FCP · Security+ · 2xCCNA</p>
+                </div>
+                <nav class="brand-footer-links" aria-label="Footer keçidləri">
+                    <a href="../index.html">Ana Səhifə</a>
+                    <a href="../quiz.html">Quiz</a>
+                    <a href="../cli.html">CLI Arayışı</a>
+                    <a href="https://portal.cavadmikayil.com/" target="_blank" rel="noopener">Təlim Portalı</a>
+                </nav>
+            </div>
+            <div class="brand-footer-social-wrap">
+                <div class="brand-footer-social" aria-label="Sosial şəbəkələr">
+                    <a href="https://youtube.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="YouTube kanalı" aria-label="YouTube kanalı"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-youtube"></use></svg></a>
+                    <a href="https://az.linkedin.com/in/cavad-mikayil-0a8153212" target="_blank" rel="noopener noreferrer" title="LinkedIn" aria-label="LinkedIn"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-linkedin-in"></use></svg></a>
+                    <a href="https://instagram.com/cavadmikayil.com_" target="_blank" rel="noopener noreferrer" title="Instagram" aria-label="Instagram"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-instagram"></use></svg></a>
+                    <a href="https://t.me/cavadmikayil" target="_blank" rel="noopener noreferrer" title="Telegram" aria-label="Telegram"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-telegram"></use></svg></a>
+                    <a href="https://tiktok.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="TikTok" aria-label="TikTok"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-tiktok"></use></svg></a>
+                    <a href="https://cavadmikayil.com" target="_blank" rel="noopener noreferrer" title="Blog sayt" aria-label="Blog sayt"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#globe"></use></svg></a>
+                    <a href="mailto:info@cavadmikayil.com" title="Email" aria-label="Email"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#mail"></use></svg></a>
+                </div>
+            </div>
+            <p class="brand-footer-disclaimer">Fortinet, FortiGate, FortiManager, FortiAnalyzer və digər məhsul adları Fortinet, Inc. şirkətinin ticarət nişanlarıdır. Bu sayt müstəqil təhsil resursudur və Fortinet ilə rəsmi əlaqəsi yoxdur.</p>
+            <p class="brand-footer-copy">&copy; 2026 <strong>Cavad Mikayil</strong>. Bütün hüquqlar qorunur.</p>
+        </div>
+    </footer>
+
+    <script src="../assets/lesson.js"></script>
+    <script src="../assets/theme.js"></script>
+</body>
+</html>

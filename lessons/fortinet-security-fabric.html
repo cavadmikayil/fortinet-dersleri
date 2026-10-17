@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>Fortinet və Security Fabric — Fortinet Dərsləri</title>
+    <meta name="description" content="Fortinet məhsul ailəsi, FortiOS, FortiGuard xidmətləri, Security Fabric konsepsiyası və FortiGate modellərinin seçimi.">
+    <link rel="canonical" href="https://cavadmikayil.github.io/fortinet-dersleri/lessons/fortinet-security-fabric.html">
+    <meta name="theme-color" content="#0a0a0a">
+    <meta name="author" content="Cavad Mikayil">
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="../assets/favicon-32.png" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Fortinet Dərsləri">
+    <meta property="og:locale" content="az_AZ">
+    <meta property="og:title" content="Fortinet və Security Fabric — Fortinet Dərsləri">
+    <meta property="og:description" content="Fortinet məhsul ailəsi, FortiOS, FortiGuard xidmətləri, Security Fabric konsepsiyası və FortiGate modellərinin seçimi.">
+    <meta property="og:url" content="https://cavadmikayil.github.io/fortinet-dersleri/lessons/fortinet-security-fabric.html">
+    <meta property="og:image" content="https://cavadmikayil.github.io/fortinet-dersleri/assets/og.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="../assets/fonts.css">
+    <link rel="stylesheet" href="../assets/theme.css">
+    <link rel="stylesheet" href="../assets/lesson.css">
+    <link rel="stylesheet" href="../assets/site.css">
+    <link rel="stylesheet" href="../assets/tailwind.css">
+</head>
+<body class="antialiased">
+
+    <header class="lesson-header" data-site-header>
+        <div class="lesson-header-inner">
+            <div class="lesson-head-title">
+                <a href="../index.html#fortigate" class="lesson-back" title="Bütün dərslər"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-left"></use></svg></a>
+                <h1><svg class="icon text-amber-600" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#network"></use></svg> Fortinet və Security Fabric</h1>
+                <span class="lesson-badge">FortiGate · 1-ci dərs</span>
+            </div>
+            <nav class="lesson-nav" aria-label="Dərsin bölmələri">
+                <a href="#intro" class="nav-link">Giriş</a>
+                <a href="#products" class="nav-link">Məhsullar</a>
+                <a href="#fortios" class="nav-link">FortiOS</a>
+                <a href="#fortiguard" class="nav-link">FortiGuard</a>
+                <a href="#fabric" class="nav-link">Security Fabric</a>
+                <a href="#models" class="nav-link">Model seçimi</a>
+                <a href="#videos" class="nav-link">Video</a>
+                <a href="../quiz.html?t=fabric" class="nav-link nav-quiz"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#notebook-pen"></use></svg> Quiz</a>
+                <button class="theme-toggle-btn" aria-label="Tema dəyiş"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#moon"></use></svg></button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 sm:px-6 py-8 max-w-6xl">
+        <section id="intro" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#network"></use></svg> Giriş: Fortinet Kimdir?</h2>
+            <p class="lead">
+                <strong>Fortinet</strong> 2000-ci ildə ABŞ-da qurulmuş kibertəhlükəsizlik şirkətidir. Ən məşhur məhsulu —
+                <strong>FortiGate</strong> next-generation firewall (NGFW) — dünyada ən çox yerləşdirilmiş firewall-lardan biridir.
+                Fortinet-in fərqi: bütün məhsullar <strong>vahid əməliyyat sistemi (FortiOS)</strong> və <strong>Security Fabric</strong> ilə bir-birinə bağlanır.
+            </p>
+            <div class="card-grid">
+                <div class="info-card accent"><h3><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#cpu"></use></svg> Öz çipləri (ASIC)</h3><p class="text-neutral-700">FortiGate-lərdə trafik xüsusi prosessorlarla sürətləndirilir: <strong>NP</strong> (Network Processor — firewall, IPsec), <strong>CP</strong> (Content Processor — SSL, IPS) və kiçik modellərdə hər ikisini birləşdirən <strong>SoC</strong>.</p></div>
+                <div class="info-card"><h3><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#layers"></use></svg> Vahid platforma</h3><p class="text-neutral-700">Firewall, SD-WAN, VPN, switch və Wi-Fi controller, ZTNA — hamısı eyni FortiGate-də və eyni GUI/CLI-da.</p></div>
+                <div class="info-card dark"><h3><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#globe"></use></svg> FortiGuard Labs</h3><p>Fortinet-in təhdid kəşfiyyatı mərkəzi: imza bazaları, URL kateqoriyaları və IP reputasiyası bütün cihazlara real vaxtda paylanır.</p></div>
+            </div>
+        </section>
+
+        <section id="products" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#boxes"></use></svg> 1. Əsas Məhsullar</h2>
+            <p class="lead">Bu kursda ən çox rast gələcəyiniz məhsullar və onların rolu:</p>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead><tr><th>Məhsul</th><th>Nə edir</th><th>Hansı dərsdə</th></tr></thead>
+                    <tbody>
+                        <tr><td><strong>FortiGate</strong></td><td>NGFW, SD-WAN, VPN, IPS, web filter, switch/AP controller</td><td>FortiGate dərsləri</td></tr>
+                        <tr><td><strong>FortiManager</strong></td><td>Çoxlu FortiGate-in konfiqurasiya və firmware-nin mərkəzdən idarəsi</td><td>Mərkəzi idarəetmə</td></tr>
+                        <tr><td><strong>FortiAnalyzer</strong></td><td>Logların toplanması, analizi, hesabatlar, SOC funksiyaları</td><td>Mərkəzi idarəetmə</td></tr>
+                        <tr><td><strong>FortiClient / EMS</strong></td><td>Endpoint agenti: VPN, ZTNA, vulnerability scan; EMS — mərkəzi idarə serveri</td><td>Access</td></tr>
+                        <tr><td><strong>FortiSwitch / FortiAP</strong></td><td>Switch və Wi-Fi access point — FortiGate tərəfindən FortiLink ilə idarə olunur</td><td>Access</td></tr>
+                        <tr><td><strong>FortiAuthenticator / FortiToken</strong></td><td>RADIUS/LDAP, FSSO, sertifikatlar; FortiToken — MFA (mobil və aparat)</td><td>Access</td></tr>
+                        <tr><td><strong>FortiWeb, FortiMail, FortiSandbox, FortiEDR, FortiSIEM...</strong></td><td>WAF, e-poçt təhlükəsizliyi, sandbox, endpoint qoruma, SIEM</td><td>Digər məhsullar</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="fortios" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#square-terminal"></use></svg> 2. FortiOS</h2>
+            <p class="lead"><strong>FortiOS</strong> FortiGate-in əməliyyat sistemidir. İdarəetmə iki yolla aparılır: <strong>GUI</strong> (brauzer, HTTPS) və <strong>CLI</strong> (console kabeli, SSH və ya GUI-dəki CLI Console).</p>
+            <div class="feature-grid mb-6">
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#git-branch"></use></svg><p class="text-neutral-700"><strong>Versiyalar:</strong> 7.2, 7.4, 7.6 kimi əsas buraxılışlar və onların patch-ləri (məs. 7.4.5). İstehsalatda Fortinet-in tövsiyə etdiyi stabil versiyanı seçin, ən yenisini yox.</p></div>
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#route"></use></svg><p class="text-neutral-700"><strong>Upgrade path:</strong> böyük versiya fərqində ara versiyalardan keçmək lazım ola bilər. Fortinet-in rəsmi Upgrade Path alətini yoxlayın.</p></div>
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#layers"></use></svg><p class="text-neutral-700"><strong>VDOM:</strong> bir FortiGate-i bir neçə müstəqil virtual firewall-a bölmək (müxtəlif müştərilər və ya şöbələr üçün).</p></div>
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#save"></use></svg><p class="text-neutral-700"><strong>Konfiqurasiya:</strong> dəyişikliklər dərhal tətbiq olunur və yadda qalır — Cisco-dakı kimi ayrıca "write memory" yoxdur.</p></div>
+            </div>
+            <p class="text-neutral-700 mb-3">CLI-ın əsas strukturu: <code>config</code> → <code>edit</code> → <code>set</code> → <code>next</code> → <code>end</code>.</p>
+            <div class="code-block">
+                <pre><code>config system interface       # bölməyə daxil ol
+    edit "port2"              # obyekt seç (yoxdursa yaradılır)
+        set alias "LAN"       # parametri dəyiş
+    next                      # obyekti yadda saxla, bölmədə qal
+end                           # bölmədən çıx və tətbiq et
+
+get system status             # məlumatı göstər
+show system interface port2   # yalnız default-dan fərqli parametrlər
+diagnose ...                  # diaqnostika
+execute ...                   # əməliyyat (ping, reboot, backup)</code></pre>
+            </div>
+            <div class="note-box">
+                <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#lightbulb"></use></svg>
+                <p class="text-neutral-800"><strong>Faydalı:</strong> CLI-da <code>?</code> mövcud əmrləri, <code>Tab</code> avtomatik tamamlamanı göstərir. <code>abort</code> — <code>end</code>-dən əvvəl edilən dəyişikliklərdən imtina edir.</p>
+            </div>
+        </section>
+
+        <section id="fortiguard" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#shield-check"></use></svg> 3. FortiGuard Xidmətləri</h2>
+            <p class="lead">FortiGate-in təhlükəsizlik funksiyalarının çoxu <strong>FortiGuard abunəliyi</strong> ilə işləyir. Lisenziya bitəndə firewall işləyir, amma imzalar yenilənmir və web filter kateqoriyaları işləmir.</p>
+            <div class="table-wrap mb-6">
+                <table class="data-table">
+                    <thead><tr><th>Xidmət</th><th>Nə verir</th></tr></thead>
+                    <tbody>
+                        <tr><td>Antivirus</td><td>Zərərli fayl imzaları, outbreak prevention</td></tr>
+                        <tr><td>IPS</td><td>Hücum və zəiflik istismarı imzaları</td></tr>
+                        <tr><td>Web Filtering</td><td>URL kateqoriyaları (sosial şəbəkə, malware, phishing...)</td></tr>
+                        <tr><td>Application Control</td><td>Minlərlə tətbiqin tanınması (Telegram, Torrent, YouTube...)</td></tr>
+                        <tr><td>DNS Filter, Anti-Spam, IoT Detection</td><td>Domen reputasiyası, spam, şəbəkədəki IoT cihazlarının tanınması</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="text-neutral-700">Xidmətlər adətən <strong>bundle</strong> şəklində satılır (məsələn, <strong>UTP — Unified Threat Protection</strong> və <strong>Enterprise Protection</strong>). Bundle-ların tərkibi versiyadan versiyaya dəyişə bilər — alışdan əvvəl rəsmi data sheet-ə baxın.</p>
+            <div class="code-block">
+                <pre><code>diagnose autoupdate status               # FortiGuard yeniləmə bağlantısı
+diagnose debug rating                    # web filter (FortiGuard) serverləri
+diagnose autoupdate versions             # imza bazalarının versiyası və lisenziya tarixləri
+execute update-now                       # imzaları dərhal yenilə</code></pre>
+            </div>
+        </section>
+
+        <section id="fabric" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#waypoints"></use></svg> 4. Security Fabric</h2>
+            <p class="lead"><strong>Security Fabric</strong> — Fortinet cihazlarının bir-birini tanıması, məlumat paylaşması və vahid topologiya kimi idarə olunmasıdır. Mərkəzdə <strong>root FortiGate</strong> durur.</p>
+            <div class="card-grid mb-6">
+                <div class="info-card accent"><h3><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#eye"></use></svg> Görünürlük</h3><p class="text-neutral-700">Fabric topologiyası: bütün FortiGate, FortiSwitch, FortiAP və endpoint-lər bir xəritədə.</p></div>
+                <div class="info-card"><h3><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#gauge"></use></svg> Security Rating</h3><p class="text-neutral-700">Konfiqurasiyanı best practice-lərə qarşı yoxlayır və bal verir: zəif admin parolu, açıq idarəetmə portu və s.</p></div>
+                <div class="info-card dark"><h3><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#zap"></use></svg> Automation Stitch</h3><p>Trigger → Action: məsələn, "FortiAnalyzer yoluxmuş host aşkarladı" → "IP-ni karantinə al və Telegram/Email bildirişi göndər".</p></div>
+            </div>
+            <ol class="steps max-w-3xl mx-auto mb-6">
+                <li><p class="text-neutral-700"><strong>Root FortiGate</strong>-də Fabric-i aktiv edin və FortiAnalyzer-i qoşun (Fabric üçün log mənbəyi tələb olunur).</p></li>
+                <li><p class="text-neutral-700"><strong>Downstream FortiGate</strong>-lərdə upstream olaraq root-un IP ünvanını göstərin.</p></li>
+                <li><p class="text-neutral-700">Root FortiGate-də yeni cihazı <strong>authorize</strong> edin.</p></li>
+            </ol>
+            <div class="code-block">
+                <pre><code># Root FortiGate
+config system csf
+    set status enable
+    set group-name "HQ-Fabric"
+end
+
+# Downstream FortiGate (filial)
+config system csf
+    set status enable
+    set upstream "10.0.0.1"
+end</code></pre>
+            </div>
+        </section>
+
+        <section id="models" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#server"></use></svg> 5. FortiGate Modelini Seçmək</h2>
+            <p class="lead">Data sheet-dəki rəqəmlər fərqli şərtlərdə ölçülür. Ən böyük səhv — <strong>firewall throughput</strong>-a baxıb cihaz almaqdır.</p>
+            <div class="table-wrap mb-6">
+                <table class="data-table">
+                    <thead><tr><th>Göstərici</th><th>Mənası</th><th>Nə vaxt baxılır</th></tr></thead>
+                    <tbody>
+                        <tr><td>Firewall Throughput</td><td>Yalnız policy, UTM yoxdur, böyük paketlər</td><td class="no">Real həyatda nadir</td></tr>
+                        <tr><td>IPS / NGFW Throughput</td><td>IPS və application control aktiv</td><td>Orta</td></tr>
+                        <tr><td><strong>Threat Protection</strong></td><td>Firewall + IPS + App Control + AV + logging</td><td class="yes">Ölçüləndirmə üçün əsas rəqəm</td></tr>
+                        <tr><td>SSL Inspection Throughput</td><td>Deep inspection aktiv</td><td class="yes">Deep inspection istifadə ediləcəksə</td></tr>
+                        <tr><td>IPsec VPN, Concurrent Sessions</td><td>Tunel sürəti, eyni anda sessiya sayı</td><td>VPN və böyük ofis üçün</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="card-grid">
+                <div class="info-card"><h3><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#house"></use></svg> Kiçik ofis / filial</h3><p class="text-neutral-700">Desktop modellər (məs. 40F, 60F, 70F seriyası) — daxili switch portları, bəzilərində Wi-Fi (FortiWiFi).</p></div>
+                <div class="info-card accent"><h3><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#building"></use></svg> Orta və böyük ofis</h3><p class="text-neutral-700">1U modellər (məs. 100F, 200F seriyası) — 10G portlar, daha çox sessiya və SSL inspection gücü.</p></div>
+                <div class="info-card dark"><h3><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#cloud"></use></svg> Data mərkəzi və bulud</h3><p>Yüksək seriya chassis/appliance-lar və <strong>FortiGate-VM</strong> (VMware, Hyper-V, AWS, Azure).</p></div>
+            </div>
+            <div class="note-box mt-6">
+                <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#triangle-alert"></use></svg>
+                <p class="text-neutral-800"><strong>Praktik qayda:</strong> istifadəçi sayına və internet sürətinə görə deyil, <strong>Threat Protection</strong> və (lazım olsa) <strong>SSL Inspection</strong> rəqəminə görə seçin və 30–50% ehtiyat saxlayın.</p>
+            </div>
+        </section>
+
+        <section id="videos" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-youtube"></use></svg> Video Dərslər</h2>
+            <p class="lead">Mövzunu praktikada görmək üçün müəllifin YouTube kanalındakı video dərslər (yeni pəncərədə açılır).</p>
+            <div class="video-list">
+                <a class="video-link" href="https://www.youtube.com/watch?v=678tIgKVx5U" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-play"></use></svg><span>Full Video List - Fortigate Firewall 10 saat</span><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#external-link"></use></svg></a>
+            </div>
+        </section>
+
+        <section class="section-card lesson-end" data-lesson="lessons/fortinet-security-fabric.html">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#flag"></use></svg> Dərsi bitirdiniz?</h2>
+            <p class="lead">Dərsi oxumusunuzsa qeyd edin — irəliləyişiniz Ana Səhifədə görünür. Sonra 6 sualdan ibarət testlə özünüzü yoxlayın.</p>
+            <div class="lesson-end-actions">
+                <button type="button" class="done-btn" data-href="lessons/fortinet-security-fabric.html" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-dot"></use></svg> <span>Oxudum</span></button>
+                <a class="btn-primary" href="../quiz.html?t=fabric"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#notebook-pen"></use></svg> Mövzu testi</a>
+            </div>
+            <nav class="pager" aria-label="Dərslər arasında keçid"><span></span><a class="pager-link next" href="fortigate-initial-setup.html"><span><small>Növbəti dərs</small>FortiGate İlk Quraşdırma</span> <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-right"></use></svg></a></nav>
+        </section>
+    </main>
+
+    <footer class="brand-footer">
+        <div class="brand-footer-inner">
+            <div class="brand-footer-top">
+                <div>
+                    <a href="../index.html" class="brand-footer-name"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#shield-check"></use></svg> Fortinet Dərsləri</a>
+                    <p class="brand-footer-tagline">Cavad Mikayil — IT Director, IT Instructor, Network Security Engineer · PCNSA · FCP · Security+ · 2xCCNA</p>
+                </div>
+                <nav class="brand-footer-links" aria-label="Footer keçidləri">
+                    <a href="../index.html">Ana Səhifə</a>
+                    <a href="../quiz.html">Quiz</a>
+                    <a href="../cli.html">CLI Arayışı</a>
+                    <a href="https://portal.cavadmikayil.com/" target="_blank" rel="noopener">Təlim Portalı</a>
+                </nav>
+            </div>
+            <div class="brand-footer-social-wrap">
+                <div class="brand-footer-social" aria-label="Sosial şəbəkələr">
+                    <a href="https://youtube.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="YouTube kanalı" aria-label="YouTube kanalı"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-youtube"></use></svg></a>
+                    <a href="https://az.linkedin.com/in/cavad-mikayil-0a8153212" target="_blank" rel="noopener noreferrer" title="LinkedIn" aria-label="LinkedIn"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-linkedin-in"></use></svg></a>
+                    <a href="https://instagram.com/cavadmikayil.com_" target="_blank" rel="noopener noreferrer" title="Instagram" aria-label="Instagram"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-instagram"></use></svg></a>
+                    <a href="https://t.me/cavadmikayil" target="_blank" rel="noopener noreferrer" title="Telegram" aria-label="Telegram"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-telegram"></use></svg></a>
+                    <a href="https://tiktok.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="TikTok" aria-label="TikTok"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-tiktok"></use></svg></a>
+                    <a href="https://cavadmikayil.com" target="_blank" rel="noopener noreferrer" title="Blog sayt" aria-label="Blog sayt"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#globe"></use></svg></a>
+                    <a href="mailto:info@cavadmikayil.com" title="Email" aria-label="Email"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#mail"></use></svg></a>
+                </div>
+            </div>
+            <p class="brand-footer-disclaimer">Fortinet, FortiGate, FortiManager, FortiAnalyzer və digər məhsul adları Fortinet, Inc. şirkətinin ticarət nişanlarıdır. Bu sayt müstəqil təhsil resursudur və Fortinet ilə rəsmi əlaqəsi yoxdur.</p>
+            <p class="brand-footer-copy">&copy; 2026 <strong>Cavad Mikayil</strong>. Bütün hüquqlar qorunur.</p>
+        </div>
+    </footer>
+
+    <script src="../assets/lesson.js"></script>
+    <script src="../assets/theme.js"></script>
+</body>
+</html>

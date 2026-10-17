@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>FortiGate İlk Quraşdırma — Fortinet Dərsləri</title>
+    <meta name="description" content="Console və GUI ilə ilk qoşulma, admin parolu, NTP və DNS, WAN/LAN, default route, ilk policy, qeydiyyat, firmware və backup.">
+    <link rel="canonical" href="https://cavadmikayil.github.io/fortinet-dersleri/lessons/fortigate-initial-setup.html">
+    <meta name="theme-color" content="#0a0a0a">
+    <meta name="author" content="Cavad Mikayil">
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="../assets/favicon-32.png" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Fortinet Dərsləri">
+    <meta property="og:locale" content="az_AZ">
+    <meta property="og:title" content="FortiGate İlk Quraşdırma — Fortinet Dərsləri">
+    <meta property="og:description" content="Console və GUI ilə ilk qoşulma, admin parolu, NTP və DNS, WAN/LAN, default route, ilk policy, qeydiyyat, firmware və backup.">
+    <meta property="og:url" content="https://cavadmikayil.github.io/fortinet-dersleri/lessons/fortigate-initial-setup.html">
+    <meta property="og:image" content="https://cavadmikayil.github.io/fortinet-dersleri/assets/og.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="../assets/fonts.css">
+    <link rel="stylesheet" href="../assets/theme.css">
+    <link rel="stylesheet" href="../assets/lesson.css">
+    <link rel="stylesheet" href="../assets/site.css">
+    <link rel="stylesheet" href="../assets/tailwind.css">
+</head>
+<body class="antialiased">
+
+    <header class="lesson-header" data-site-header>
+        <div class="lesson-header-inner">
+            <div class="lesson-head-title">
+                <a href="../index.html#fortigate" class="lesson-back" title="Bütün dərslər"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-left"></use></svg></a>
+                <h1><svg class="icon text-amber-600" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#rocket"></use></svg> FortiGate İlk Quraşdırma</h1>
+                <span class="lesson-badge">FortiGate · 2-ci dərs</span>
+            </div>
+            <nav class="lesson-nav" aria-label="Dərsin bölmələri">
+                <a href="#intro" class="nav-link">Giriş</a>
+                <a href="#access" class="nav-link">İlk qoşulma</a>
+                <a href="#basics" class="nav-link">Əsas ayarlar</a>
+                <a href="#network" class="nav-link">WAN və LAN</a>
+                <a href="#register" class="nav-link">Qeydiyyat</a>
+                <a href="#firmware" class="nav-link">Firmware</a>
+                <a href="#backup" class="nav-link">Backup</a>
+                <a href="#videos" class="nav-link">Video</a>
+                <a href="../quiz.html?t=setup" class="nav-link nav-quiz"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#notebook-pen"></use></svg> Quiz</a>
+                <button class="theme-toggle-btn" aria-label="Tema dəyiş"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#moon"></use></svg></button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 sm:px-6 py-8 max-w-6xl">
+        <section id="intro" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#rocket"></use></svg> Giriş: Qutudan Çıxandan İnternetə Qədər</h2>
+            <p class="lead">
+                Yeni FortiGate-i şəbəkəyə qoşmazdan əvvəl bir neçə addım mütləqdir: <strong>admin parolu</strong>, <strong>firmware</strong>,
+                <strong>vaxt və DNS</strong>, <strong>interfeyslər</strong>, <strong>default route</strong> və ilk <strong>firewall policy</strong>.
+                Bu dərsdə həmin ardıcıllığı GUI və CLI ilə keçirik.
+            </p>
+            <ol class="steps max-w-3xl mx-auto">
+                <li><p class="text-neutral-700">Console və ya idarəetmə portu ilə qoşulun, admin parolunu təyin edin.</p></li>
+                <li><p class="text-neutral-700">Hostname, vaxt (NTP) və DNS-i qurun.</p></li>
+                <li><p class="text-neutral-700">WAN və LAN interfeyslərini, default route-u və internet policy-sini yaradın.</p></li>
+                <li><p class="text-neutral-700">Cihazı FortiCare-də qeydiyyatdan keçirin, FortiGuard lisenziyalarını aktiv edin.</p></li>
+                <li><p class="text-neutral-700">Tövsiyə olunan firmware-ə yeniləyin və konfiqurasiyanın backup-ını götürün.</p></li>
+            </ol>
+        </section>
+
+        <section id="access" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#plug"></use></svg> 1. İlk Qoşulma</h2>
+            <div class="card-grid mb-6">
+                <div class="info-card accent"><h3><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#terminal"></use></svg> Console</h3><p class="text-neutral-700">RJ-45/USB console kabeli, terminal proqramı (PuTTY və s.): <strong>9600 baud, 8 data bit, parity yox, 1 stop bit</strong>. Şəbəkə ayarları bilinməyəndə ən etibarlı yoldur.</p></div>
+                <div class="info-card"><h3><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#globe"></use></svg> GUI (HTTPS)</h3><p class="text-neutral-700">Bir çox modeldə <strong>MGMT</strong> və ya <strong>port1</strong> defolt olaraq <code>192.168.1.99/24</code>-dür. Kompüterə eyni şəbəkədən IP verib <code>https://192.168.1.99</code> açın. Bəzi desktop modellərdə LAN portları DHCP ilə IP paylayır.</p></div>
+                <div class="info-card dark"><h3><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#key-round"></use></svg> Defolt giriş</h3><p>İstifadəçi adı <strong>admin</strong>, parol boş. FortiOS ilk girişdə yeni parol təyin etməyi məcbur edir.</p></div>
+            </div>
+            <div class="note-box">
+                <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#triangle-alert"></use></svg>
+                <p class="text-neutral-800"><strong>Model fərqi:</strong> defolt IP və portlar modeldən asılıdır. Dəqiq məlumat cihazın <strong>Quick Start Guide</strong>-ındadır. Şübhə varsa console ilə qoşulub <code>show system interface</code> ilə yoxlayın.</p>
+            </div>
+        </section>
+
+        <section id="basics" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#settings"></use></svg> 2. Hostname, Vaxt və DNS</h2>
+            <p class="lead">Düzgün vaxt <strong>loglar, sertifikatlar, VPN və FortiGuard</strong> üçün vacibdir. Hostname isə loglarda və FortiManager-də cihazı tanımağa kömək edir.</p>
+            <div class="code-block">
+                <pre><code>config system global
+    set hostname "FGT-HQ-01"
+    set admintimeout 15
+end
+
+config system ntp
+    set ntpsync enable
+    set type fortiguard
+    set syncinterval 60
+end
+
+config system dns
+    set primary 96.45.45.45
+    set secondary 96.45.46.46
+end</code></pre>
+                <p class="code-note">96.45.45.45 və 96.45.46.46 — FortiGuard DNS serverləridir. Şirkətdə öz DNS serveriniz (məs. Active Directory) varsa, onu yazın. Vaxt zonasını GUI-də System → Settings bölməsindən seçin.</p>
+            </div>
+        </section>
+
+        <section id="network" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#network"></use></svg> 3. WAN, LAN, Default Route və İlk Policy</h2>
+            <div class="tab-bar" data-tabs>
+                <button class="tab-btn active-tab" data-pane="is-wan">WAN</button>
+                <button class="tab-btn inactive-tab" data-pane="is-lan">LAN</button>
+                <button class="tab-btn inactive-tab" data-pane="is-route">Default route</button>
+                <button class="tab-btn inactive-tab" data-pane="is-policy">Policy</button>
+            </div>
+            <div id="is-wan">
+                <div class="code-block">
+                    <pre><code>config system interface
+    edit "port1"
+        set alias "WAN1"
+        set role wan
+        set mode static
+        set ip 203.0.113.2 255.255.255.248
+        set allowaccess ping
+    next
+end</code></pre>
+                    <p class="code-note">Provayder IP-ni DHCP ilə verirsə: <code>set mode dhcp</code>. WAN-da HTTPS/SSH idarəetməsini açmayın — lazım olsa trusted host və VPN istifadə edin.</p>
+                </div>
+            </div>
+            <div id="is-lan" class="hidden">
+                <div class="code-block">
+                    <pre><code>config system interface
+    edit "port2"
+        set alias "LAN"
+        set role lan
+        set mode static
+        set ip 192.168.10.1 255.255.255.0
+        set allowaccess ping https ssh
+    next
+end</code></pre>
+                </div>
+            </div>
+            <div id="is-route" class="hidden">
+                <div class="code-block">
+                    <pre><code>config router static
+    edit 0
+        set dst 0.0.0.0 0.0.0.0
+        set gateway 203.0.113.1
+        set device "port1"
+    next
+end</code></pre>
+                    <p class="code-note">WAN DHCP ilə işləyirsə, default route provayderdən avtomatik gəlir (interfeysdə <code>set defaultgw enable</code>).</p>
+                </div>
+            </div>
+            <div id="is-policy" class="hidden">
+                <div class="code-block">
+                    <pre><code>config firewall policy
+    edit 0
+        set name "LAN-to-Internet"
+        set srcintf "port2"
+        set dstintf "port1"
+        set srcaddr "all"
+        set dstaddr "all"
+        set action accept
+        set schedule "always"
+        set service "ALL"
+        set nat enable
+        set logtraffic all
+    next
+end</code></pre>
+                    <p class="code-note">Policy olmadan heç bir trafik keçmir — FortiGate defolt olaraq hər şeyi bloklayır (implicit deny). Security profile-ları sonrakı dərslərdə əlavə edəcəyik.</p>
+                </div>
+            </div>
+            <p class="text-neutral-700 mt-4 mb-3">Yoxlama:</p>
+            <div class="code-block">
+                <pre><code>get system interface physical
+get router info routing-table all
+execute ping 8.8.8.8
+execute ping fortinet.com</code></pre>
+            </div>
+        </section>
+
+        <section id="register" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#badge-check"></use></svg> 4. FortiCare Qeydiyyatı və Lisenziyalar</h2>
+            <div class="feature-grid">
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#id-card"></use></svg><p class="text-neutral-700"><strong>Qeydiyyat:</strong> <code>support.fortinet.com</code> portalında hesab yaradın və cihazın seriya nömrəsini qeydiyyatdan keçirin. GUI-də bunu Dashboard → Licenses widget-indən də etmək olar.</p></div>
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#shield-check"></use></svg><p class="text-neutral-700"><strong>Lisenziyalar:</strong> FortiCare (dəstək və firmware) və FortiGuard (imzalar, web filter) ayrı müqavilələrdir. Qeydiyyatdan sonra FortiGate onları FortiGuard serverlərindən avtomatik çəkir.</p></div>
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#calendar-clock"></use></svg><p class="text-neutral-700"><strong>Müddət:</strong> lisenziya bitmə tarixlərini izləyin — bitən IPS/AV imzaları cihazı yeni təhdidlərə qarşı "kor" edir.</p></div>
+            </div>
+            <div class="code-block mt-6">
+                <pre><code>get system status
+diagnose autoupdate versions</code></pre>
+            </div>
+        </section>
+
+        <section id="firmware" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#upload"></use></svg> 5. Firmware Yeniləmə</h2>
+            <ol class="steps max-w-3xl mx-auto mb-6">
+                <li><p class="text-neutral-700">Fortinet-in <strong>tövsiyə olunan</strong> versiyasını və <strong>Release Notes</strong>-u oxuyun (məlum problemlər, dəstəklənən modellər).</p></li>
+                <li><p class="text-neutral-700">Rəsmi <strong>Upgrade Path</strong> alətində cari versiyadan hədəf versiyaya keçid yolunu yoxlayın — bəzən ara versiyalar lazımdır.</p></li>
+                <li><p class="text-neutral-700">Yeniləmədən əvvəl <strong>konfiqurasiya backup-ı</strong> götürün.</p></li>
+                <li><p class="text-neutral-700">GUI: <strong>System → Firmware &amp; Registration</strong> və ya image faylını yükləyin. Cihaz yenidən başlayır.</p></li>
+                <li><p class="text-neutral-700">Yeniləmədən sonra <code>get system status</code>, interfeyslər, VPN və policy-ləri yoxlayın.</p></li>
+            </ol>
+            <div class="code-block">
+                <pre><code>execute backup config tftp FGT-HQ-01-before-upgrade.conf 10.0.0.20
+execute restore image tftp FGT_60F-v7.4.x.out 10.0.0.20</code></pre>
+            </div>
+            <div class="note-box">
+                <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#triangle-alert"></use></svg>
+                <p class="text-neutral-800"><strong>İstehsalatda:</strong> firmware-i iş saatlarından kənar, dəyişiklik pəncərəsində yeniləyin. HA klasterdə FortiOS üzvləri növbə ilə yeniləyir — bunu HA dərsində görəcəyik.</p>
+            </div>
+        </section>
+
+        <section id="backup" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#archive-restore"></use></svg> 6. Backup, Reset və Parol Bərpası</h2>
+            <div class="table-wrap mb-6">
+                <table class="data-table">
+                    <thead><tr><th>Əməliyyat</th><th>GUI</th><th>CLI</th></tr></thead>
+                    <tbody>
+                        <tr><td>Konfiqurasiya backup-ı</td><td>Admin menyusu → Configuration → Backup</td><td><code>execute backup config tftp &lt;fayl&gt; &lt;ip&gt;</code></td></tr>
+                        <tr><td>Backup-dan bərpa</td><td>Configuration → Restore</td><td><code>execute restore config tftp &lt;fayl&gt; &lt;ip&gt;</code></td></tr>
+                        <tr><td>Zavod ayarlarına qaytarmaq</td><td>—</td><td><code>execute factoryreset</code></td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="note-box">
+                <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#lock"></use></svg>
+                <p class="text-neutral-800"><strong>Təhlükəsizlik:</strong> backup faylında parollar və açarlar var — onu parolla şifrələyin (GUI-də "Encrypt configuration") və təhlükəsiz yerdə saxlayın. Admin parolu unudulanda bərpa yalnız <strong>console</strong> ilə, cihaz yenidən başladıqdan dərhal sonra mümkündür; bu imkanı fiziki təhlükəsizlik üçün <code>set admin-maintainer disable</code> ilə söndürmək olar.</p>
+            </div>
+        </section>
+
+        <section id="videos" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-youtube"></use></svg> Video Dərslər</h2>
+            <p class="lead">Mövzunu praktikada görmək üçün müəllifin YouTube kanalındakı video dərslər (yeni pəncərədə açılır).</p>
+            <div class="video-list">
+                <a class="video-link" href="https://www.youtube.com/watch?v=qqVXznns4b8" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-play"></use></svg><span>Fortigate 60F NGFW Firewall quraşdırılması, ilkin konfiqurasiya | 1 saat</span><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#external-link"></use></svg></a>
+                <a class="video-link" href="https://www.youtube.com/watch?v=2cwiXcejPcM" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-play"></use></svg><span>VM üzərində Fortigate Firewall sıfırdan necə quraşdıra bilərik, ilkin konfiqurasiya necə olunur</span><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#external-link"></use></svg></a>
+                <a class="video-link" href="https://www.youtube.com/watch?v=eC5nEBXw0A0" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-play"></use></svg><span>ESXi üzərində Fortigate VM, ilkin şəbəkə konfiqurasiyası</span><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#external-link"></use></svg></a>
+                <a class="video-link" href="https://www.youtube.com/watch?v=7mlCVTf1F8M" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-play"></use></svg><span>EVE-NG Fortigate VM64 Firewall-un quraşdırılması, FortiCloud İmages, Config</span><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#external-link"></use></svg></a>
+                <a class="video-link" href="https://www.youtube.com/watch?v=jVRjBMDYm6w" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-play"></use></svg><span>Fortigate Firewall 18 - CLI üzərindən konfig backup alınması</span><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#external-link"></use></svg></a>
+                <a class="video-link" href="https://www.youtube.com/watch?v=grU_hqaDnok" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-play"></use></svg><span>Fortigate Firewall 19 - Config Backup &amp; Restore olunması, Migrasiya</span><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#external-link"></use></svg></a>
+                <a class="video-link" href="https://www.youtube.com/watch?v=CNE_unwhgV4" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-play"></use></svg><span>Fortigate Firewall 20 - Factory Reset olunmasl, CLI və Reset Button</span><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#external-link"></use></svg></a>
+                <a class="video-link" href="https://www.youtube.com/watch?v=Brw7TZEJxpA" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-play"></use></svg><span>Fortigate 200D Firewall 22 - Admin parolu necə qıra bilərik, reset pass</span><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#external-link"></use></svg></a>
+            </div>
+        </section>
+
+        <section class="section-card lesson-end" data-lesson="lessons/fortigate-initial-setup.html">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#flag"></use></svg> Dərsi bitirdiniz?</h2>
+            <p class="lead">Dərsi oxumusunuzsa qeyd edin — irəliləyişiniz Ana Səhifədə görünür. Sonra 6 sualdan ibarət testlə özünüzü yoxlayın.</p>
+            <div class="lesson-end-actions">
+                <button type="button" class="done-btn" data-href="lessons/fortigate-initial-setup.html" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-dot"></use></svg> <span>Oxudum</span></button>
+                <a class="btn-primary" href="../quiz.html?t=setup"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#notebook-pen"></use></svg> Mövzu testi</a>
+            </div>
+            <nav class="pager" aria-label="Dərslər arasında keçid"><a class="pager-link" href="fortinet-security-fabric.html"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-left"></use></svg> <span><small>Əvvəlki dərs</small>Fortinet və Security Fabric</span></a><a class="pager-link next" href="fortigate-interfaces.html"><span><small>Növbəti dərs</small>Interfeyslər, VLAN və Zonalar</span> <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-right"></use></svg></a></nav>
+        </section>
+    </main>
+
+    <footer class="brand-footer">
+        <div class="brand-footer-inner">
+            <div class="brand-footer-top">
+                <div>
+                    <a href="../index.html" class="brand-footer-name"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#shield-check"></use></svg> Fortinet Dərsləri</a>
+                    <p class="brand-footer-tagline">Cavad Mikayil — IT Director, IT Instructor, Network Security Engineer · PCNSA · FCP · Security+ · 2xCCNA</p>
+                </div>
+                <nav class="brand-footer-links" aria-label="Footer keçidləri">
+                    <a href="../index.html">Ana Səhifə</a>
+                    <a href="../quiz.html">Quiz</a>
+                    <a href="../cli.html">CLI Arayışı</a>
+                    <a href="https://portal.cavadmikayil.com/" target="_blank" rel="noopener">Təlim Portalı</a>
+                </nav>
+            </div>
+            <div class="brand-footer-social-wrap">
+                <div class="brand-footer-social" aria-label="Sosial şəbəkələr">
+                    <a href="https://youtube.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="YouTube kanalı" aria-label="YouTube kanalı"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-youtube"></use></svg></a>
+                    <a href="https://az.linkedin.com/in/cavad-mikayil-0a8153212" target="_blank" rel="noopener noreferrer" title="LinkedIn" aria-label="LinkedIn"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-linkedin-in"></use></svg></a>
+                    <a href="https://instagram.com/cavadmikayil.com_" target="_blank" rel="noopener noreferrer" title="Instagram" aria-label="Instagram"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-instagram"></use></svg></a>
+                    <a href="https://t.me/cavadmikayil" target="_blank" rel="noopener noreferrer" title="Telegram" aria-label="Telegram"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-telegram"></use></svg></a>
+                    <a href="https://tiktok.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="TikTok" aria-label="TikTok"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-tiktok"></use></svg></a>
+                    <a href="https://cavadmikayil.com" target="_blank" rel="noopener noreferrer" title="Blog sayt" aria-label="Blog sayt"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#globe"></use></svg></a>
+                    <a href="mailto:info@cavadmikayil.com" title="Email" aria-label="Email"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#mail"></use></svg></a>
+                </div>
+            </div>
+            <p class="brand-footer-disclaimer">Fortinet, FortiGate, FortiManager, FortiAnalyzer və digər məhsul adları Fortinet, Inc. şirkətinin ticarət nişanlarıdır. Bu sayt müstəqil təhsil resursudur və Fortinet ilə rəsmi əlaqəsi yoxdur.</p>
+            <p class="brand-footer-copy">&copy; 2026 <strong>Cavad Mikayil</strong>. Bütün hüquqlar qorunur.</p>
+        </div>
+    </footer>
+
+    <script src="../assets/lesson.js"></script>
+    <script src="../assets/theme.js"></script>
+</body>
+</html>

@@ -1,0 +1,152 @@
+<!--PAGE title="Security Profiles: AV, Web Filter, App Control, IPS" icon="shield-check" nav="intro:Giriş|mode:Flow və Proxy|av:Antivirus|web:Web və DNS Filter|app:Application Control|ips:IPS|apply:Policy-yə tətbiq"-->
+        <section id="intro" class="section-card">
+            <h2 class="section-title">{{i:shield-check}} Giriş: NGFW-ni Firewall-dan Fərqləndirən Hissə</h2>
+            <p class="lead">
+                Policy trafiki "kim, haraya, hansı port" səviyyəsində idarə edir. <strong>Security profile</strong>-lar isə icazə verilmiş trafikin
+                <strong>içinə</strong> baxır: virus varmı, sayt hansı kateqoriyadadır, tətbiq Telegram-dır, yoxsa Torrent, trafikdə exploit varmı.
+                Profillər policy-yə qoşulur və FortiGuard imzaları ilə işləyir.
+            </p>
+            <div class="card-grid">
+                <div class="info-card accent"><h3>{{i:bug}} Antivirus</h3><p class="text-neutral-700">Fayllarda zərərli proqram</p></div>
+                <div class="info-card"><h3>{{i:globe}} Web / DNS Filter</h3><p class="text-neutral-700">Sayt və domen kateqoriyaları</p></div>
+                <div class="info-card"><h3>{{i:app-window}} Application Control</h3><p class="text-neutral-700">Port-dan asılı olmayaraq tətbiqin tanınması</p></div>
+                <div class="info-card dark"><h3>{{i:shield-alert}} IPS</h3><p>Hücum və zəiflik istismarı imzaları</p></div>
+            </div>
+        </section>
+
+        <section id="mode" class="section-card">
+            <h2 class="section-title">{{i:git-compare}} 1. Flow-based və Proxy-based Inspection</h2>
+            <div class="table-wrap mb-6">
+                <table class="data-table">
+                    <thead><tr><th></th><th>Flow-based</th><th>Proxy-based</th></tr></thead>
+                    <tbody>
+                        <tr><td>İş prinsipi</td><td>Paketlər axın halında yoxlanılır, fayl tam yığılmır</td><td>Fayl/sessiya tam yığılır, sonra yoxlanılır</td></tr>
+                        <tr><td>Sürət</td><td class="yes">Yüksək, az gecikmə</td><td class="no">Daha yavaş, daha çox resurs</td></tr>
+                        <tr><td>Dərinlik</td><td>Əksər ssenarilər üçün kifayətdir</td><td class="yes">Daha geniş seçimlər (məs. bəzi web filter və DLP funksiyaları)</td></tr>
+                        <tr><td>Harada seçilir</td><td colspan="2">Hər firewall policy-də: <code>set inspection-mode flow</code> və ya <code>proxy</code></td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="note-box">
+                {{i:lightbulb}}
+                <p class="text-neutral-800">Defolt <strong>flow-based</strong> əksər şirkətlər üçün düzgün seçimdir. Proxy yalnız konkret funksiya lazım olanda və cihazın gücü imkan verəndə seçilir.</p>
+            </div>
+        </section>
+
+        <section id="av" class="section-card">
+            <h2 class="section-title">{{i:bug}} 2. Antivirus</h2>
+            <div class="feature-grid mb-6">
+                <div class="feature-item">{{i:file-search}}<p class="text-neutral-700"><strong>İmza bazası:</strong> FortiGuard AV imzaları; modeldən asılı olaraq normal və ya genişləndirilmiş baza.</p></div>
+                <div class="feature-item">{{i:zap}}<p class="text-neutral-700"><strong>Outbreak Prevention:</strong> imzası hələ yaranmamış yeni zərərli faylları FortiGuard hash sorğusu ilə tutur.</p></div>
+                <div class="feature-item">{{i:flask-conical}}<p class="text-neutral-700"><strong>FortiSandbox / FortiGate Cloud Sandbox:</strong> şübhəli faylları izolə mühitdə işə salıb davranışını yoxlamaq.</p></div>
+                <div class="feature-item">{{i:lock}}<p class="text-neutral-700"><strong>Diqqət:</strong> HTTPS içindəki faylları görmək üçün <strong>deep SSL inspection</strong> lazımdır.</p></div>
+            </div>
+            <div class="code-block">
+                <pre><code>config antivirus profile
+    edit "AV-STANDARD"
+        config http
+            set av-scan block
+        end
+        config ftp
+            set av-scan block
+        end
+        config smtp
+            set av-scan block
+        end
+    next
+end</code></pre>
+                <p class="code-note">Test: EICAR test faylını (zərərsiz test imzası) yükləməyə çalışın — FortiGate blok səhifəsi göstərməlidir.</p>
+            </div>
+        </section>
+
+        <section id="web" class="section-card">
+            <h2 class="section-title">{{i:globe}} 3. Web Filter və DNS Filter</h2>
+            <div class="card-grid mb-6">
+                <div class="info-card accent"><h3>{{i:list-filter}} FortiGuard kateqoriyaları</h3><p class="text-neutral-700">Saytlar kateqoriyalara bölünür: Malicious Websites, Phishing, Gambling, Social Networking, Streaming Media... Hər kateqoriya üçün Allow, Monitor, Block, Warning və ya Authenticate.</p></div>
+                <div class="info-card"><h3>{{i:link}} Static URL Filter</h3><p class="text-neutral-700">Kateqoriyadan asılı olmayaraq konkret URL-lərə icazə və ya qadağa (wildcard və regex dəstəklənir).</p></div>
+                <div class="info-card dark"><h3>{{i:at-sign}} DNS Filter</h3><p>DNS sorğusu mərhələsində bloklama: botnet C&amp;C domenləri, kateqoriyalar. SSL inspection olmadan da işləyir və çox yüngüldür.</p></div>
+            </div>
+            <div class="code-block">
+                <pre><code>diagnose debug rating                    # FortiGuard web filter serverləri və bağlantı
+diagnose webfilter fortiguard cache dump # kateqoriya keşi</code></pre>
+            </div>
+            <div class="note-box">
+                {{i:triangle-alert}}
+                <p class="text-neutral-800"><strong>HTTPS saytlar:</strong> <code>certificate-inspection</code> ilə FortiGate yalnız domeni (SNI/sertifikat) görür — kateqoriya bloklaması işləyir, amma URL yolu və səhifə məzmunu görünmür. Tam URL filtri üçün deep inspection lazımdır.</p>
+            </div>
+        </section>
+
+        <section id="app" class="section-card">
+            <h2 class="section-title">{{i:app-window}} 4. Application Control</h2>
+            <p class="lead">Tətbiqi port-a görə deyil, <strong>trafikin imzasına</strong> görə tanıyır: 443-dən gedən Telegram, Zoom, Torrent, VPN proqramları və s.</p>
+            <div class="feature-grid mb-6">
+                <div class="feature-item">{{i:layers}}<p class="text-neutral-700"><strong>Kateqoriyalar:</strong> P2P, Proxy, Remote.Access, Social.Media, Game... — hər biri üçün Allow, Monitor, Block.</p></div>
+                <div class="feature-item">{{i:sliders-horizontal}}<p class="text-neutral-700"><strong>Override:</strong> kateqoriya bloklu olsa da konkret tətbiqə icazə vermək (məs. Social.Media blok, LinkedIn icazəli).</p></div>
+                <div class="feature-item">{{i:eye}}<p class="text-neutral-700"><strong>Monitor ilə başlayın:</strong> əvvəlcə bir-iki həftə yalnız loglayın, sonra real istifadəyə görə qərar verin.</p></div>
+            </div>
+            <div class="code-block">
+                <pre><code>config application list
+    edit "APP-CORP"
+        config entries
+            edit 1
+                set category 2 6
+                set action block
+            next
+        end
+    next
+end</code></pre>
+                <p class="code-note">Kateqoriya ID-ləri FortiGuard bazasından gəlir; konfiqurasiyanı GUI-də etmək daha rahatdır, CLI-da isə <code>show application list</code> ilə nəticəni yoxlayın.</p>
+            </div>
+        </section>
+
+        <section id="ips" class="section-card">
+            <h2 class="section-title">{{i:shield-alert}} 5. IPS (Intrusion Prevention)</h2>
+            <p class="lead">IPS trafikdə məlum hücumları (exploit, brute-force, botnet əlaqəsi) imzalar və anomaliya aşkarlaması ilə tutur. <strong>İnternetə açıq serverlər</strong> üçün ən vacib qoruma qatıdır.</p>
+            <div class="table-wrap mb-6">
+                <table class="data-table">
+                    <thead><tr><th>Hazır IPS sensor</th><th>Nə üçün</th></tr></thead>
+                    <tbody>
+                        <tr><td><code>default</code></td><td>Kritik və yüksək imzalar bloklanır — başlanğıc üçün</td></tr>
+                        <tr><td><code>protect_client</code></td><td>İstifadəçi kompüterlərinə qarşı hücumlar (brauzer, ofis proqramları)</td></tr>
+                        <tr><td><code>protect_http_server</code></td><td>Web serverlərə qarşı hücumlar — VIP policy-ləri üçün</td></tr>
+                        <tr><td><code>high_security</code></td><td>Daha geniş bloklama — false positive riski daha yüksəkdir</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="feature-grid">
+                <div class="feature-item">{{i:filter}}<p class="text-neutral-700"><strong>Filtrlər:</strong> imzalar severity, hədəf (client/server), OS və tətbiqə görə seçilir.</p></div>
+                <div class="feature-item">{{i:circle-slash}}<p class="text-neutral-700"><strong>False positive:</strong> qanuni trafik bloklananda konkret imza üçün exempt IP və ya action dəyişikliyi edilir — bütün IPS söndürülmür.</p></div>
+                <div class="feature-item">{{i:skull}}<p class="text-neutral-700"><strong>Botnet C&amp;C:</strong> IPS sensorunda "Scan Outgoing Connections to Botnet Sites" ilə yoluxmuş hostların əlaqəsini bloklamaq.</p></div>
+            </div>
+        </section>
+
+        <section id="apply" class="section-card">
+            <h2 class="section-title">{{i:link}} 6. Profilləri Policy-yə Tətbiq Etmək</h2>
+            <div class="code-block">
+                <pre><code>config firewall policy
+    edit 3
+        set utm-status enable
+        set inspection-mode flow
+        set ssl-ssh-profile "certificate-inspection"
+        set av-profile "AV-STANDARD"
+        set webfilter-profile "default"
+        set dnsfilter-profile "default"
+        set application-list "APP-CORP"
+        set ips-sensor "default"
+        set logtraffic utm
+    next
+end</code></pre>
+            </div>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead><tr><th>Trafik</th><th>Tövsiyə olunan profillər</th></tr></thead>
+                    <tbody>
+                        <tr><td>İstifadəçilər → İnternet</td><td>Web Filter, DNS Filter, App Control, AV, IPS (protect_client), SSL inspection</td></tr>
+                        <tr><td>İnternet → Server (VIP)</td><td>IPS (protect_http_server və s.), AV; HTTPS üçün server sertifikatı ilə inbound inspection</td></tr>
+                        <tr><td>Daxili seqmentlər arası</td><td>IPS və AV — yoluxmanın yayılmasını (lateral movement) dayandırmaq üçün</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="text-neutral-700 mt-4">Hadisələrə baxmaq: GUI → <strong>Log &amp; Report → Security Events</strong> və FortiView. Məsələ çıxanda hansı profilin blokladığı log-da yazılır.</p>
+        </section>
+<!--END-->

@@ -1,0 +1,181 @@
+<!--PAGE title="NAT: SNAT, IP Pool, VIP və Central NAT" icon="arrow-right-left" nav="intro:Giriş|snat:Source NAT|ippool:IP Pool|vip:VIP|hairpin:Hairpin NAT|central:Central NAT|verify:Yoxlama"-->
+        <section id="intro" class="section-card">
+            <h2 class="section-title">{{i:arrow-right-left}} Giriş: NAT FortiGate-də Necə İşləyir?</h2>
+            <p class="lead">
+                FortiGate-də NAT iki yerdən idarə olunur: <strong>policy-dəki NAT seçimi</strong> (Source NAT) və <strong>VIP obyektləri</strong> (Destination NAT).
+                Defolt rejim <strong>policy-based NAT</strong>-dır; böyük şəbəkələrdə NAT-ı policy-lərdən ayırmaq üçün <strong>Central NAT</strong> rejimi var.
+            </p>
+            <div class="card-grid">
+                <div class="info-card accent"><h3>{{i:arrow-up-right}} SNAT</h3><p class="text-neutral-700">Daxili ünvanı çıxışda ictimai IP-yə çevirir — internetə çıxış üçün.</p></div>
+                <div class="info-card"><h3>{{i:arrow-down-to-line}} DNAT (VIP)</h3><p class="text-neutral-700">İctimai IP:port-a gələn trafiki daxili serverə yönləndirir — port forwarding.</p></div>
+                <div class="info-card dark"><h3>{{i:layers}} Central NAT</h3><p>SNAT qaydaları ayrıca cədvəldə; VIP-lər policy-dən asılı olmadan tətbiq olunur.</p></div>
+            </div>
+        </section>
+
+        <section id="snat" class="section-card">
+            <h2 class="section-title">{{i:arrow-up-right}} 1. Source NAT (policy-də)</h2>
+            <p class="lead">Policy-də <code>set nat enable</code> — çıxış interfeysinin IP ünvanı ilə SNAT (PAT/overload). Ən çox istifadə olunan variantdır.</p>
+            <div class="code-block">
+                <pre><code>config firewall policy
+    edit 0
+        set name "LAN-to-Internet"
+        set srcintf "port2"
+        set dstintf "port1"
+        set srcaddr "all"
+        set dstaddr "all"
+        set action accept
+        set schedule "always"
+        set service "ALL"
+        set nat enable
+    next
+end</code></pre>
+            </div>
+        </section>
+
+        <section id="ippool" class="section-card">
+            <h2 class="section-title">{{i:database}} 2. IP Pool</h2>
+            <p class="lead">Çıxışda interfeys IP-si əvəzinə başqa ictimai IP (və ya aralıq) istifadə etmək üçün <strong>IP Pool</strong> yaradılır.</p>
+            <div class="table-wrap mb-6">
+                <table class="data-table">
+                    <thead><tr><th>Növ</th><th>Necə işləyir</th><th>Nə vaxt</th></tr></thead>
+                    <tbody>
+                        <tr><td><strong>Overload</strong></td><td>Çoxlu daxili IP → bir (və ya bir neçə) ictimai IP, port dəyişir (PAT)</td><td>Ən çox istifadə olunan</td></tr>
+                        <tr><td><strong>One-to-One</strong></td><td>Hər daxili IP-yə ayrıca ictimai IP; IP-lər bitəndə yeni sessiya NAT olunmur</td><td>Az sayda host, sabit IP lazımdır</td></tr>
+                        <tr><td><strong>Fixed Port Range</strong></td><td>Daxili aralıq ictimai aralığa sabit qaydada, port blokları ilə bağlanır</td><td>Provayder (CGNAT), loglama tələbi</td></tr>
+                        <tr><td><strong>Port Block Allocation</strong></td><td>Hər istifadəçiyə port bloku ayrılır — az log, izlənə bilən NAT</td><td>Çox istifadəçi, ISP</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="code-block">
+                <pre><code>config firewall ippool
+    edit "POOL-203.0.113.20"
+        set type overload
+        set startip 203.0.113.20
+        set endip 203.0.113.20
+    next
+end
+
+config firewall policy
+    edit 5
+        set nat enable
+        set ippool enable
+        set poolname "POOL-203.0.113.20"
+    next
+end</code></pre>
+                <p class="code-note">IP Pool-dakı IP provayderin sizə verdiyi subnetdən olmalıdır. FortiGate həmin IP-lər üçün ARP sorğularına özü cavab verir (<code>set arp-reply enable</code> — defolt).</p>
+            </div>
+        </section>
+
+        <section id="vip" class="section-card">
+            <h2 class="section-title">{{i:arrow-down-to-line}} 3. Virtual IP (DNAT)</h2>
+            <p class="lead">VIP xarici IP-ni daxili IP-yə bağlayır. Policy-də <strong>destination</strong> olaraq VIP obyekti seçilir və policy WAN → daxili interfeys istiqamətində yazılır.</p>
+            <div class="tab-bar" data-tabs>
+                <button class="tab-btn active-tab" data-pane="vip-pf">Port forwarding</button>
+                <button class="tab-btn inactive-tab" data-pane="vip-static">Static NAT (1:1)</button>
+                <button class="tab-btn inactive-tab" data-pane="vip-pol">Policy</button>
+            </div>
+            <div id="vip-pf">
+                <div class="code-block">
+                    <pre><code>config firewall vip
+    edit "VIP-WEB-443"
+        set extip 203.0.113.10
+        set extintf "port1"
+        set portforward enable
+        set mappedip "10.10.20.10"
+        set extport 443
+        set mappedport 443
+    next
+end</code></pre>
+                    <p class="code-note">Yalnız TCP 443 yönləndirilir. Fərqli portlar: <code>extport 8443</code>, <code>mappedport 443</code>.</p>
+                </div>
+            </div>
+            <div id="vip-static" class="hidden">
+                <div class="code-block">
+                    <pre><code>config firewall vip
+    edit "VIP-MAIL"
+        set extip 203.0.113.11
+        set extintf "port1"
+        set mappedip "10.10.20.25"
+    next
+end</code></pre>
+                    <p class="code-note">Port göstərilmədikdə bütün portlar yönləndirilir — policy-də service-i məhdudlaşdırmaq vacibdir. Static NAT həm də serverin çıxış trafikini həmin ictimai IP ilə göndərir.</p>
+                </div>
+            </div>
+            <div id="vip-pol" class="hidden">
+                <div class="code-block">
+                    <pre><code>config firewall policy
+    edit 0
+        set name "WAN-to-WEB"
+        set srcintf "port1"
+        set dstintf "VLAN20-SERVERS"
+        set srcaddr "all"
+        set dstaddr "VIP-WEB-443"
+        set action accept
+        set schedule "always"
+        set service "HTTPS"
+        set ips-sensor "default"
+        set logtraffic all
+    next
+end</code></pre>
+                </div>
+            </div>
+            <div class="note-box mt-6">
+                {{i:shield-alert}}
+                <p class="text-neutral-800"><strong>Təhlükəsizlik:</strong> internetə açılan hər VIP policy-sinə IPS profili və mümkünsə geo-məhdudiyyət əlavə edin. RDP, SMB və idarəetmə portlarını heç vaxt VIP ilə internetə açmayın — VPN istifadə edin.</p>
+            </div>
+        </section>
+
+        <section id="hairpin" class="section-card">
+            <h2 class="section-title">{{i:repeat}} 4. Hairpin NAT</h2>
+            <p class="lead">Daxili istifadəçi serverə <strong>ictimai IP</strong> (və ya ictimai DNS adı) ilə daxil olmaq istəyəndə trafik FortiGate-dən "geri dönməlidir".</p>
+            <ol class="steps max-w-3xl mx-auto">
+                <li><p class="text-neutral-700">Ən təmiz həll: <strong>Split DNS</strong> — daxili DNS serverdə həmin ad daxili IP-yə həll olunur, NAT-a ehtiyac qalmır.</p></li>
+                <li><p class="text-neutral-700">Alternativ: VIP-də <code>set extintf "any"</code> və LAN → SERVERS policy-sində destination olaraq VIP; çox vaxt həmin policy-də <code>nat enable</code> də lazımdır ki, server cavabı FortiGate-ə qaytarsın.</p></li>
+            </ol>
+        </section>
+
+        <section id="central" class="section-card">
+            <h2 class="section-title">{{i:layers}} 5. Central NAT Rejimi</h2>
+            <p class="lead">Central NAT-da SNAT qaydaları policy-dən ayrı, öz cədvəlində yazılır; VIP-lər isə policy-də göstərilmir — policy-də destination olaraq serverin <strong>real (daxili) IP-si</strong> yazılır.</p>
+            <div class="code-block">
+                <pre><code>config system settings
+    set central-nat enable
+end
+
+config firewall central-snat-map
+    edit 0
+        set srcintf "port2"
+        set dstintf "port1"
+        set orig-addr "NET-USERS"
+        set dst-addr "all"
+        set nat-ippool "POOL-203.0.113.20"
+    next
+end</code></pre>
+            </div>
+            <div class="note-box">
+                {{i:triangle-alert}}
+                <p class="text-neutral-800">Rejimi dəyişməzdən əvvəl bütün policy-lərdə NAT və VIP istifadəsi təmizlənməlidir. İşləyən şəbəkədə dəyişiklik ciddi planlama tələb edir — layihənin əvvəlində qərar verin.</p>
+            </div>
+        </section>
+
+        <section id="verify" class="section-card">
+            <h2 class="section-title">{{i:search-check}} 6. NAT-ı Yoxlamaq</h2>
+            <div class="code-block">
+                <pre><code>diagnose sys session filter clear
+diagnose sys session filter src 10.10.10.50
+diagnose sys session list</code></pre>
+                <p class="code-note">Sessiyada <code>hook=post dir=org act=snat</code> sətrində çevrilmiş IP:port, <code>act=dnat</code> sətrində isə VIP-in yönləndirdiyi daxili ünvan görünür.</p>
+            </div>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead><tr><th>Simptom</th><th>Yoxlayın</th></tr></thead>
+                    <tbody>
+                        <tr><td>Port forwarding işləmir</td><td>VIP policy-si varmı, service düzdürmü, serverin default gateway-i FortiGate-dirmi, provayder portu bloklayırmı</td></tr>
+                        <tr><td>Server internetə başqa IP ilə çıxır</td><td>Static NAT VIP və ya xüsusi IP Pool lazımdır</td></tr>
+                        <tr><td>Daxildən ictimai adla açılmır</td><td>Hairpin NAT və ya split DNS</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="text-neutral-700 mt-4">Paketin addım-addım yolunu görmək üçün <code>diagnose debug flow</code> — Troubleshooting dərsində ətraflı.</p>
+        </section>
+<!--END-->

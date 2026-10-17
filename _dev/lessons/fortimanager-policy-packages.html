@@ -1,0 +1,89 @@
+<!--PAGE title="FortiManager: Policy Package, Obyektlər və Install" icon="package" nav="intro:Giriş|objects:Obyektlər|mapping:Per-device mapping|packages:Policy package|install:Install|workspace:Workspace|best:Best practice"-->
+        <section id="intro" class="section-card">
+            <h2 class="section-title">{{i:package}} Giriş: Policy-ləri Paket Halında İdarə Etmək</h2>
+            <p class="lead">
+                FortiManager-də firewall policy-ləri cihazın özündə deyil, <strong>policy package</strong>-lərdə saxlanılır. Bir paket bir və ya
+                bir neçə FortiGate-ə təyin olunur (install target). Məsələn, 30 filial eyni "BRANCH-STANDARD" paketini paylaşır —
+                bir qayda dəyişəndə hamısına bir install ilə çatır.
+            </p>
+            <div class="code-block no-copy">
+                <pre><code>ADOM "Production"
+ ├── Objects: NET-LAN, SRV-DC, SVC-ADMIN, WEB-FILTER-STD ...
+ ├── Policy Package "HQ"              → FGT-HQ
+ └── Policy Package "BRANCH-STANDARD" → FGT-BR-01, FGT-BR-02, ... FGT-BR-30</code></pre>
+            </div>
+        </section>
+
+        <section id="objects" class="section-card">
+            <h2 class="section-title">{{i:boxes}} 1. Policy &amp; Objects</h2>
+            <div class="feature-grid">
+                <div class="feature-item">{{i:database}}<p class="text-neutral-700"><strong>ADOM səviyyəsində:</strong> address, service, schedule, security profile-lar ADOM-un ortaq bazasındadır.</p></div>
+                <div class="feature-item">{{i:link}}<p class="text-neutral-700"><strong>Where Used:</strong> obyektin hansı paket və policy-lərdə istifadə olunduğunu göstərir — silməzdən əvvəl yoxlayın.</p></div>
+                <div class="feature-item">{{i:globe}}<p class="text-neutral-700"><strong>Global obyektlər:</strong> Global ADOM-dan bütün ADOM-lara paylanan obyektlər və header/footer policy-ləri.</p></div>
+                <div class="feature-item">{{i:shield-check}}<p class="text-neutral-700"><strong>Profillər:</strong> AV, web filter, IPS profilləri bir dəfə hazırlanır və bütün cihazlarda eyni standart tətbiq olunur.</p></div>
+            </div>
+        </section>
+
+        <section id="mapping" class="section-card">
+            <h2 class="section-title">{{i:map}} 2. Per-device Mapping və Normalized Interface</h2>
+            <p class="lead">Eyni paket fərqli filiallarda işləsin deyə obyektlərin <strong>cihaza görə fərqli dəyəri</strong> ola bilər.</p>
+            <div class="table-wrap mb-6">
+                <table class="data-table">
+                    <thead><tr><th>Obyekt</th><th>FGT-BR-01</th><th>FGT-BR-02</th></tr></thead>
+                    <tbody>
+                        <tr><td><code>NET-LAN</code> (per-device mapping)</td><td>10.21.0.0/24</td><td>10.22.0.0/24</td></tr>
+                        <tr><td><code>lan</code> (normalized interface)</td><td>port2</td><td>internal</td></tr>
+                        <tr><td><code>wan</code> (normalized interface)</td><td>wan1</td><td>port1</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="text-neutral-700">Paketdəki policy <strong>"lan → wan, NET-LAN → all"</strong> kimi yazılır, install zamanı hər cihaz üçün öz interfeysinə və subnetinə çevrilir. Normalized interface-lər əvvəlki versiyalarda "dynamic interface" adlanırdı.</p>
+        </section>
+
+        <section id="packages" class="section-card">
+            <h2 class="section-title">{{i:list-ordered}} 3. Policy Package-lər</h2>
+            <div class="feature-grid mb-6">
+                <div class="feature-item">{{i:target}}<p class="text-neutral-700"><strong>Installation Targets:</strong> paketin hansı cihaz(lar)a install olunacağı.</p></div>
+                <div class="feature-item">{{i:folder-tree}}<p class="text-neutral-700"><strong>Section və policy block:</strong> policy-ləri bölmələrə ayırmaq; policy block — bir neçə paketdə təkrar istifadə olunan qaydalar toplusu.</p></div>
+                <div class="feature-item">{{i:search-check}}<p class="text-neutral-700"><strong>Policy Check:</strong> heç vaxt işləməyən (shadowed), təkrarlanan və birləşdirilə bilən qaydaları tapır.</p></div>
+                <div class="feature-item">{{i:copy}}<p class="text-neutral-700"><strong>Klonlama:</strong> yeni filial tipi üçün mövcud paketi klonlayıb dəyişmək.</p></div>
+            </div>
+            <div class="note-box">
+                {{i:lightbulb}}
+                <p class="text-neutral-800"><strong>Header/Footer policy:</strong> Global ADOM-da yazılan qaydalar bütün paketlərin əvvəlinə (header — məs. qadağan olunmuş ölkələr) və sonuna (footer — loglanan son deny) avtomatik əlavə olunur.</p>
+            </div>
+        </section>
+
+        <section id="install" class="section-card">
+            <h2 class="section-title">{{i:upload}} 4. Install</h2>
+            <ol class="steps max-w-3xl mx-auto mb-6">
+                <li><p class="text-neutral-700">Paketdə və ya device DB-də dəyişiklik edin, <strong>Save</strong>.</p></li>
+                <li><p class="text-neutral-700"><strong>Install Wizard</strong>: "Install Policy Package &amp; Device Settings" və ya yalnız "Install Device Settings".</p></li>
+                <li><p class="text-neutral-700"><strong>Install Preview</strong>: cihaza göndəriləcək CLI əmrlərini oxuyun — gözlənilməz silinmələrə xüsusilə diqqət.</p></li>
+                <li><p class="text-neutral-700"><strong>Install</strong>; sonra cihaz "Synchronized" olmalıdır. Hər install yeni <strong>revision</strong> yaradır.</p></li>
+            </ol>
+            <div class="note-box">
+                {{i:triangle-alert}}
+                <p class="text-neutral-800">Install preview-də "delete" sətirləri görürsünüzsə, dayanın və səbəbini anlayın — çox vaxt cihazda lokal edilmiş və FortiManager-ə qəbul olunmamış dəyişiklikdir.</p>
+            </div>
+        </section>
+
+        <section id="workspace" class="section-card">
+            <h2 class="section-title">{{i:lock}} 5. Workspace və Dəyişiklik İdarəetməsi</h2>
+            <div class="card-grid">
+                <div class="info-card"><h3>{{i:lock}} Workspace (lock)</h3><p class="text-neutral-700">Admin ADOM-u və ya paketi kilidləyir, dəyişiklik edir, save və unlock edir — başqası eyni anda dəyişə bilməz.</p></div>
+                <div class="info-card accent"><h3>{{i:workflow}} Workflow</h3><p class="text-neutral-700">Dəyişiklik sessiyası təsdiq üçün göndərilir; yalnız təsdiqdən sonra install olunur — change management prosesi üçün.</p></div>
+                <div class="info-card dark"><h3>{{i:history}} Revision</h3><p>Hər install-dan sonra konfiqurasiya versiyası; iki versiyanı müqayisə və lazım olsa geri qaytarmaq.</p></div>
+            </div>
+        </section>
+
+        <section id="best" class="section-card">
+            <h2 class="section-title">{{i:badge-check}} 6. Best Practice</h2>
+            <div class="feature-grid">
+                <div class="feature-item">{{i:circle-check}}<p class="text-neutral-700"><strong>Tək mənbə:</strong> dəyişikliklər yalnız FortiManager-dən; lokal admin girişi məhdudlaşdırılır.</p></div>
+                <div class="feature-item">{{i:pen-line}}<p class="text-neutral-700"><strong>Adlandırma standartı:</strong> NET-, SRV-, GRP-, SVC- prefiksləri; paket və obyektlərdə şərhlər.</p></div>
+                <div class="feature-item">{{i:eye}}<p class="text-neutral-700"><strong>Həmişə preview:</strong> install-dan əvvəl CLI preview-ni oxuyun.</p></div>
+                <div class="feature-item">{{i:save}}<p class="text-neutral-700"><strong>FortiManager-in backup-ı:</strong> FortiManager-in özünün də müntəzəm backup-ı olsun — o itirsə, bütün mərkəzi konfiqurasiya itir.</p></div>
+            </div>
+        </section>
+<!--END-->

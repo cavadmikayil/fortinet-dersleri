@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>High Availability (FGCP) — Fortinet Dərsləri</title>
+    <meta name="description" content="Active-Passive və Active-Active, tələblər, heartbeat, session pickup, primary seçimi, klasterdə firmware yeniləmə və yoxlama.">
+    <link rel="canonical" href="https://cavadmikayil.github.io/fortinet-dersleri/lessons/fortigate-ha.html">
+    <meta name="theme-color" content="#0a0a0a">
+    <meta name="author" content="Cavad Mikayil">
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="../assets/favicon-32.png" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Fortinet Dərsləri">
+    <meta property="og:locale" content="az_AZ">
+    <meta property="og:title" content="High Availability (FGCP) — Fortinet Dərsləri">
+    <meta property="og:description" content="Active-Passive və Active-Active, tələblər, heartbeat, session pickup, primary seçimi, klasterdə firmware yeniləmə və yoxlama.">
+    <meta property="og:url" content="https://cavadmikayil.github.io/fortinet-dersleri/lessons/fortigate-ha.html">
+    <meta property="og:image" content="https://cavadmikayil.github.io/fortinet-dersleri/assets/og.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="../assets/fonts.css">
+    <link rel="stylesheet" href="../assets/theme.css">
+    <link rel="stylesheet" href="../assets/lesson.css">
+    <link rel="stylesheet" href="../assets/site.css">
+    <link rel="stylesheet" href="../assets/tailwind.css">
+</head>
+<body class="antialiased">
+
+    <header class="lesson-header" data-site-header>
+        <div class="lesson-header-inner">
+            <div class="lesson-head-title">
+                <a href="../index.html#fortigate" class="lesson-back" title="Bütün dərslər"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-left"></use></svg></a>
+                <h1><svg class="icon text-amber-600" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#copy"></use></svg> High Availability (FGCP)</h1>
+                <span class="lesson-badge">FortiGate · 13-ci dərs</span>
+            </div>
+            <nav class="lesson-nav" aria-label="Dərsin bölmələri">
+                <a href="#intro" class="nav-link">Giriş</a>
+                <a href="#modes" class="nav-link">A-P və A-A</a>
+                <a href="#req" class="nav-link">Tələblər</a>
+                <a href="#config" class="nav-link">Konfiqurasiya</a>
+                <a href="#election" class="nav-link">Primary seçimi</a>
+                <a href="#upgrade" class="nav-link">Firmware</a>
+                <a href="#verify" class="nav-link">Yoxlama</a>
+                <a href="../quiz.html?t=ha" class="nav-link nav-quiz"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#notebook-pen"></use></svg> Quiz</a>
+                <button class="theme-toggle-btn" aria-label="Tema dəyiş"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#moon"></use></svg></button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 sm:px-6 py-8 max-w-6xl">
+        <section id="intro" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#copy"></use></svg> Giriş: Firewall Sıradan Çıxanda Şəbəkə Dayanmasın</h2>
+            <p class="lead">
+                Firewall bütün trafikin keçdiyi nöqtədir — onun sıradan çıxması bütün şirkəti dayandırır. <strong>FGCP</strong>
+                (FortiGate Clustering Protocol) iki və ya daha çox eyni FortiGate-i bir məntiqi cihaza çevirir: konfiqurasiya sinxronlaşır,
+                biri düşəndə digəri saniyələr ərzində işi götürür.
+            </p>
+            <div class="code-block no-copy">
+                <pre><code>            İnternet
+                │
+        ┌───────┴───────┐
+   FGT-A (Primary) ═══ heartbeat ═══ FGT-B (Secondary)
+        └───────┬───────┘
+             Core switch</code></pre>
+            </div>
+        </section>
+
+        <section id="modes" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#git-compare"></use></svg> 1. Active-Passive və Active-Active</h2>
+            <div class="card-grid">
+                <div class="info-card accent"><h3><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-dot"></use></svg> Active-Passive (A-P)</h3><p class="text-neutral-700">Trafiki yalnız primary emal edir, secondary hazır gözləyir. Sadə və ən çox istifadə olunan rejimdir.</p></div>
+                <div class="info-card"><h3><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#split"></use></svg> Active-Active (A-A)</h3><p class="text-neutral-700">Primary bəzi sessiyaları (əsasən UTM yoxlaması) secondary-yə ötürür. Yalnız UTM yükü yüksək olanda faydalıdır; troubleshooting-i çətinləşdirir.</p></div>
+                <div class="info-card dark"><h3><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#network"></use></svg> FGSP və VRRP</h3><p>FGSP — müstəqil FortiGate-lər arasında sessiya sinxronizasiyası; VRRP — standart gateway ehtiyatı (fərqli vendorlarla da).</p></div>
+            </div>
+        </section>
+
+        <section id="req" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#list-checks"></use></svg> 2. Tələblər</h2>
+            <div class="feature-grid">
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#cpu"></use></svg><p class="text-neutral-700"><strong>Eyni model və aparat versiyası</strong>, eyni firmware, eyni lisenziyalar (FortiGuard hər cihaz üçün ayrıca alınır).</p></div>
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#cable"></use></svg><p class="text-neutral-700"><strong>Heartbeat:</strong> ən azı iki heartbeat interfeysi, mümkünsə birbaşa kabellə — switch üzərindən keçirsə, ayrıca VLAN.</p></div>
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#ethernet-port"></use></svg><p class="text-neutral-700"><strong>Eyni portlar:</strong> hər iki cihazda port1 eyni şəbəkəyə (eyni switch VLAN-ına) qoşulmalıdır.</p></div>
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#fingerprint"></use></svg><p class="text-neutral-700"><strong>Virtual MAC:</strong> klaster interfeysləri virtual MAC istifadə edir — failover zamanı switch-in MAC cədvəli dəyişir, gateway eyni qalır.</p></div>
+            </div>
+        </section>
+
+        <section id="config" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#settings"></use></svg> 3. Konfiqurasiya</h2>
+            <p class="lead">Hər iki cihazda eyni HA parametrləri yazılır; fərq yalnız <strong>priority</strong> və hostname-dədir. Secondary klasterə qoşulan kimi konfiqurasiyanı primary-dən avtomatik alır.</p>
+            <div class="code-block">
+                <pre><code>config system ha
+    set group-name "HQ-CLUSTER"
+    set group-id 10
+    set mode a-p
+    set password <güclü-parol>
+    set hbdev "port9" 50 "port10" 50
+    set session-pickup enable
+    set monitor "port1" "port2"
+    set priority 200
+    set override disable
+    set ha-mgmt-status enable
+    config ha-mgmt-interfaces
+        edit 1
+            set interface "mgmt"
+            set gateway 10.0.99.1
+        next
+    end
+end</code></pre>
+                <p class="code-note">Secondary-də <code>set priority 100</code>. <code>session-pickup</code> — sessiyalar sinxronlaşır, failover zamanı açıq bağlantılar (məs. RDP) qopmur. <code>ha-mgmt-interfaces</code> — hər cihaza ayrıca idarəetmə IP-si (monitorinq və firmware üçün).</p>
+            </div>
+            <div class="note-box">
+                <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#lightbulb"></use></svg>
+                <p class="text-neutral-800"><strong>group-id</strong> virtual MAC-ı müəyyən edir — eyni şəbəkədə iki klaster varsa, fərqli group-id verin, əks halda MAC konflikti yaranır.</p>
+            </div>
+        </section>
+
+        <section id="election" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#crown"></use></svg> 4. Primary Necə Seçilir?</h2>
+            <div class="table-wrap mb-6">
+                <table class="data-table">
+                    <thead><tr><th>Sıra</th><th><code>override disable</code> (defolt)</th><th><code>override enable</code></th></tr></thead>
+                    <tbody>
+                        <tr><td>1</td><td>Ən çox işləyən monitored interfeys</td><td>Ən çox işləyən monitored interfeys</td></tr>
+                        <tr><td>2</td><td>HA uptime (ən uzun işləyən)</td><td class="yes">Priority (ən böyük)</td></tr>
+                        <tr><td>3</td><td>Priority</td><td>HA uptime</td></tr>
+                        <tr><td>4</td><td>Seriya nömrəsi</td><td>Seriya nömrəsi</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="note-box">
+                <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#triangle-alert"></use></svg>
+                <p class="text-neutral-800"><code>override disable</code>-da köhnə primary geri qayıdanda rolu avtomatik geri almır — bu, lazımsız ikinci failover-in qarşısını alır. <code>override enable</code>-da isə priority-si böyük cihaz qayıdan kimi primary olur (əlavə qısa kəsinti).</p>
+            </div>
+        </section>
+
+        <section id="upgrade" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#upload"></use></svg> 5. Klasterdə Firmware Yeniləmə</h2>
+            <ol class="steps max-w-3xl mx-auto">
+                <li><p class="text-neutral-700">Firmware primary-də yüklənir; FortiOS avtomatik olaraq əvvəlcə <strong>secondary</strong>-ni yeniləyir.</p></li>
+                <li><p class="text-neutral-700">Secondary hazır olanda trafik ona keçir (failover), sonra köhnə primary yenilənir.</p></li>
+                <li><p class="text-neutral-700"><code>session-pickup</code> aktivdirsə, istifadəçilər çox vaxt kəsinti hiss etmir. Yenə də dəyişiklik pəncərəsində edin.</p></li>
+            </ol>
+        </section>
+
+        <section id="verify" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#search-check"></use></svg> 6. Yoxlama və Troubleshooting</h2>
+            <div class="code-block">
+                <pre><code>get system ha status                 # rollar, sinxronizasiya, seçim səbəbi
+diagnose sys ha checksum cluster     # konfiqurasiya checksum-ları (hamısı eyni olmalıdır)
+execute ha manage 1 admin            # secondary-nin CLI-ına keçid
+diagnose sys ha reset-uptime         # uptime-ı sıfırla (override disable-da failover testi üçün)</code></pre>
+            </div>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead><tr><th>Problem</th><th>Səbəb</th></tr></thead>
+                    <tbody>
+                        <tr><td>Cihazlar klaster yaratmır</td><td>Fərqli firmware/model, group-name/password/group-id fərqli, heartbeat kabeli</td></tr>
+                        <tr><td>Hər iki cihaz primary-dir (split-brain)</td><td>Heartbeat əlaqəsi itib — ikinci heartbeat interfeysi vacibdir</td></tr>
+                        <tr><td>Checksum-lar fərqlidir</td><td>Sinxronizasiya pozulub — <code>execute ha synchronize start</code> və ya log-a baxın</td></tr>
+                        <tr><td>Failover sonra bəzi istifadəçilər işləmir</td><td>Switch-də MAC cədvəli/ARP yenilənməyib, session-pickup söndürülüb</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+
+        <section class="section-card lesson-end" data-lesson="lessons/fortigate-ha.html">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#flag"></use></svg> Dərsi bitirdiniz?</h2>
+            <p class="lead">Dərsi oxumusunuzsa qeyd edin — irəliləyişiniz Ana Səhifədə görünür. Sonra 6 sualdan ibarət testlə özünüzü yoxlayın.</p>
+            <div class="lesson-end-actions">
+                <button type="button" class="done-btn" data-href="lessons/fortigate-ha.html" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-dot"></use></svg> <span>Oxudum</span></button>
+                <a class="btn-primary" href="../quiz.html?t=ha"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#notebook-pen"></use></svg> Mövzu testi</a>
+            </div>
+            <nav class="pager" aria-label="Dərslər arasında keçid"><a class="pager-link" href="fortigate-remote-access.html"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-left"></use></svg> <span><small>Əvvəlki dərs</small>Uzaqdan Giriş: IPsec Dial-up, SSL VPN və ZTNA</span></a><a class="pager-link next" href="fortigate-logging.html"><span><small>Növbəti dərs</small>Loglar, FortiView və Monitorinq</span> <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-right"></use></svg></a></nav>
+        </section>
+    </main>
+
+    <footer class="brand-footer">
+        <div class="brand-footer-inner">
+            <div class="brand-footer-top">
+                <div>
+                    <a href="../index.html" class="brand-footer-name"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#shield-check"></use></svg> Fortinet Dərsləri</a>
+                    <p class="brand-footer-tagline">Cavad Mikayil — IT Director, IT Instructor, Network Security Engineer · PCNSA · FCP · Security+ · 2xCCNA</p>
+                </div>
+                <nav class="brand-footer-links" aria-label="Footer keçidləri">
+                    <a href="../index.html">Ana Səhifə</a>
+                    <a href="../quiz.html">Quiz</a>
+                    <a href="../cli.html">CLI Arayışı</a>
+                    <a href="https://portal.cavadmikayil.com/" target="_blank" rel="noopener">Təlim Portalı</a>
+                </nav>
+            </div>
+            <div class="brand-footer-social-wrap">
+                <div class="brand-footer-social" aria-label="Sosial şəbəkələr">
+                    <a href="https://youtube.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="YouTube kanalı" aria-label="YouTube kanalı"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-youtube"></use></svg></a>
+                    <a href="https://az.linkedin.com/in/cavad-mikayil-0a8153212" target="_blank" rel="noopener noreferrer" title="LinkedIn" aria-label="LinkedIn"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-linkedin-in"></use></svg></a>
+                    <a href="https://instagram.com/cavadmikayil.com_" target="_blank" rel="noopener noreferrer" title="Instagram" aria-label="Instagram"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-instagram"></use></svg></a>
+                    <a href="https://t.me/cavadmikayil" target="_blank" rel="noopener noreferrer" title="Telegram" aria-label="Telegram"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-telegram"></use></svg></a>
+                    <a href="https://tiktok.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="TikTok" aria-label="TikTok"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-tiktok"></use></svg></a>
+                    <a href="https://cavadmikayil.com" target="_blank" rel="noopener noreferrer" title="Blog sayt" aria-label="Blog sayt"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#globe"></use></svg></a>
+                    <a href="mailto:info@cavadmikayil.com" title="Email" aria-label="Email"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#mail"></use></svg></a>
+                </div>
+            </div>
+            <p class="brand-footer-disclaimer">Fortinet, FortiGate, FortiManager, FortiAnalyzer və digər məhsul adları Fortinet, Inc. şirkətinin ticarət nişanlarıdır. Bu sayt müstəqil təhsil resursudur və Fortinet ilə rəsmi əlaqəsi yoxdur.</p>
+            <p class="brand-footer-copy">&copy; 2026 <strong>Cavad Mikayil</strong>. Bütün hüquqlar qorunur.</p>
+        </div>
+    </footer>
+
+    <script src="../assets/lesson.js"></script>
+    <script src="../assets/theme.js"></script>
+</body>
+</html>

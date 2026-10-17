@@ -1,0 +1,116 @@
+<!--PAGE title="High Availability (FGCP)" icon="copy" nav="intro:Giriş|modes:A-P və A-A|req:Tələblər|config:Konfiqurasiya|election:Primary seçimi|upgrade:Firmware|verify:Yoxlama"-->
+        <section id="intro" class="section-card">
+            <h2 class="section-title">{{i:copy}} Giriş: Firewall Sıradan Çıxanda Şəbəkə Dayanmasın</h2>
+            <p class="lead">
+                Firewall bütün trafikin keçdiyi nöqtədir — onun sıradan çıxması bütün şirkəti dayandırır. <strong>FGCP</strong>
+                (FortiGate Clustering Protocol) iki və ya daha çox eyni FortiGate-i bir məntiqi cihaza çevirir: konfiqurasiya sinxronlaşır,
+                biri düşəndə digəri saniyələr ərzində işi götürür.
+            </p>
+            <div class="code-block no-copy">
+                <pre><code>            İnternet
+                │
+        ┌───────┴───────┐
+   FGT-A (Primary) ═══ heartbeat ═══ FGT-B (Secondary)
+        └───────┬───────┘
+             Core switch</code></pre>
+            </div>
+        </section>
+
+        <section id="modes" class="section-card">
+            <h2 class="section-title">{{i:git-compare}} 1. Active-Passive və Active-Active</h2>
+            <div class="card-grid">
+                <div class="info-card accent"><h3>{{i:circle-dot}} Active-Passive (A-P)</h3><p class="text-neutral-700">Trafiki yalnız primary emal edir, secondary hazır gözləyir. Sadə və ən çox istifadə olunan rejimdir.</p></div>
+                <div class="info-card"><h3>{{i:split}} Active-Active (A-A)</h3><p class="text-neutral-700">Primary bəzi sessiyaları (əsasən UTM yoxlaması) secondary-yə ötürür. Yalnız UTM yükü yüksək olanda faydalıdır; troubleshooting-i çətinləşdirir.</p></div>
+                <div class="info-card dark"><h3>{{i:network}} FGSP və VRRP</h3><p>FGSP — müstəqil FortiGate-lər arasında sessiya sinxronizasiyası; VRRP — standart gateway ehtiyatı (fərqli vendorlarla da).</p></div>
+            </div>
+        </section>
+
+        <section id="req" class="section-card">
+            <h2 class="section-title">{{i:list-checks}} 2. Tələblər</h2>
+            <div class="feature-grid">
+                <div class="feature-item">{{i:cpu}}<p class="text-neutral-700"><strong>Eyni model və aparat versiyası</strong>, eyni firmware, eyni lisenziyalar (FortiGuard hər cihaz üçün ayrıca alınır).</p></div>
+                <div class="feature-item">{{i:cable}}<p class="text-neutral-700"><strong>Heartbeat:</strong> ən azı iki heartbeat interfeysi, mümkünsə birbaşa kabellə — switch üzərindən keçirsə, ayrıca VLAN.</p></div>
+                <div class="feature-item">{{i:ethernet-port}}<p class="text-neutral-700"><strong>Eyni portlar:</strong> hər iki cihazda port1 eyni şəbəkəyə (eyni switch VLAN-ına) qoşulmalıdır.</p></div>
+                <div class="feature-item">{{i:fingerprint}}<p class="text-neutral-700"><strong>Virtual MAC:</strong> klaster interfeysləri virtual MAC istifadə edir — failover zamanı switch-in MAC cədvəli dəyişir, gateway eyni qalır.</p></div>
+            </div>
+        </section>
+
+        <section id="config" class="section-card">
+            <h2 class="section-title">{{i:settings}} 3. Konfiqurasiya</h2>
+            <p class="lead">Hər iki cihazda eyni HA parametrləri yazılır; fərq yalnız <strong>priority</strong> və hostname-dədir. Secondary klasterə qoşulan kimi konfiqurasiyanı primary-dən avtomatik alır.</p>
+            <div class="code-block">
+                <pre><code>config system ha
+    set group-name "HQ-CLUSTER"
+    set group-id 10
+    set mode a-p
+    set password <güclü-parol>
+    set hbdev "port9" 50 "port10" 50
+    set session-pickup enable
+    set monitor "port1" "port2"
+    set priority 200
+    set override disable
+    set ha-mgmt-status enable
+    config ha-mgmt-interfaces
+        edit 1
+            set interface "mgmt"
+            set gateway 10.0.99.1
+        next
+    end
+end</code></pre>
+                <p class="code-note">Secondary-də <code>set priority 100</code>. <code>session-pickup</code> — sessiyalar sinxronlaşır, failover zamanı açıq bağlantılar (məs. RDP) qopmur. <code>ha-mgmt-interfaces</code> — hər cihaza ayrıca idarəetmə IP-si (monitorinq və firmware üçün).</p>
+            </div>
+            <div class="note-box">
+                {{i:lightbulb}}
+                <p class="text-neutral-800"><strong>group-id</strong> virtual MAC-ı müəyyən edir — eyni şəbəkədə iki klaster varsa, fərqli group-id verin, əks halda MAC konflikti yaranır.</p>
+            </div>
+        </section>
+
+        <section id="election" class="section-card">
+            <h2 class="section-title">{{i:crown}} 4. Primary Necə Seçilir?</h2>
+            <div class="table-wrap mb-6">
+                <table class="data-table">
+                    <thead><tr><th>Sıra</th><th><code>override disable</code> (defolt)</th><th><code>override enable</code></th></tr></thead>
+                    <tbody>
+                        <tr><td>1</td><td>Ən çox işləyən monitored interfeys</td><td>Ən çox işləyən monitored interfeys</td></tr>
+                        <tr><td>2</td><td>HA uptime (ən uzun işləyən)</td><td class="yes">Priority (ən böyük)</td></tr>
+                        <tr><td>3</td><td>Priority</td><td>HA uptime</td></tr>
+                        <tr><td>4</td><td>Seriya nömrəsi</td><td>Seriya nömrəsi</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="note-box">
+                {{i:triangle-alert}}
+                <p class="text-neutral-800"><code>override disable</code>-da köhnə primary geri qayıdanda rolu avtomatik geri almır — bu, lazımsız ikinci failover-in qarşısını alır. <code>override enable</code>-da isə priority-si böyük cihaz qayıdan kimi primary olur (əlavə qısa kəsinti).</p>
+            </div>
+        </section>
+
+        <section id="upgrade" class="section-card">
+            <h2 class="section-title">{{i:upload}} 5. Klasterdə Firmware Yeniləmə</h2>
+            <ol class="steps max-w-3xl mx-auto">
+                <li><p class="text-neutral-700">Firmware primary-də yüklənir; FortiOS avtomatik olaraq əvvəlcə <strong>secondary</strong>-ni yeniləyir.</p></li>
+                <li><p class="text-neutral-700">Secondary hazır olanda trafik ona keçir (failover), sonra köhnə primary yenilənir.</p></li>
+                <li><p class="text-neutral-700"><code>session-pickup</code> aktivdirsə, istifadəçilər çox vaxt kəsinti hiss etmir. Yenə də dəyişiklik pəncərəsində edin.</p></li>
+            </ol>
+        </section>
+
+        <section id="verify" class="section-card">
+            <h2 class="section-title">{{i:search-check}} 6. Yoxlama və Troubleshooting</h2>
+            <div class="code-block">
+                <pre><code>get system ha status                 # rollar, sinxronizasiya, seçim səbəbi
+diagnose sys ha checksum cluster     # konfiqurasiya checksum-ları (hamısı eyni olmalıdır)
+execute ha manage 1 admin            # secondary-nin CLI-ına keçid
+diagnose sys ha reset-uptime         # uptime-ı sıfırla (override disable-da failover testi üçün)</code></pre>
+            </div>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead><tr><th>Problem</th><th>Səbəb</th></tr></thead>
+                    <tbody>
+                        <tr><td>Cihazlar klaster yaratmır</td><td>Fərqli firmware/model, group-name/password/group-id fərqli, heartbeat kabeli</td></tr>
+                        <tr><td>Hər iki cihaz primary-dir (split-brain)</td><td>Heartbeat əlaqəsi itib — ikinci heartbeat interfeysi vacibdir</td></tr>
+                        <tr><td>Checksum-lar fərqlidir</td><td>Sinxronizasiya pozulub — <code>execute ha synchronize start</code> və ya log-a baxın</td></tr>
+                        <tr><td>Failover sonra bəzi istifadəçilər işləmir</td><td>Switch-də MAC cədvəli/ARP yenilənməyib, session-pickup söndürülüb</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+<!--END-->

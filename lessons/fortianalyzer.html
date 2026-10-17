@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>FortiAnalyzer: Loglar, Hesabatlar və SOC — Fortinet Dərsləri</title>
+    <meta name="description" content="Log toplama, analytics və archive storage, Log View, FortiView, hesabatlar, event handler, playbook və ölçüləndirmə.">
+    <link rel="canonical" href="https://cavadmikayil.github.io/fortinet-dersleri/lessons/fortianalyzer.html">
+    <meta name="theme-color" content="#0a0a0a">
+    <meta name="author" content="Cavad Mikayil">
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="../assets/favicon-32.png" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Fortinet Dərsləri">
+    <meta property="og:locale" content="az_AZ">
+    <meta property="og:title" content="FortiAnalyzer: Loglar, Hesabatlar və SOC — Fortinet Dərsləri">
+    <meta property="og:description" content="Log toplama, analytics və archive storage, Log View, FortiView, hesabatlar, event handler, playbook və ölçüləndirmə.">
+    <meta property="og:url" content="https://cavadmikayil.github.io/fortinet-dersleri/lessons/fortianalyzer.html">
+    <meta property="og:image" content="https://cavadmikayil.github.io/fortinet-dersleri/assets/og.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="../assets/fonts.css">
+    <link rel="stylesheet" href="../assets/theme.css">
+    <link rel="stylesheet" href="../assets/lesson.css">
+    <link rel="stylesheet" href="../assets/site.css">
+    <link rel="stylesheet" href="../assets/tailwind.css">
+</head>
+<body class="antialiased">
+
+    <header class="lesson-header" data-site-header>
+        <div class="lesson-header-inner">
+            <div class="lesson-head-title">
+                <a href="../index.html#management" class="lesson-back" title="Bütün dərslər"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-left"></use></svg></a>
+                <h1><svg class="icon text-amber-600" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#chart-line"></use></svg> FortiAnalyzer: Loglar, Hesabatlar və SOC</h1>
+                <span class="lesson-badge">Mərkəzi idarəetmə · 3-ci dərs</span>
+            </div>
+            <nav class="lesson-nav" aria-label="Dərsin bölmələri">
+                <a href="#intro" class="nav-link">Giriş</a>
+                <a href="#collect" class="nav-link">Log toplama</a>
+                <a href="#storage" class="nav-link">Storage</a>
+                <a href="#logview" class="nav-link">Log View</a>
+                <a href="#reports" class="nav-link">Hesabatlar</a>
+                <a href="#soc" class="nav-link">SOC funksiyaları</a>
+                <a href="#sizing" class="nav-link">Ölçüləndirmə</a>
+                <a href="#videos" class="nav-link">Video</a>
+                <a href="../quiz.html?t=faz" class="nav-link nav-quiz"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#notebook-pen"></use></svg> Quiz</a>
+                <button class="theme-toggle-btn" aria-label="Tema dəyiş"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#moon"></use></svg></button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 sm:px-6 py-8 max-w-6xl">
+        <section id="intro" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#chart-line"></use></svg> Giriş: Bütün Logların Mərkəzi</h2>
+            <p class="lead">
+                <strong>FortiAnalyzer</strong> FortiGate və digər Fortinet cihazlarından logları toplayır, saxlayır, analiz edir və hesabat hazırlayır.
+                FortiGate-in öz diski məhdud olduğu üçün aylarla log saxlamaq, bir neçə cihazın logunu birlikdə axtarmaq və
+                Security Fabric-in tam funksionallığı üçün FortiAnalyzer lazımdır.
+            </p>
+            <div class="card-grid">
+                <div class="info-card accent"><h3><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#hard-drive-download"></use></svg> Toplama və saxlama</h3><p class="text-neutral-700">Real vaxtda log qəbulu, sıxılmış arxiv və sürətli axtarış üçün analytics bazası.</p></div>
+                <div class="info-card"><h3><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#file-text"></use></svg> Hesabatlar</h3><p class="text-neutral-700">Hazır və fərdi hesabat şablonları, cədvəllə avtomatik PDF/email.</p></div>
+                <div class="info-card dark"><h3><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#siren"></use></svg> SOC</h3><p>Event handler-lər, insidentlər, playbook-lar və IOC aşkarlanması.</p></div>
+            </div>
+        </section>
+
+        <section id="collect" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#plug"></use></svg> 1. Logların Toplanması</h2>
+            <ol class="steps max-w-3xl mx-auto mb-6">
+                <li><p class="text-neutral-700">FortiGate-də FortiAnalyzer serverini göstərin (və ya Security Fabric ayarlarında aktiv edin).</p></li>
+                <li><p class="text-neutral-700">FortiAnalyzer-də cihaz <strong>Device Manager</strong>-də görünür — <strong>Authorize</strong> edin və ADOM seçin.</p></li>
+                <li><p class="text-neutral-700">Log ötürülməsini yoxlayın: FortiGate-də test, FortiAnalyzer-də Log View.</p></li>
+            </ol>
+            <div class="code-block">
+                <pre><code>config log fortianalyzer setting
+    set status enable
+    set server "10.0.0.50"
+    set upload-option realtime
+    set reliable enable
+end
+
+execute log fortianalyzer test-connectivity</code></pre>
+                <p class="code-note">FortiGate logları FortiAnalyzer-ə OFTP protokolu ilə (TCP 514) göndərir. Bağlantı yoxdursa loglar FortiGate-də növbəyə yığılır və sonra ötürülür (diskli modellərdə).</p>
+            </div>
+        </section>
+
+        <section id="storage" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#database"></use></svg> 2. Storage: Analytics və Archive</h2>
+            <div class="table-wrap mb-6">
+                <table class="data-table">
+                    <thead><tr><th></th><th>Analytics</th><th>Archive</th></tr></thead>
+                    <tbody>
+                        <tr><td>Nə saxlanılır</td><td>Verilənlər bazasında indekslənmiş loglar</td><td>Sıxılmış xam log faylları</td></tr>
+                        <tr><td>Nə üçün</td><td>Sürətli axtarış, FortiView, hesabatlar</td><td>Uzunmüddətli saxlama, audit, hüquqi tələblər</td></tr>
+                        <tr><td>Tipik müddət</td><td>Həftələr – bir neçə ay</td><td>Aylar – illər</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="text-neutral-700">Hər ADOM üçün <strong>disk kvotası</strong> və analytics/archive nisbəti ayrıca təyin olunur. Kvota dolanda köhnə loglar silinir — retention-u şirkət siyasətinə görə planlayın.</p>
+        </section>
+
+        <section id="logview" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#search"></use></svg> 3. Log View və FortiView</h2>
+            <div class="feature-grid">
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#filter"></use></svg><p class="text-neutral-700"><strong>Log View:</strong> bütün cihazların loglarında axtarış — mənbə IP, istifadəçi, təyinat, policy, action və vaxt aralığına görə filtrlər.</p></div>
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#chart-pie"></use></svg><p class="text-neutral-700"><strong>FortiView:</strong> top istifadəçilər, tətbiqlər, təhdidlər, saytlar — qrafik formada, istənilən sətrə klikləyib detallara enmək.</p></div>
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#user-check"></use></svg><p class="text-neutral-700"><strong>İstifadəçi səviyyəsində:</strong> FSSO/identity məlumatı ilə loglarda IP yox, istifadəçi adı görünür — araşdırmanı sürətləndirir.</p></div>
+            </div>
+        </section>
+
+        <section id="reports" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#file-text"></use></svg> 4. Hesabatlar</h2>
+            <div class="feature-grid mb-6">
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#layout-list"></use></svg><p class="text-neutral-700"><strong>Hazır şablonlar:</strong> Secure SD-WAN, Cyber Threat Assessment, istifadəçi fəaliyyəti, bant istifadəsi və s.</p></div>
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#calendar-clock"></use></svg><p class="text-neutral-700"><strong>Cədvəl:</strong> gündəlik/həftəlik/aylıq avtomatik yaradılma və email ilə göndərmə.</p></div>
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#pencil-ruler"></use></svg><p class="text-neutral-700"><strong>Fərdi hesabat:</strong> dataset (SQL sorğusu) → chart → report layout.</p></div>
+            </div>
+            <div class="note-box">
+                <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#lightbulb"></use></svg>
+                <p class="text-neutral-800">Rəhbərlik üçün aylıq "təhlükəsizlik xülasəsi" hesabatı (bloklanan təhdidlər, risqli tətbiqlər, top istifadəçilər) IT-nin dəyərini göstərməyin ən asan yoludur.</p>
+            </div>
+        </section>
+
+        <section id="soc" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#siren"></use></svg> 5. SOC Funksiyaları</h2>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead><tr><th>Funksiya</th><th>Nə edir</th></tr></thead>
+                    <tbody>
+                        <tr><td><strong>Event Handlers</strong></td><td>Log-larda şərtə uyğun hadisə aşkarlayır (məs. eyni IP-dən çoxlu uğursuz VPN girişi) və alert yaradır</td></tr>
+                        <tr><td><strong>Events və Incidents</strong></td><td>Alert-lər insidentə çevrilir, analitikə təyin olunur, statusu izlənir</td></tr>
+                        <tr><td><strong>Playbooks</strong></td><td>Avtomatik cavab: məlumatı zənginləşdirmək, FortiGate-də IP-ni bloklamaq, bildiriş göndərmək</td></tr>
+                        <tr><td><strong>IOC (Indicators of Compromise)</strong></td><td>Logları FortiGuard təhdid bazası ilə müqayisə edib yoluxmuş ola biləcək hostları tapır (abunəlik tələb edir)</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="sizing" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#gauge"></use></svg> 6. Ölçüləndirmə</h2>
+            <div class="feature-grid">
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#activity"></use></svg><p class="text-neutral-700"><strong>Logs per second (LPS):</strong> bütün cihazların ümumi log sürəti — FortiAnalyzer modeli/VM lisenziyası buna görə seçilir.</p></div>
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#hard-drive"></use></svg><p class="text-neutral-700"><strong>GB/gün:</strong> gündəlik log həcmi × saxlama müddəti + ehtiyat = lazım olan disk.</p></div>
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#scroll-text"></use></svg><p class="text-neutral-700"><strong>Log həcminə təsir:</strong> <code>logtraffic all</code> policy-lərinin sayı, istifadəçi sayı, UTM profilləri.</p></div>
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#cloud"></use></svg><p class="text-neutral-700"><strong>Alternativ:</strong> FortiAnalyzer Cloud — aparat və disk planlaması olmadan.</p></div>
+            </div>
+        </section>
+
+        <section id="videos" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-youtube"></use></svg> Video Dərslər</h2>
+            <p class="lead">Mövzunu praktikada görmək üçün müəllifin YouTube kanalındakı video dərslər (yeni pəncərədə açılır).</p>
+            <div class="video-list">
+                <a class="video-link" href="https://www.youtube.com/watch?v=0mHRsTt1KzQ" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-play"></use></svg><span>FortiAnalyzer VM ilə Fortigate log və dataları anlıq monitoring etmək, eve-ng quraşdırılması</span><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#external-link"></use></svg></a>
+                <a class="video-link" href="https://www.youtube.com/watch?v=ztSEdGCDt7s" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-play"></use></svg><span>Fortigate Firewall 10 - Firewall log və eventlərin syslog serverə göndərilməsi,fortianalyzer logging</span><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#external-link"></use></svg></a>
+            </div>
+        </section>
+
+        <section class="section-card lesson-end" data-lesson="lessons/fortianalyzer.html">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#flag"></use></svg> Dərsi bitirdiniz?</h2>
+            <p class="lead">Dərsi oxumusunuzsa qeyd edin — irəliləyişiniz Ana Səhifədə görünür. Sonra 6 sualdan ibarət testlə özünüzü yoxlayın.</p>
+            <div class="lesson-end-actions">
+                <button type="button" class="done-btn" data-href="lessons/fortianalyzer.html" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-dot"></use></svg> <span>Oxudum</span></button>
+                <a class="btn-primary" href="../quiz.html?t=faz"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#notebook-pen"></use></svg> Mövzu testi</a>
+            </div>
+            <nav class="pager" aria-label="Dərslər arasında keçid"><a class="pager-link" href="fortimanager-policy-packages.html"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-left"></use></svg> <span><small>Əvvəlki dərs</small>FortiManager: Policy Package, Obyektlər və Install</span></a><a class="pager-link next" href="forticlient-ems.html"><span><small>Növbəti dərs</small>FortiClient və EMS: Endpoint İdarəetməsi</span> <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-right"></use></svg></a></nav>
+        </section>
+    </main>
+
+    <footer class="brand-footer">
+        <div class="brand-footer-inner">
+            <div class="brand-footer-top">
+                <div>
+                    <a href="../index.html" class="brand-footer-name"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#shield-check"></use></svg> Fortinet Dərsləri</a>
+                    <p class="brand-footer-tagline">Cavad Mikayil — IT Director, IT Instructor, Network Security Engineer · PCNSA · FCP · Security+ · 2xCCNA</p>
+                </div>
+                <nav class="brand-footer-links" aria-label="Footer keçidləri">
+                    <a href="../index.html">Ana Səhifə</a>
+                    <a href="../quiz.html">Quiz</a>
+                    <a href="../cli.html">CLI Arayışı</a>
+                    <a href="https://portal.cavadmikayil.com/" target="_blank" rel="noopener">Təlim Portalı</a>
+                </nav>
+            </div>
+            <div class="brand-footer-social-wrap">
+                <div class="brand-footer-social" aria-label="Sosial şəbəkələr">
+                    <a href="https://youtube.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="YouTube kanalı" aria-label="YouTube kanalı"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-youtube"></use></svg></a>
+                    <a href="https://az.linkedin.com/in/cavad-mikayil-0a8153212" target="_blank" rel="noopener noreferrer" title="LinkedIn" aria-label="LinkedIn"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-linkedin-in"></use></svg></a>
+                    <a href="https://instagram.com/cavadmikayil.com_" target="_blank" rel="noopener noreferrer" title="Instagram" aria-label="Instagram"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-instagram"></use></svg></a>
+                    <a href="https://t.me/cavadmikayil" target="_blank" rel="noopener noreferrer" title="Telegram" aria-label="Telegram"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-telegram"></use></svg></a>
+                    <a href="https://tiktok.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="TikTok" aria-label="TikTok"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-tiktok"></use></svg></a>
+                    <a href="https://cavadmikayil.com" target="_blank" rel="noopener noreferrer" title="Blog sayt" aria-label="Blog sayt"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#globe"></use></svg></a>
+                    <a href="mailto:info@cavadmikayil.com" title="Email" aria-label="Email"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#mail"></use></svg></a>
+                </div>
+            </div>
+            <p class="brand-footer-disclaimer">Fortinet, FortiGate, FortiManager, FortiAnalyzer və digər məhsul adları Fortinet, Inc. şirkətinin ticarət nişanlarıdır. Bu sayt müstəqil təhsil resursudur və Fortinet ilə rəsmi əlaqəsi yoxdur.</p>
+            <p class="brand-footer-copy">&copy; 2026 <strong>Cavad Mikayil</strong>. Bütün hüquqlar qorunur.</p>
+        </div>
+    </footer>
+
+    <script src="../assets/lesson.js"></script>
+    <script src="../assets/theme.js"></script>
+</body>
+</html>

@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>Best Practices və Hardening — Fortinet Dərsləri</title>
+    <meta name="description" content="Admin hesabları və profillər, MFA, trusted host, idarəetmə interfeysi, local-in policy, PSIRT və yamalar, yoxlama siyahısı.">
+    <link rel="canonical" href="https://cavadmikayil.github.io/fortinet-dersleri/lessons/fortigate-hardening.html">
+    <meta name="theme-color" content="#0a0a0a">
+    <meta name="author" content="Cavad Mikayil">
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="../assets/favicon-32.png" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Fortinet Dərsləri">
+    <meta property="og:locale" content="az_AZ">
+    <meta property="og:title" content="Best Practices və Hardening — Fortinet Dərsləri">
+    <meta property="og:description" content="Admin hesabları və profillər, MFA, trusted host, idarəetmə interfeysi, local-in policy, PSIRT və yamalar, yoxlama siyahısı.">
+    <meta property="og:url" content="https://cavadmikayil.github.io/fortinet-dersleri/lessons/fortigate-hardening.html">
+    <meta property="og:image" content="https://cavadmikayil.github.io/fortinet-dersleri/assets/og.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="../assets/fonts.css">
+    <link rel="stylesheet" href="../assets/theme.css">
+    <link rel="stylesheet" href="../assets/lesson.css">
+    <link rel="stylesheet" href="../assets/site.css">
+    <link rel="stylesheet" href="../assets/tailwind.css">
+</head>
+<body class="antialiased">
+
+    <header class="lesson-header" data-site-header>
+        <div class="lesson-header-inner">
+            <div class="lesson-head-title">
+                <a href="../index.html#fortigate" class="lesson-back" title="Bütün dərslər"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-left"></use></svg></a>
+                <h1><svg class="icon text-amber-600" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#shield-plus"></use></svg> Best Practices və Hardening</h1>
+                <span class="lesson-badge">FortiGate · 16-ci dərs</span>
+            </div>
+            <nav class="lesson-nav" aria-label="Dərsin bölmələri">
+                <a href="#intro" class="nav-link">Giriş</a>
+                <a href="#admin" class="nav-link">Admin girişi</a>
+                <a href="#mgmt" class="nav-link">İdarəetmə interfeysi</a>
+                <a href="#localin" class="nav-link">Local-in policy</a>
+                <a href="#patch" class="nav-link">Yamalar</a>
+                <a href="#config" class="nav-link">Konfiqurasiya</a>
+                <a href="#checklist" class="nav-link">Yoxlama siyahısı</a>
+                <a href="#videos" class="nav-link">Video</a>
+                <a href="../quiz.html?t=hardening" class="nav-link nav-quiz"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#notebook-pen"></use></svg> Quiz</a>
+                <button class="theme-toggle-btn" aria-label="Tema dəyiş"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#moon"></use></svg></button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 sm:px-6 py-8 max-w-6xl">
+        <section id="intro" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#shield-plus"></use></svg> Giriş: Firewall-un Özünü Qorumaq</h2>
+            <p class="lead">
+                Firewall şəbəkəni qoruyur, bəs firewall-u kim qoruyur? Hücumçular üçün FortiGate-in idarəetmə interfeysi və VPN portalı
+                <strong>ən dəyərli hədəfdir</strong> — ələ keçirilsə, bütün şəbəkə açıq olur. Bu dərs FortiGate-in özünü sərtləşdirmək
+                (hardening) üçün praktik addımları toplayır.
+            </p>
+        </section>
+
+        <section id="admin" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#user-cog"></use></svg> 1. Admin Hesabları</h2>
+            <div class="feature-grid mb-6">
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#users"></use></svg><p class="text-neutral-700"><strong>Adlı hesablar:</strong> ümumi "admin" yerinə hər mütəxəssisə öz hesabı — loglarda kimin nə etdiyi görünür.</p></div>
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#user-lock"></use></svg><p class="text-neutral-700"><strong>Admin profilləri:</strong> super_admin yalnız lazım olanlara; NOC üçün read-only, helpdesk üçün yalnız lazım olan bölmələr.</p></div>
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#key-round"></use></svg><p class="text-neutral-700"><strong>MFA:</strong> admin girişinə FortiToken və ya RADIUS/SAML üzərindən ikinci faktor.</p></div>
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#map-pin"></use></svg><p class="text-neutral-700"><strong>Trusted hosts:</strong> admin yalnız idarəetmə şəbəkəsindən daxil ola bilsin.</p></div>
+            </div>
+            <div class="code-block">
+                <pre><code>config system accprofile
+    edit "NOC-READONLY"
+        set secfabgrp read
+        set ftviewgrp read
+        set authgrp read
+        set sysgrp read
+        set netgrp read
+        set loggrp read
+        set fwgrp read
+        set vpngrp read
+        set utmgrp read
+        set wifi read
+    next
+end
+
+config system admin
+    edit "cavad.m"
+        set accprofile "super_admin"
+        set password <güclü-parol>
+        set trusthost1 10.0.99.0 255.255.255.0
+        set two-factor fortitoken
+        set fortitoken "FTKMOB0000000002"
+    next
+end
+
+config system global
+    set admin-lockout-threshold 3
+    set admin-lockout-duration 300
+    set admintimeout 10
+end</code></pre>
+                <p class="code-note">Trusted host qoyulan kimi həmin admin başqa şəbəkədən daxil ola bilməz — əvvəlcə öz IP-nizin siyahıda olduğuna əmin olun. Fövqəladə hal üçün console girişi saxlanılır.</p>
+            </div>
+        </section>
+
+        <section id="mgmt" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#monitor-cog"></use></svg> 2. İdarəetmə Interfeysi</h2>
+            <div class="feature-grid mb-6">
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#ban"></use></svg><p class="text-neutral-700"><strong>WAN-da HTTPS/SSH yoxdur.</strong> Uzaqdan idarəetmə yalnız VPN və ya ayrıca idarəetmə şəbəkəsi üzərindən.</p></div>
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#lock"></use></svg><p class="text-neutral-700"><strong>Yalnız şifrəli protokollar:</strong> HTTP və Telnet söndürülür, TLS 1.2/1.3 və güclü şifrələr.</p></div>
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#file-key"></use></svg><p class="text-neutral-700"><strong>Etibarlı sertifikat:</strong> GUI üçün daxili CA-dan sertifikat — öz-özünə imzalanmış sertifikat xəbərdarlığına öyrəşmək phishing riskidir.</p></div>
+            </div>
+            <div class="code-block">
+                <pre><code>config system global
+    set admin-sport 8443
+    set admin-https-redirect enable
+    set admin-https-ssl-versions tlsv1-2 tlsv1-3
+    set strong-crypto enable
+    set admin-server-cert "fgt-gui-cert"
+end
+
+config system interface
+    edit "port1"
+        set allowaccess ping
+    next
+end
+
+config system auto-install
+    set auto-install-config disable
+    set auto-install-image disable
+end</code></pre>
+            </div>
+        </section>
+
+        <section id="localin" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brick-wall"></use></svg> 3. Local-in Policy</h2>
+            <p class="lead">Adi firewall policy-lər FortiGate-dən <strong>keçən</strong> trafikə aiddir. FortiGate-in <strong>özünə</strong> gələn trafik (VPN, idarəetmə, BGP) üçün əlavə məhdudiyyət <strong>local-in policy</strong> ilə yazılır.</p>
+            <div class="code-block">
+                <pre><code>config firewall local-in-policy
+    edit 1
+        set intf "port1"
+        set srcaddr "GEO-ALLOWED-COUNTRIES"
+        set dstaddr "all"
+        set action accept
+        set service "IKE"
+        set schedule "always"
+    next
+    edit 2
+        set intf "port1"
+        set srcaddr "all"
+        set dstaddr "all"
+        set action deny
+        set service "IKE"
+        set schedule "always"
+    next
+end</code></pre>
+                <p class="code-note">Nümunə: IPsec VPN (IKE) yalnız icazəli ölkələrdən qəbul olunur. Local-in policy səhv yazılarsa VPN və ya idarəetmə girişi kəsilə bilər — console girişi hazır olsun.</p>
+            </div>
+        </section>
+
+        <section id="patch" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#refresh-cw"></use></svg> 4. Firmware və Zəifliklər</h2>
+            <div class="feature-grid">
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#bell-ring"></use></svg><p class="text-neutral-700"><strong>PSIRT bülletenləri:</strong> Fortinet zəiflikləri <code>fortiguard.com/psirt</code>-də dərc edir — abunə olun və kritik (xüsusən VPN və idarəetmə interfeysi ilə bağlı) zəiflikləri dərhal qiymətləndirin.</p></div>
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#calendar-check"></use></svg><p class="text-neutral-700"><strong>Plan:</strong> müntəzəm yeniləmə pəncərəsi; kritik zəifliklərdə fövqəladə yeniləmə prosesi.</p></div>
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#git-branch"></use></svg><p class="text-neutral-700"><strong>Versiya seçimi:</strong> Fortinet-in tövsiyə etdiyi stabil versiya — ən yenisi həmişə ən yaxşısı deyil.</p></div>
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#shield-alert"></use></svg><p class="text-neutral-700"><strong>Kompromis əlamətləri:</strong> zəiflik istismar olunubsa, yalnız yeniləmək kifayət deyil — Fortinet-in tövsiyə etdiyi IoC yoxlamalarını edin və admin parollarını dəyişin.</p></div>
+            </div>
+        </section>
+
+        <section id="config" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#archive-restore"></use></svg> 5. Konfiqurasiya İdarəetməsi</h2>
+            <div class="feature-grid">
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#save"></use></svg><p class="text-neutral-700"><strong>Avtomatik backup:</strong> FortiManager revision history və ya automation stitch ilə dəyişiklikdən sonra backup.</p></div>
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#lock"></use></svg><p class="text-neutral-700"><strong>Şifrəli backup:</strong> konfiqurasiya faylında parol hash-ları və açarlar var.</p></div>
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#eraser"></use></svg><p class="text-neutral-700"><strong>Təmizlik:</strong> istifadə olunmayan policy, VIP, istifadəçi və admin hesablarını müntəzəm silin.</p></div>
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#gauge"></use></svg><p class="text-neutral-700"><strong>Security Rating:</strong> Security Fabric → Security Rating — konfiqurasiyanı best practice-lərə qarşı yoxlayan daxili audit.</p></div>
+            </div>
+        </section>
+
+        <section id="checklist" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#clipboard-check"></use></svg> 6. Yoxlama Siyahısı</h2>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead><tr><th>Sahə</th><th>Yoxlama</th></tr></thead>
+                    <tbody>
+                        <tr><td>Admin</td><td>Adlı hesablar, MFA, trusted host, lockout, ehtiyat admin hesabı seyfdə</td></tr>
+                        <tr><td>İdarəetmə</td><td>WAN-da HTTPS/SSH/SNMP yoxdur, HTTP/Telnet söndürülüb, strong-crypto</td></tr>
+                        <tr><td>VPN</td><td>MFA, geo-məhdudiyyət (local-in), son firmware</td></tr>
+                        <tr><td>Policy</td><td>"ALL/any" minimum, deny-lər loglanır, köhnə qaydalar silinib</td></tr>
+                        <tr><td>Loglar</td><td>NTP, FortiAnalyzer/SIEM, kritik hadisələr üçün alert</td></tr>
+                        <tr><td>Firmware</td><td>Tövsiyə olunan versiya, PSIRT izlənir</td></tr>
+                        <tr><td>Fiziki</td><td>Cihaz kilidli otaqda, USB auto-install söndürülüb</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="videos" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-youtube"></use></svg> Video Dərslər</h2>
+            <p class="lead">Mövzunu praktikada görmək üçün müəllifin YouTube kanalındakı video dərslər (yeni pəncərədə açılır).</p>
+            <div class="video-list">
+                <a class="video-link" href="https://www.youtube.com/watch?v=6L3VG4NI6Uc" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-play"></use></svg><span>Fortigate Firewall 13 - Administrator hesabın açılması, permissionlar, permit ip</span><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#external-link"></use></svg></a>
+                <a class="video-link" href="https://www.youtube.com/watch?v=jcbZGMO6_Ps" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-play"></use></svg><span>Fortigate Firewall Email Alert ilə login və konfig dəyişikliyindən xəbərdar olmaq, Lisenziya bitməsi</span><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#external-link"></use></svg></a>
+                <a class="video-link" href="https://www.youtube.com/watch?v=Brw7TZEJxpA" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-play"></use></svg><span>Fortigate 200D Firewall 22 - Admin parolu necə qıra bilərik, reset pass</span><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#external-link"></use></svg></a>
+            </div>
+        </section>
+
+        <section class="section-card lesson-end" data-lesson="lessons/fortigate-hardening.html">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#flag"></use></svg> Dərsi bitirdiniz?</h2>
+            <p class="lead">Dərsi oxumusunuzsa qeyd edin — irəliləyişiniz Ana Səhifədə görünür. Sonra 6 sualdan ibarət testlə özünüzü yoxlayın.</p>
+            <div class="lesson-end-actions">
+                <button type="button" class="done-btn" data-href="lessons/fortigate-hardening.html" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-dot"></use></svg> <span>Oxudum</span></button>
+                <a class="btn-primary" href="../quiz.html?t=hardening"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#notebook-pen"></use></svg> Mövzu testi</a>
+            </div>
+            <nav class="pager" aria-label="Dərslər arasında keçid"><a class="pager-link" href="fortigate-troubleshooting.html"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-left"></use></svg> <span><small>Əvvəlki dərs</small>Troubleshooting: debug flow, sniffer, sessiyalar</span></a><a class="pager-link next" href="fortimanager-intro.html"><span><small>Növbəti dərs</small>FortiManager: Mərkəzi İdarəetmə və ADOM</span> <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-right"></use></svg></a></nav>
+        </section>
+    </main>
+
+    <footer class="brand-footer">
+        <div class="brand-footer-inner">
+            <div class="brand-footer-top">
+                <div>
+                    <a href="../index.html" class="brand-footer-name"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#shield-check"></use></svg> Fortinet Dərsləri</a>
+                    <p class="brand-footer-tagline">Cavad Mikayil — IT Director, IT Instructor, Network Security Engineer · PCNSA · FCP · Security+ · 2xCCNA</p>
+                </div>
+                <nav class="brand-footer-links" aria-label="Footer keçidləri">
+                    <a href="../index.html">Ana Səhifə</a>
+                    <a href="../quiz.html">Quiz</a>
+                    <a href="../cli.html">CLI Arayışı</a>
+                    <a href="https://portal.cavadmikayil.com/" target="_blank" rel="noopener">Təlim Portalı</a>
+                </nav>
+            </div>
+            <div class="brand-footer-social-wrap">
+                <div class="brand-footer-social" aria-label="Sosial şəbəkələr">
+                    <a href="https://youtube.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="YouTube kanalı" aria-label="YouTube kanalı"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-youtube"></use></svg></a>
+                    <a href="https://az.linkedin.com/in/cavad-mikayil-0a8153212" target="_blank" rel="noopener noreferrer" title="LinkedIn" aria-label="LinkedIn"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-linkedin-in"></use></svg></a>
+                    <a href="https://instagram.com/cavadmikayil.com_" target="_blank" rel="noopener noreferrer" title="Instagram" aria-label="Instagram"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-instagram"></use></svg></a>
+                    <a href="https://t.me/cavadmikayil" target="_blank" rel="noopener noreferrer" title="Telegram" aria-label="Telegram"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-telegram"></use></svg></a>
+                    <a href="https://tiktok.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="TikTok" aria-label="TikTok"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-tiktok"></use></svg></a>
+                    <a href="https://cavadmikayil.com" target="_blank" rel="noopener noreferrer" title="Blog sayt" aria-label="Blog sayt"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#globe"></use></svg></a>
+                    <a href="mailto:info@cavadmikayil.com" title="Email" aria-label="Email"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#mail"></use></svg></a>
+                </div>
+            </div>
+            <p class="brand-footer-disclaimer">Fortinet, FortiGate, FortiManager, FortiAnalyzer və digər məhsul adları Fortinet, Inc. şirkətinin ticarət nişanlarıdır. Bu sayt müstəqil təhsil resursudur və Fortinet ilə rəsmi əlaqəsi yoxdur.</p>
+            <p class="brand-footer-copy">&copy; 2026 <strong>Cavad Mikayil</strong>. Bütün hüquqlar qorunur.</p>
+        </div>
+    </footer>
+
+    <script src="../assets/lesson.js"></script>
+    <script src="../assets/theme.js"></script>
+</body>
+</html>

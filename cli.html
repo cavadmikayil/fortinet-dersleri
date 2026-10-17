@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>FortiOS CLI Arayışı — Fortinet Dərsləri</title>
+    <meta name="description" content="FortiGate (FortiOS) üçün ən çox istifadə olunan CLI əmrləri: konfiqurasiya, routing, VPN, HA və diaqnostika — axtarışla.">
+    <link rel="canonical" href="https://cavadmikayil.github.io/fortinet-dersleri/cli.html">
+    <meta name="theme-color" content="#0a0a0a">
+    <meta name="author" content="Cavad Mikayil">
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Fortinet Dərsləri">
+    <meta property="og:locale" content="az_AZ">
+    <meta property="og:title" content="FortiOS CLI Arayışı — Fortinet Dərsləri">
+    <meta property="og:description" content="FortiGate (FortiOS) üçün ən çox istifadə olunan CLI əmrləri: konfiqurasiya, routing, VPN, HA və diaqnostika — axtarışla.">
+    <meta property="og:url" content="https://cavadmikayil.github.io/fortinet-dersleri/cli.html">
+    <meta property="og:image" content="https://cavadmikayil.github.io/fortinet-dersleri/assets/og.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="assets/fonts.css">
+    <link rel="stylesheet" href="assets/theme.css">
+    <link rel="stylesheet" href="assets/lesson.css">
+    <link rel="stylesheet" href="assets/site.css">
+    <link rel="stylesheet" href="assets/tailwind.css">
+</head>
+<body class="antialiased">
+
+    <header class="site-header" data-site-header>
+        <div class="site-header-inner">
+            <a href="index.html" class="site-brand"><span class="site-logo"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=f4970381#shield-check"></use></svg></span> Fortinet Dərsləri</a>
+            <nav class="site-nav" aria-label="Sayt menyusu">
+                <a href="index.html" data-nav="home"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=f4970381#house"></use></svg> Ana Səhifə</a>
+                <a href="quiz.html" data-nav="quiz"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=f4970381#notebook-pen"></use></svg> Quiz</a>
+                <a href="cli.html" data-nav="cli" class="active" aria-current="page"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=f4970381#square-terminal"></use></svg> CLI Arayışı</a>
+                <a href="https://portal.cavadmikayil.com/" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=f4970381#graduation-cap"></use></svg> Təlim Portalı</a>
+            </nav>
+            <button class="theme-toggle-btn" aria-label="Tema dəyiş"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=f4970381#moon"></use></svg></button>
+        </div>
+    </header>
+    <main class="cli-wrap">
+        <div class="cli-head">
+            <h1><svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=f4970381#square-terminal"></use></svg> FortiOS CLI Arayışı</h1>
+            <p>FortiGate-də ən çox istifadə olunan CLI əmrləri: konfiqurasiya, routing, VPN, HA və troubleshooting. Nümunələr FortiOS 7.4/7.6 sintaksisindədir, IP ünvanları nümunədir — öz şəbəkənizə uyğunlaşdırın.</p>
+        </div>
+        <div class="toolbar">
+            <label class="search-box">
+                <svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=f4970381#search"></use></svg>
+                <span class="sr-only">Əmr axtar</span>
+                <input id="cli-search" class="field" type="search" placeholder="Axtar: sniffer, vip, ha, sdwan..." autocomplete="off">
+            </label>
+            <span id="cli-count" class="text-sm text-neutral-600" aria-live="polite"></span>
+        </div>
+        <div id="cli-chips" class="chip-row" role="group" aria-label="Qruplar"></div>
+        <div id="cli-list"></div>
+    </main>
+
+    <footer class="brand-footer">
+        <div class="brand-footer-inner">
+            <div class="brand-footer-top">
+                <div>
+                    <a href="index.html" class="brand-footer-name"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=f4970381#shield-check"></use></svg> Fortinet Dərsləri</a>
+                    <p class="brand-footer-tagline">Cavad Mikayil — IT Director, IT Instructor, Network Security Engineer · PCNSA · FCP · Security+ · 2xCCNA</p>
+                </div>
+                <nav class="brand-footer-links" aria-label="Footer keçidləri">
+                    <a href="index.html">Ana Səhifə</a>
+                    <a href="quiz.html">Quiz</a>
+                    <a href="cli.html">CLI Arayışı</a>
+                    <a href="https://portal.cavadmikayil.com/" target="_blank" rel="noopener">Təlim Portalı</a>
+                </nav>
+            </div>
+            <div class="brand-footer-social-wrap">
+                <div class="brand-footer-social" aria-label="Sosial şəbəkələr">
+                    <a href="https://youtube.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="YouTube kanalı" aria-label="YouTube kanalı"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=f4970381#brand-youtube"></use></svg></a>
+                    <a href="https://az.linkedin.com/in/cavad-mikayil-0a8153212" target="_blank" rel="noopener noreferrer" title="LinkedIn" aria-label="LinkedIn"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=f4970381#brand-linkedin-in"></use></svg></a>
+                    <a href="https://instagram.com/cavadmikayil.com_" target="_blank" rel="noopener noreferrer" title="Instagram" aria-label="Instagram"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=f4970381#brand-instagram"></use></svg></a>
+                    <a href="https://t.me/cavadmikayil" target="_blank" rel="noopener noreferrer" title="Telegram" aria-label="Telegram"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=f4970381#brand-telegram"></use></svg></a>
+                    <a href="https://tiktok.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="TikTok" aria-label="TikTok"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=f4970381#brand-tiktok"></use></svg></a>
+                    <a href="https://cavadmikayil.com" target="_blank" rel="noopener noreferrer" title="Blog sayt" aria-label="Blog sayt"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=f4970381#globe"></use></svg></a>
+                    <a href="mailto:info@cavadmikayil.com" title="Email" aria-label="Email"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg?v=f4970381#mail"></use></svg></a>
+                </div>
+            </div>
+            <p class="brand-footer-disclaimer">Fortinet, FortiGate, FortiManager, FortiAnalyzer və digər məhsul adları Fortinet, Inc. şirkətinin ticarət nişanlarıdır. Bu sayt müstəqil təhsil resursudur və Fortinet ilə rəsmi əlaqəsi yoxdur.</p>
+            <p class="brand-footer-copy">&copy; 2026 <strong>Cavad Mikayil</strong>. Bütün hüquqlar qorunur.</p>
+        </div>
+    </footer>
+
+    <script src="assets/cli-data.js"></script>
+    <script src="assets/cli.js"></script>
+    <script src="assets/theme.js"></script>
+</body>
+</html>

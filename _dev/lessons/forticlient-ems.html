@@ -1,0 +1,107 @@
+<!--PAGE title="FortiClient və EMS: Endpoint İdarəetməsi" icon="laptop" nav="intro:Giriş|editions:FortiClient növləri|ems:EMS|profiles:Profillər|fabric:Fabric inteqrasiyası|ztna:ZTNA|ops:Əməliyyat"-->
+        <section id="intro" class="section-card">
+            <h2 class="section-title">{{i:laptop}} Giriş: Firewall-dan Kənarda Qalan Cihazlar</h2>
+            <p class="lead">
+                Noutbuklar ofisdən çıxır, evdən, kafedən, hoteldən işləyir. FortiGate yalnız onun üzərindən keçən trafiki görür.
+                <strong>FortiClient</strong> endpoint-də işləyən agentdir: VPN, web filter, vulnerability scan və ZTNA verir.
+                <strong>FortiClient EMS</strong> (Endpoint Management Server) isə yüzlərlə FortiClient-i mərkəzdən idarə edir.
+            </p>
+            <div class="card-grid">
+                <div class="info-card accent"><h3>{{i:globe-lock}} Remote access</h3><p class="text-neutral-700">IPsec və SSL VPN, ZTNA ilə tətbiqə əsaslanan giriş.</p></div>
+                <div class="info-card"><h3>{{i:shield-check}} Endpoint qoruma</h3><p class="text-neutral-700">Web filter, vulnerability scan, application firewall, malware qoruması (lisenziyaya görə).</p></div>
+                <div class="info-card dark"><h3>{{i:radar}} Görünürlük</h3><p>Hər endpoint-in OS-i, istifadəçisi, zəiflikləri və vəziyyəti Security Fabric-də görünür.</p></div>
+            </div>
+        </section>
+
+        <section id="editions" class="section-card">
+            <h2 class="section-title">{{i:layers}} 1. FortiClient Növləri</h2>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead><tr><th>Versiya</th><th>Nə verir</th><th>EMS ilə idarə</th></tr></thead>
+                    <tbody>
+                        <tr><td><strong>FortiClient VPN</strong> (pulsuz)</td><td>Yalnız IPsec/SSL VPN klienti</td><td class="no">Yox</td></tr>
+                        <tr><td><strong>FortiClient (EMS lisenziyalı)</strong></td><td>VPN + telemetry + ZTNA + web filter + vulnerability scan və s.</td><td class="yes">Bəli</td></tr>
+                        <tr><td><strong>FortiClient EPP/ATP lisenziyası</strong></td><td>Üstəlik AV, sandbox inteqrasiyası, anti-ransomware</td><td class="yes">Bəli</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="note-box mt-6">
+                {{i:lightbulb}}
+                <p class="text-neutral-800">EMS ilə idarə olunan FortiClient-də istifadəçi ayarları özbaşına dəyişə bilmir — profil EMS-dən gəlir. Pulsuz VPN klientində isə hər şeyi istifadəçi özü qurur.</p>
+            </div>
+        </section>
+
+        <section id="ems" class="section-card">
+            <h2 class="section-title">{{i:server}} 2. EMS Server</h2>
+            <div class="feature-grid mb-6">
+                <div class="feature-item">{{i:monitor-cog}}<p class="text-neutral-700"><strong>Quraşdırma:</strong> Windows Server üzərində (SQL Server ilə) və ya FortiClient EMS Cloud. Lisenziya endpoint sayına görədir.</p></div>
+                <div class="feature-item">{{i:download}}<p class="text-neutral-700"><strong>Deployment:</strong> EMS-də hazırlanan FortiClient installer-i GPO, SCCM/Intune və ya link ilə paylanır; installer EMS ünvanını özündə saxlayır.</p></div>
+                <div class="feature-item">{{i:folder-tree}}<p class="text-neutral-700"><strong>Qruplar:</strong> AD inteqrasiyası ilə endpoint-lər domen OU-larına görə qruplaşır, profillər qruplara təyin olunur.</p></div>
+                <div class="feature-item">{{i:activity}}<p class="text-neutral-700"><strong>Telemetry:</strong> FortiClient EMS-ə daim vəziyyətini göndərir (defolt TCP 8013) — online/offline, OS, zəifliklər.</p></div>
+            </div>
+        </section>
+
+        <section id="profiles" class="section-card">
+            <h2 class="section-title">{{i:sliders-horizontal}} 3. Endpoint Profilləri</h2>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead><tr><th>Profil bölməsi</th><th>Nümunə</th></tr></thead>
+                    <tbody>
+                        <tr><td><strong>Remote Access</strong></td><td>Şirkət VPN tunelləri əvvəlcədən qurulur, "always-up" və ya "auto-connect" rejimi</td></tr>
+                        <tr><td><strong>Web Filter</strong></td><td>Ofisdən kənarda da kateqoriya bloklaması (FortiGuard)</td></tr>
+                        <tr><td><strong>Vulnerability Scan</strong></td><td>OS və tətbiq zəiflikləri, kritik yamaların siyahısı</td></tr>
+                        <tr><td><strong>Malware Protection</strong></td><td>Real vaxtda AV, anti-ransomware, USB cihaz nəzarəti (lisenziyaya görə)</td></tr>
+                        <tr><td><strong>System Settings</strong></td><td>FortiClient-in silinməsini və ya söndürülməsini parolla qorumaq</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="fabric" class="section-card">
+            <h2 class="section-title">{{i:workflow}} 4. Security Fabric İnteqrasiyası</h2>
+            <ol class="steps max-w-3xl mx-auto mb-6">
+                <li><p class="text-neutral-700">FortiGate-də <strong>Security Fabric → Fabric Connectors → FortiClient EMS</strong> connector-u yaradın.</p></li>
+                <li><p class="text-neutral-700">EMS-də FortiGate-i <strong>Fabric Devices</strong> bölməsində authorize edin; sertifikatları təsdiqləyin.</p></li>
+                <li><p class="text-neutral-700">FortiGate EMS-dən endpoint məlumatlarını və <strong>ZTNA tag</strong>-larını alır.</p></li>
+            </ol>
+            <div class="code-block">
+                <pre><code>config endpoint-control fctems
+    edit 1
+        set status enable
+        set name "EMS"
+        set server "10.0.0.30"
+    next
+end</code></pre>
+                <p class="code-note">Bağlantıdan sonra FortiGate-də <strong>Dashboard → FortiClient</strong> görünür və kompromis olunmuş endpoint-i bir kliklə karantinə almaq mümkündür (EMS vasitəsilə).</p>
+            </div>
+        </section>
+
+        <section id="ztna" class="section-card">
+            <h2 class="section-title">{{i:fingerprint}} 5. ZTNA — Zero Trust Network Access</h2>
+            <p class="lead">VPN istifadəçini bütün şəbəkəyə buraxır. <strong>ZTNA</strong> isə hər tətbiqə girişi ayrıca yoxlayır: <strong>kim</strong> (istifadəçi), <strong>hansı cihazdan</strong> (EMS sertifikatı) və <strong>cihaz hansı vəziyyətdədir</strong> (ZTNA tag).</p>
+            <div class="feature-grid mb-6">
+                <div class="feature-item">{{i:tags}}<p class="text-neutral-700"><strong>ZTNA tag-ları:</strong> EMS-də qaydalar — "domain-joined", "AV aktivdir", "Windows yamaları tamdır", "kritik zəiflik yoxdur".</p></div>
+                <div class="feature-item">{{i:file-key}}<p class="text-neutral-700"><strong>Cihaz sertifikatı:</strong> EMS hər FortiClient-ə sertifikat verir; FortiGate cihazı bununla tanıyır.</p></div>
+                <div class="feature-item">{{i:door-open}}<p class="text-neutral-700"><strong>Access proxy:</strong> FortiGate tətbiqin qarşısında proxy kimi dayanır və yalnız şərtlərə uyğun cihazı buraxır.</p></div>
+            </div>
+            <div class="note-box">
+                {{i:lightbulb}}
+                <p class="text-neutral-800">Nümunə: "ERP sisteminə yalnız domen-joined, AV-si işləyən və kritik zəifliyi olmayan noutbukdan giriş". Noutbukda AV söndürülən kimi tag itir və giriş avtomatik bağlanır.</p>
+            </div>
+        </section>
+
+        <section id="ops" class="section-card">
+            <h2 class="section-title">{{i:wrench}} 6. Əməliyyat və Troubleshooting</h2>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead><tr><th>Problem</th><th>Yoxlayın</th></tr></thead>
+                    <tbody>
+                        <tr><td>Endpoint EMS-də görünmür</td><td>FortiClient EMS ünvanına qoşulubmu (About → Zero Trust Telemetry), TCP 8013 açıqdırmı</td></tr>
+                        <tr><td>Profil tətbiq olunmur</td><td>Endpoint doğru qrupdadırmı, profil həmin qrupa təyin olunubmu</td></tr>
+                        <tr><td>FortiGate tag-ları görmür</td><td>Fabric connector statusu, EMS-də FortiGate authorize olunubmu, sertifikat etibarlıdırmı</td></tr>
+                        <tr><td>VPN qoşulmur</td><td>FortiClient diaqnostika logları; FortiGate-də <code>diagnose debug application sslvpn -1</code> və ya IKE debug</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+<!--END-->

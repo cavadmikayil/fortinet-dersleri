@@ -1,0 +1,25 @@
+name: Yoxla
+# Hər push və pull request-də: build-i yenidən işlədir, nəticənin repo ilə eyni olduğunu və yoxlamaların keçdiyini təsdiqləyir.
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Asılılıqlar
+        run: npm ci --prefix _dev
+      - name: Build və yoxlama
+        run: python3 _dev/build.py
+      - name: Build nəticəsi commit olunub?
+        run: git diff --exit-code || (echo "Build nəticəsi repo ilə fərqlidir — python3 _dev/build.py işlədib commit edin." && exit 1)

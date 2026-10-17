@@ -1,0 +1,102 @@
+<!--PAGE title="FortiAuthenticator və FortiToken: MFA, RADIUS, SSO" icon="key-round" nav="intro:Giriş|users:İstifadəçilər|radius:RADIUS|mfa:FortiToken MFA|sso:FSSO və SAML|pki:Sertifikatlar|guest:Qonaq girişi"-->
+        <section id="intro" class="section-card">
+            <h2 class="section-title">{{i:key-round}} Giriş: Kimlik Mərkəzi</h2>
+            <p class="lead">
+                <strong>FortiAuthenticator</strong> şirkətin kimlik və giriş idarəetmə (IAM) serveridir: VPN, Wi-Fi, switch portu və admin girişi üçün
+                RADIUS/LDAP xidməti, <strong>FortiToken</strong> ilə iki faktorlu autentifikasiya, FSSO, SAML IdP və sertifikat mərkəzi (CA) funksiyalarını bir yerdə toplayır.
+            </p>
+            <div class="card-grid">
+                <div class="info-card accent"><h3>{{i:fingerprint}} MFA</h3><p class="text-neutral-700">FortiToken Mobile (push), hardware token, email/SMS OTP.</p></div>
+                <div class="info-card"><h3>{{i:users}} Vahid istifadəçi bazası</h3><p class="text-neutral-700">AD/LDAP ilə sinxronizasiya, lokal və qonaq istifadəçilər.</p></div>
+                <div class="info-card dark"><h3>{{i:log-in}} SSO</h3><p>FSSO ilə şəffaf firewall autentifikasiyası, SAML ilə web tətbiqlərə vahid giriş.</p></div>
+            </div>
+        </section>
+
+        <section id="users" class="section-card">
+            <h2 class="section-title">{{i:user-cog}} 1. İstifadəçi Mənbələri</h2>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead><tr><th>Növ</th><th>Haradan</th><th>Nümunə</th></tr></thead>
+                    <tbody>
+                        <tr><td><strong>Remote (LDAP) users</strong></td><td>Active Directory-dən sinxronizasiya, parol AD-də yoxlanılır</td><td>Bütün işçilər, token AD istifadəçisinə bağlanır</td></tr>
+                        <tr><td><strong>Local users</strong></td><td>FortiAuthenticator-un öz bazası</td><td>Podratçılar, xidmət hesabları</td></tr>
+                        <tr><td><strong>Guest users</strong></td><td>Self-registration və ya sponsor tərəfindən yaradılır</td><td>Wi-Fi qonaqları, müvəqqəti giriş</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="radius" class="section-card">
+            <h2 class="section-title">{{i:server}} 2. RADIUS Server</h2>
+            <ol class="steps max-w-3xl mx-auto mb-6">
+                <li><p class="text-neutral-700">FortiAuthenticator-da FortiGate-i <strong>RADIUS client</strong> kimi əlavə edin (IP və shared secret).</p></li>
+                <li><p class="text-neutral-700">RADIUS <strong>policy</strong>: hansı istifadəçi mənbəyi, hansı autentifikasiya üsulu (parol + OTP), hansı atributlar qaytarılsın.</p></li>
+                <li><p class="text-neutral-700">FortiGate-də RADIUS server və ondan istifadə edən istifadəçi qrupu yaradın, qrupu VPN və ya policy-də istifadə edin.</p></li>
+            </ol>
+            <div class="code-block">
+                <pre><code>config user radius
+    edit "FAC"
+        set server "10.0.0.45"
+        set secret <shared-secret>
+        set auth-type auto
+    next
+end
+
+config user group
+    edit "VPN-USERS"
+        set member "FAC"
+        config match
+            edit 1
+                set server-name "FAC"
+                set group-name "VPN-USERS"
+            next
+        end
+    next
+end
+
+diagnose test authserver radius FAC pap istifadeci parol</code></pre>
+                <p class="code-note">Qrup adı RADIUS cavabında <strong>Fortinet-Group-Name</strong> atributu ilə qaytarılır — FortiAuthenticator-da bu atributu istifadəçi qrupuna əlavə edin.</p>
+            </div>
+        </section>
+
+        <section id="mfa" class="section-card">
+            <h2 class="section-title">{{i:smartphone}} 3. FortiToken ilə MFA</h2>
+            <div class="feature-grid mb-6">
+                <div class="feature-item">{{i:smartphone}}<p class="text-neutral-700"><strong>FortiToken Mobile:</strong> telefonda tətbiq; OTP kodu və ya push bildirişi ("Approve").</p></div>
+                <div class="feature-item">{{i:key-square}}<p class="text-neutral-700"><strong>FortiToken hardware:</strong> telefonu olmayan və ya istifadə edə bilməyən işçilər üçün fiziki token.</p></div>
+                <div class="feature-item">{{i:mail}}<p class="text-neutral-700"><strong>Email/SMS OTP:</strong> daha az təhlükəsiz, ehtiyat üsul kimi.</p></div>
+                <div class="feature-item">{{i:cloud}}<p class="text-neutral-700"><strong>FortiToken Cloud:</strong> FortiAuthenticator olmadan FortiGate ilə birbaşa bulud MFA xidməti.</p></div>
+            </div>
+            <div class="note-box">
+                {{i:triangle-alert}}
+                <p class="text-neutral-800">Push bildirişi üçün FortiAuthenticator-un push xidməti internetdən əlçatan olmalıdır. "MFA fatigue" hücumlarına qarşı istifadəçiləri gözləmədikləri push-u təsdiqləməməyə öyrədin.</p>
+            </div>
+        </section>
+
+        <section id="sso" class="section-card">
+            <h2 class="section-title">{{i:log-in}} 4. FSSO və SAML</h2>
+            <div class="card-grid">
+                <div class="info-card"><h3>{{i:user-check}} FSSO</h3><p class="text-neutral-700">FortiAuthenticator domain controller-lərin logon hadisələrini (event log, DC agent) toplayır və "IP → istifadəçi → qrup" məlumatını FortiGate-ə ötürür. İstifadəçi heç nə yazmadan policy-lərdə qrupla tanınır.</p></div>
+                <div class="info-card accent"><h3>{{i:globe}} SAML IdP</h3><p class="text-neutral-700">FortiAuthenticator Identity Provider kimi: SSL VPN, FortiGate admin girişi və SaaS tətbiqlərinə vahid giriş + MFA.</p></div>
+            </div>
+        </section>
+
+        <section id="pki" class="section-card">
+            <h2 class="section-title">{{i:file-key}} 5. Sertifikat Mərkəzi (CA)</h2>
+            <div class="feature-grid">
+                <div class="feature-item">{{i:badge-check}}<p class="text-neutral-700"><strong>Local CA:</strong> SSL inspection, VPN və 802.1X EAP-TLS üçün sertifikatlar buraxmaq.</p></div>
+                <div class="feature-item">{{i:refresh-cw}}<p class="text-neutral-700"><strong>SCEP:</strong> cihazların sertifikatı avtomatik alması və yeniləməsi.</p></div>
+                <div class="feature-item">{{i:circle-x}}<p class="text-neutral-700"><strong>CRL/OCSP:</strong> itirilmiş və ya işdən çıxan istifadəçinin sertifikatını ləğv etmək.</p></div>
+            </div>
+        </section>
+
+        <section id="guest" class="section-card">
+            <h2 class="section-title">{{i:ticket}} 6. Qonaq Girişi</h2>
+            <p class="lead">Qonaq Wi-Fi üçün FortiAuthenticator captive portal təqdim edir: qonaq özü qeydiyyatdan keçir (SMS/email ilə təsdiq) və ya resepsiya (sponsor) müvəqqəti hesab yaradır.</p>
+            <div class="feature-grid">
+                <div class="feature-item">{{i:timer}}<p class="text-neutral-700"><strong>Müddət:</strong> hesab avtomatik bitir (məs. 8 saat).</p></div>
+                <div class="feature-item">{{i:printer}}<p class="text-neutral-700"><strong>Kart:</strong> istifadəçi adı və parolu çap olunmuş qonaq kartı.</p></div>
+                <div class="feature-item">{{i:scale}}<p class="text-neutral-700"><strong>Uyğunluq:</strong> qeydiyyat qonağın kimliyini və istifadə qaydalarını qəbul etdiyini qeyd edir.</p></div>
+            </div>
+        </section>
+<!--END-->

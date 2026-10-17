@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>Routing: Static, PBR, OSPF və BGP — Fortinet Dərsləri</title>
+    <meta name="description" content="Route seçimi, distance və priority, floating və blackhole route, link monitor, policy-based routing, OSPF və BGP əsasları.">
+    <link rel="canonical" href="https://cavadmikayil.github.io/fortinet-dersleri/lessons/fortigate-routing.html">
+    <meta name="theme-color" content="#0a0a0a">
+    <meta name="author" content="Cavad Mikayil">
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="../assets/favicon-32.png" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Fortinet Dərsləri">
+    <meta property="og:locale" content="az_AZ">
+    <meta property="og:title" content="Routing: Static, PBR, OSPF və BGP — Fortinet Dərsləri">
+    <meta property="og:description" content="Route seçimi, distance və priority, floating və blackhole route, link monitor, policy-based routing, OSPF və BGP əsasları.">
+    <meta property="og:url" content="https://cavadmikayil.github.io/fortinet-dersleri/lessons/fortigate-routing.html">
+    <meta property="og:image" content="https://cavadmikayil.github.io/fortinet-dersleri/assets/og.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="../assets/fonts.css">
+    <link rel="stylesheet" href="../assets/theme.css">
+    <link rel="stylesheet" href="../assets/lesson.css">
+    <link rel="stylesheet" href="../assets/site.css">
+    <link rel="stylesheet" href="../assets/tailwind.css">
+</head>
+<body class="antialiased">
+
+    <header class="lesson-header" data-site-header>
+        <div class="lesson-header-inner">
+            <div class="lesson-head-title">
+                <a href="../index.html#fortigate" class="lesson-back" title="Bütün dərslər"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-left"></use></svg></a>
+                <h1><svg class="icon text-amber-600" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#route"></use></svg> Routing: Static, PBR, OSPF və BGP</h1>
+                <span class="lesson-badge">FortiGate · 6-ci dərs</span>
+            </div>
+            <nav class="lesson-nav" aria-label="Dərsin bölmələri">
+                <a href="#intro" class="nav-link">Giriş</a>
+                <a href="#lookup" class="nav-link">Route seçimi</a>
+                <a href="#static" class="nav-link">Static routing</a>
+                <a href="#monitor" class="nav-link">Link monitor</a>
+                <a href="#pbr" class="nav-link">Policy routing</a>
+                <a href="#dynamic" class="nav-link">OSPF və BGP</a>
+                <a href="#verify" class="nav-link">Yoxlama</a>
+                <a href="#videos" class="nav-link">Video</a>
+                <a href="../quiz.html?t=routing" class="nav-link nav-quiz"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#notebook-pen"></use></svg> Quiz</a>
+                <button class="theme-toggle-btn" aria-label="Tema dəyiş"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#moon"></use></svg></button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 sm:px-6 py-8 max-w-6xl">
+        <section id="intro" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#route"></use></svg> Giriş: Paket Hara Gedəcək?</h2>
+            <p class="lead">
+                Firewall policy "icazə varmı?" sualına cavab verir, routing isə "hansı interfeysdən çıxacaq?" sualına.
+                FortiGate-də <strong>outgoing interface routing cədvəlinə görə müəyyən olunur</strong> və policy məhz həmin interfeys üçün axtarılır —
+                ona görə routing səhvi çox vaxt "policy işləmir" kimi görünür.
+            </p>
+            <div class="card-grid">
+                <div class="info-card accent"><h3><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#database"></use></svg> RIB və FIB</h3><p class="text-neutral-700">Bütün mənbələrdən öyrənilən marşrutlar RIB-də (routing database), ən yaxşıları FIB-də (aktiv cədvəl) saxlanılır.</p></div>
+                <div class="info-card"><h3><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#ruler"></use></svg> Longest prefix</h3><p class="text-neutral-700">Təyinata ən dəqiq uyğun gələn marşrut seçilir: /32 &gt; /24 &gt; /0.</p></div>
+                <div class="info-card dark"><h3><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#split"></use></svg> Policy routing</h3><p>PBR və SD-WAN qaydaları routing cədvəlindən <strong>əvvəl</strong> yoxlanılır.</p></div>
+            </div>
+        </section>
+
+        <section id="lookup" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#list-ordered"></use></svg> 1. Marşrut Necə Seçilir?</h2>
+            <ol class="steps max-w-3xl mx-auto mb-6">
+                <li><p class="text-neutral-700"><strong>Policy route</strong> (PBR və SD-WAN rule) uyğun gəlirsə — o tətbiq olunur.</p></li>
+                <li><p class="text-neutral-700">Yoxdursa, routing cədvəlində <strong>ən uzun prefiks</strong> (longest match).</p></li>
+                <li><p class="text-neutral-700">Eyni prefiks bir neçə mənbədən gəlibsə — ən kiçik <strong>administrative distance</strong>.</p></li>
+                <li><p class="text-neutral-700">Distance da eynidirsə — ən kiçik <strong>priority</strong> (yalnız static route-larda); hər şey eynidirsə — <strong>ECMP</strong> (yük bölüşdürülür).</p></li>
+            </ol>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead><tr><th>Mənbə</th><th>Defolt distance</th></tr></thead>
+                    <tbody>
+                        <tr><td>Connected</td><td>0</td></tr>
+                        <tr><td>Static</td><td>10</td></tr>
+                        <tr><td>eBGP</td><td>20</td></tr>
+                        <tr><td>OSPF</td><td>110</td></tr>
+                        <tr><td>RIP</td><td>120</td></tr>
+                        <tr><td>iBGP</td><td>200</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="note-box mt-6">
+                <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#lightbulb"></use></svg>
+                <p class="text-neutral-800"><strong>Distance və priority fərqi:</strong> distance-i böyük olan marşrut aktiv cədvələ düşmür (ehtiyatda qalır). Priority isə hər iki marşrutu cədvəldə saxlayır, sadəcə trafik kiçik priority-li marşrutla gedir — bu, cavab paketlərinin hər iki WAN-dan qəbul olunmasına imkan verir.</p>
+            </div>
+        </section>
+
+        <section id="static" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#signpost"></use></svg> 2. Static Routing</h2>
+            <div class="tab-bar" data-tabs>
+                <button class="tab-btn active-tab" data-pane="st-default">Default və ehtiyat</button>
+                <button class="tab-btn inactive-tab" data-pane="st-internal">Daxili şəbəkə</button>
+                <button class="tab-btn inactive-tab" data-pane="st-blackhole">Blackhole</button>
+            </div>
+            <div id="st-default">
+                <div class="code-block">
+                    <pre><code>config router static
+    edit 1
+        set dst 0.0.0.0 0.0.0.0
+        set gateway 203.0.113.1
+        set device "port1"
+        set distance 10
+    next
+    edit 2
+        set dst 0.0.0.0 0.0.0.0
+        set gateway 198.51.100.1
+        set device "port3"
+        set distance 20
+    next
+end</code></pre>
+                    <p class="code-note">port1 əsas, port3 ehtiyat (floating static route). Əsas xəttin "down" olduğunu FortiGate yalnız link düşəndə bilir — provayder tərəfində problem üçün link monitor lazımdır.</p>
+                </div>
+            </div>
+            <div id="st-internal" class="hidden">
+                <div class="code-block">
+                    <pre><code>config router static
+    edit 0
+        set dst 10.50.0.0 255.255.0.0
+        set gateway 10.10.99.2
+        set device "port5"
+        set comment "Core switch arxasindaki sebekeler"
+    next
+end</code></pre>
+                </div>
+            </div>
+            <div id="st-blackhole" class="hidden">
+                <div class="code-block">
+                    <pre><code>config router static
+    edit 0
+        set dst 10.0.0.0 255.0.0.0
+        set blackhole enable
+        set distance 254
+    next
+    edit 0
+        set dst 172.16.0.0 255.240.0.0
+        set blackhole enable
+        set distance 254
+    next
+    edit 0
+        set dst 192.168.0.0 255.255.0.0
+        set blackhole enable
+        set distance 254
+    next
+end</code></pre>
+                    <p class="code-note">VPN tuneli düşəndə daxili (RFC 1918) trafik default route ilə internetə "sızmasın" deyə blackhole route-lar. Distance 254 — yalnız daha yaxşı marşrut olmayanda işləyir.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="monitor" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#activity"></use></svg> 3. Link Health Monitor</h2>
+            <p class="lead">Provayderin modemi işləyir, amma internet yoxdur — link "up" olduğu üçün route silinmir. <strong>Link monitor</strong> müntəzəm ping göndərib cavab gəlməyəndə həmin gateway-dən keçən marşrutları deaktiv edir.</p>
+            <div class="code-block">
+                <pre><code>config system link-monitor
+    edit "WAN1-MON"
+        set srcintf "port1"
+        set server "8.8.8.8" "1.1.1.1"
+        set gateway-ip 203.0.113.1
+        set interval 500
+        set failtime 5
+        set recoverytime 5
+    next
+end
+
+diagnose sys link-monitor status</code></pre>
+                <p class="code-note">İki WAN varsa, link monitor əvəzinə <strong>SD-WAN</strong> və performance SLA daha çevik həll verir — növbəti dərsə baxın.</p>
+            </div>
+        </section>
+
+        <section id="pbr" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#split"></use></svg> 4. Policy-Based Routing (PBR)</h2>
+            <p class="lead">Təyinata deyil, <strong>mənbəyə, interfeysə və ya porta</strong> görə yol seçmək: məsələn, qonaq Wi-Fi trafiki ikinci provayderdən çıxsın.</p>
+            <div class="code-block">
+                <pre><code>config router policy
+    edit 1
+        set input-device "VLAN30-GUEST"
+        set src "10.10.30.0/255.255.255.0"
+        set dst "0.0.0.0/0.0.0.0"
+        set gateway 198.51.100.1
+        set output-device "port3"
+    next
+end</code></pre>
+            </div>
+            <div class="note-box">
+                <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#triangle-alert"></use></svg>
+                <p class="text-neutral-800">PBR routing cədvəlindən əvvəl yoxlanılır və link vəziyyətinə avtomatik reaksiya vermir. Çoxlu WAN üçün müasir yanaşma <strong>SD-WAN rule</strong>-lardır. Asimmetrik routing yaranarsa (paket bir interfeysdən gəlir, cavab başqasından gedir), FortiGate <strong>RPF check</strong> ilə sessiyanı drop edə bilər.</p>
+            </div>
+        </section>
+
+        <section id="dynamic" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#waypoints"></use></svg> 5. Dinamik Routing: OSPF və BGP</h2>
+            <div class="tab-bar" data-tabs>
+                <button class="tab-btn active-tab" data-pane="dy-ospf">OSPF</button>
+                <button class="tab-btn inactive-tab" data-pane="dy-bgp">BGP</button>
+            </div>
+            <div id="dy-ospf">
+                <div class="code-block">
+                    <pre><code>config router ospf
+    set router-id 10.255.255.1
+    config area
+        edit 0.0.0.0
+        next
+    end
+    config network
+        edit 1
+            set prefix 10.10.0.0 255.255.0.0
+            set area 0.0.0.0
+        next
+    end
+    config ospf-interface
+        edit "core-link"
+            set interface "port5"
+            set authentication md5
+            config md5-keys
+                edit 1
+                    set key-string <açar>
+                next
+            end
+        next
+    end
+    set redistribute "connected"
+end</code></pre>
+                    <p class="code-note">Daxili şəbəkədə core switch və ya digər router-lərlə marşrut mübadiləsi. Qonşuluq üçün area, network type, hello/dead timer və autentifikasiya hər iki tərəfdə eyni olmalıdır.</p>
+                </div>
+            </div>
+            <div id="dy-bgp" class="hidden">
+                <div class="code-block">
+                    <pre><code>config router bgp
+    set as 65001
+    set router-id 10.255.255.1
+    config neighbor
+        edit "198.51.100.2"
+            set remote-as 65002
+            set password <parol>
+        next
+    end
+    config network
+        edit 1
+            set prefix 203.0.113.0 255.255.255.0
+        next
+    end
+end</code></pre>
+                    <p class="code-note">BGP adətən provayderlə (öz IP blokunuzu elan etmək), data mərkəzləri arasında və SD-WAN overlay (ADVPN) şəbəkələrində istifadə olunur.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="verify" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#search-check"></use></svg> 6. Yoxlama Əmrləri</h2>
+            <div class="code-block">
+                <pre><code>get router info routing-table all          # aktiv marşrutlar
+get router info routing-table details 8.8.8.8   # konkret təyinat üçün seçilən marşrut
+get router info routing-table database     # ehtiyatda qalanlar da daxil
+diagnose firewall proute list              # policy route-lar (PBR və SD-WAN)
+get router info ospf neighbor
+get router info bgp summary
+get router info bgp neighbors 198.51.100.2 advertised-routes</code></pre>
+            </div>
+        </section>
+
+        <section id="videos" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-youtube"></use></svg> Video Dərslər</h2>
+            <p class="lead">Mövzunu praktikada görmək üçün müəllifin YouTube kanalındakı video dərslər (yeni pəncərədə açılır).</p>
+            <div class="video-list">
+                <a class="video-link" href="https://www.youtube.com/watch?v=0JQgesgoV9E" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-play"></use></svg><span>Fortigate Firewall 8 - Statik və Dinamik Routing, Default route</span><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#external-link"></use></svg></a>
+                <a class="video-link" href="https://www.youtube.com/watch?v=AfU2pWPjg7c" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-play"></use></svg><span>Fortigate Firewall 25 - Policy Based Routing ilə Userləri ISP1, serveri ISP2 ilə internetə çıxart</span><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#external-link"></use></svg></a>
+            </div>
+        </section>
+
+        <section class="section-card lesson-end" data-lesson="lessons/fortigate-routing.html">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#flag"></use></svg> Dərsi bitirdiniz?</h2>
+            <p class="lead">Dərsi oxumusunuzsa qeyd edin — irəliləyişiniz Ana Səhifədə görünür. Sonra 6 sualdan ibarət testlə özünüzü yoxlayın.</p>
+            <div class="lesson-end-actions">
+                <button type="button" class="done-btn" data-href="lessons/fortigate-routing.html" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-dot"></use></svg> <span>Oxudum</span></button>
+                <a class="btn-primary" href="../quiz.html?t=routing"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#notebook-pen"></use></svg> Mövzu testi</a>
+            </div>
+            <nav class="pager" aria-label="Dərslər arasında keçid"><a class="pager-link" href="fortigate-nat.html"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-left"></use></svg> <span><small>Əvvəlki dərs</small>NAT: SNAT, IP Pool, VIP və Central NAT</span></a><a class="pager-link next" href="fortigate-sdwan.html"><span><small>Növbəti dərs</small>SD-WAN</span> <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-right"></use></svg></a></nav>
+        </section>
+    </main>
+
+    <footer class="brand-footer">
+        <div class="brand-footer-inner">
+            <div class="brand-footer-top">
+                <div>
+                    <a href="../index.html" class="brand-footer-name"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#shield-check"></use></svg> Fortinet Dərsləri</a>
+                    <p class="brand-footer-tagline">Cavad Mikayil — IT Director, IT Instructor, Network Security Engineer · PCNSA · FCP · Security+ · 2xCCNA</p>
+                </div>
+                <nav class="brand-footer-links" aria-label="Footer keçidləri">
+                    <a href="../index.html">Ana Səhifə</a>
+                    <a href="../quiz.html">Quiz</a>
+                    <a href="../cli.html">CLI Arayışı</a>
+                    <a href="https://portal.cavadmikayil.com/" target="_blank" rel="noopener">Təlim Portalı</a>
+                </nav>
+            </div>
+            <div class="brand-footer-social-wrap">
+                <div class="brand-footer-social" aria-label="Sosial şəbəkələr">
+                    <a href="https://youtube.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="YouTube kanalı" aria-label="YouTube kanalı"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-youtube"></use></svg></a>
+                    <a href="https://az.linkedin.com/in/cavad-mikayil-0a8153212" target="_blank" rel="noopener noreferrer" title="LinkedIn" aria-label="LinkedIn"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-linkedin-in"></use></svg></a>
+                    <a href="https://instagram.com/cavadmikayil.com_" target="_blank" rel="noopener noreferrer" title="Instagram" aria-label="Instagram"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-instagram"></use></svg></a>
+                    <a href="https://t.me/cavadmikayil" target="_blank" rel="noopener noreferrer" title="Telegram" aria-label="Telegram"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-telegram"></use></svg></a>
+                    <a href="https://tiktok.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="TikTok" aria-label="TikTok"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-tiktok"></use></svg></a>
+                    <a href="https://cavadmikayil.com" target="_blank" rel="noopener noreferrer" title="Blog sayt" aria-label="Blog sayt"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#globe"></use></svg></a>
+                    <a href="mailto:info@cavadmikayil.com" title="Email" aria-label="Email"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#mail"></use></svg></a>
+                </div>
+            </div>
+            <p class="brand-footer-disclaimer">Fortinet, FortiGate, FortiManager, FortiAnalyzer və digər məhsul adları Fortinet, Inc. şirkətinin ticarət nişanlarıdır. Bu sayt müstəqil təhsil resursudur və Fortinet ilə rəsmi əlaqəsi yoxdur.</p>
+            <p class="brand-footer-copy">&copy; 2026 <strong>Cavad Mikayil</strong>. Bütün hüquqlar qorunur.</p>
+        </div>
+    </footer>
+
+    <script src="../assets/lesson.js"></script>
+    <script src="../assets/theme.js"></script>
+</body>
+</html>

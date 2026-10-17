@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>Uzaqdan Giriş: IPsec Dial-up, SSL VPN və ZTNA — Fortinet Dərsləri</title>
+    <meta name="description" content="Remote access seçimləri, IPsec dial-up ilə FortiClient, SSL VPN-in vəziyyəti, ZTNA-ya giriş və VPN təhlükəsizliyi.">
+    <link rel="canonical" href="https://cavadmikayil.github.io/fortinet-dersleri/lessons/fortigate-remote-access.html">
+    <meta name="theme-color" content="#0a0a0a">
+    <meta name="author" content="Cavad Mikayil">
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="../assets/favicon-32.png" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Fortinet Dərsləri">
+    <meta property="og:locale" content="az_AZ">
+    <meta property="og:title" content="Uzaqdan Giriş: IPsec Dial-up, SSL VPN və ZTNA — Fortinet Dərsləri">
+    <meta property="og:description" content="Remote access seçimləri, IPsec dial-up ilə FortiClient, SSL VPN-in vəziyyəti, ZTNA-ya giriş və VPN təhlükəsizliyi.">
+    <meta property="og:url" content="https://cavadmikayil.github.io/fortinet-dersleri/lessons/fortigate-remote-access.html">
+    <meta property="og:image" content="https://cavadmikayil.github.io/fortinet-dersleri/assets/og.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="../assets/fonts.css">
+    <link rel="stylesheet" href="../assets/theme.css">
+    <link rel="stylesheet" href="../assets/lesson.css">
+    <link rel="stylesheet" href="../assets/site.css">
+    <link rel="stylesheet" href="../assets/tailwind.css">
+</head>
+<body class="antialiased">
+
+    <header class="lesson-header" data-site-header>
+        <div class="lesson-header-inner">
+            <div class="lesson-head-title">
+                <a href="../index.html#fortigate" class="lesson-back" title="Bütün dərslər"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-left"></use></svg></a>
+                <h1><svg class="icon text-amber-600" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#laptop"></use></svg> Uzaqdan Giriş: IPsec Dial-up, SSL VPN və ZTNA</h1>
+                <span class="lesson-badge">FortiGate · 12-ci dərs</span>
+            </div>
+            <nav class="lesson-nav" aria-label="Dərsin bölmələri">
+                <a href="#intro" class="nav-link">Giriş</a>
+                <a href="#options" class="nav-link">Seçimlər</a>
+                <a href="#dialup" class="nav-link">IPsec dial-up</a>
+                <a href="#sslvpn" class="nav-link">SSL VPN</a>
+                <a href="#forticlient" class="nav-link">FortiClient</a>
+                <a href="#security" class="nav-link">Təhlükəsizlik</a>
+                <a href="#videos" class="nav-link">Video</a>
+                <a href="../quiz.html?t=remote" class="nav-link nav-quiz"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#notebook-pen"></use></svg> Quiz</a>
+                <button class="theme-toggle-btn" aria-label="Tema dəyiş"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#moon"></use></svg></button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 sm:px-6 py-8 max-w-6xl">
+        <section id="intro" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#laptop"></use></svg> Giriş: Evdən İşləyən İstifadəçini Ofisə Qoşmaq</h2>
+            <p class="lead">
+                <strong>Remote access VPN</strong> istifadəçinin kompüteri ilə FortiGate arasında şifrəli tunel qurur. FortiGate-də üç əsas yol var:
+                <strong>IPsec dial-up</strong>, <strong>SSL VPN</strong> və daha müasir <strong>ZTNA</strong>. Hər üçünün əsas klienti <strong>FortiClient</strong>-dir.
+            </p>
+        </section>
+
+        <section id="options" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#git-compare"></use></svg> 1. Hansını Seçmək?</h2>
+            <div class="table-wrap mb-6">
+                <table class="data-table">
+                    <thead><tr><th></th><th>IPsec dial-up</th><th>SSL VPN</th><th>ZTNA</th></tr></thead>
+                    <tbody>
+                        <tr><td>Giriş modeli</td><td>Şəbəkəyə giriş</td><td>Şəbəkəyə giriş (tunnel) və ya brauzer portalı (web)</td><td class="yes">Yalnız icazəli tətbiqlərə giriş</td></tr>
+                        <tr><td>Port</td><td>UDP 500/4500 (və ya TCP üzərində IKE, 7.4+)</td><td>TCP 443 (və ya 10443)</td><td>TCP 443 (access proxy)</td></tr>
+                        <tr><td>Cihaz yoxlaması</td><td>EMS ilə</td><td>Məhdud</td><td class="yes">EMS tag-ları ilə daim (posture)</td></tr>
+                        <tr><td>Fortinet-in tövsiyəsi</td><td class="yes">Remote access üçün əsas seçim</td><td class="no">Tədricən IPsec-ə keçid tövsiyə olunur</td><td class="yes">Zero Trust strategiyası üçün</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="note-box">
+                <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#triangle-alert"></use></svg>
+                <p class="text-neutral-800"><strong>Versiyaya diqqət:</strong> Fortinet FortiOS 7.6 xəttində SSL VPN <strong>tunnel mode</strong>-dan imtina edir və IPsec dial-up VPN-ə keçidi tövsiyə edir (7.6.3-dən tunnel mode çıxarılıb, web mode isə "Agentless VPN" adlanır; aşağı yaddaşlı bəzi modellərdə SSL VPN ümumiyyətlə yoxdur). Yeni layihələrdə IPsec dial-up və ya ZTNA seçin və istifadə etdiyiniz versiyanın Release Notes-una baxın.</p>
+            </div>
+        </section>
+
+        <section id="dialup" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#lock"></use></svg> 2. IPsec Dial-up VPN</h2>
+            <p class="lead">Ən rahat yol: <strong>VPN → IPsec Wizard → Remote Access → FortiClient</strong>. Wizard phase 1 (dynamic), IP hovuzu, DNS, split tunnel, istifadəçi qrupu və policy-ni birlikdə yaradır.</p>
+            <ol class="steps max-w-3xl mx-auto mb-6">
+                <li><p class="text-neutral-700"><strong>İstifadəçi qrupu:</strong> LDAP/RADIUS qrupu (məs. VPN-USERS) — mümkünsə MFA ilə.</p></li>
+                <li><p class="text-neutral-700"><strong>Phase 1:</strong> <code>type dynamic</code> (hər yerdən qoşulan klientlər), IKEv2 + EAP və ya IKEv1 + XAuth, mode-cfg ilə IP hovuzu və DNS.</p></li>
+                <li><p class="text-neutral-700"><strong>Split tunnel:</strong> yalnız ofis şəbəkələri tunelə getsin (internet istifadəçinin öz xəttindən) və ya full tunnel — bütün trafik FortiGate-dən keçsin və yoxlansın.</p></li>
+                <li><p class="text-neutral-700"><strong>Policy:</strong> VPN interfeysi → daxili şəbəkə, source olaraq VPN hovuzu və istifadəçi qrupu.</p></li>
+            </ol>
+            <div class="code-block">
+                <pre><code>config vpn ipsec phase1-interface
+    edit "RA-VPN"
+        set type dynamic
+        set interface "port1"
+        set ike-version 2
+        set peertype any
+        set net-device disable
+        set mode-cfg enable
+        set proposal aes256-sha256
+        set dhgrp 14
+        set eap enable
+        set eap-identity send-request
+        set authusrgrp "VPN-USERS"
+        set ipv4-start-ip 10.99.99.10
+        set ipv4-end-ip 10.99.99.200
+        set ipv4-netmask 255.255.255.0
+        set dns-mode auto
+        set ipv4-split-include "NET-INTERNAL"
+        set psksecret <güclü-açar>
+    next
+end</code></pre>
+                <p class="code-note">Nümunə illüstrativdir — parametrlər versiyaya görə fərqlənə bilər, ona görə Wizard ilə yaradıb sonra yoxlamaq daha etibarlıdır. Phase 2-də selector-lar adətən <code>0.0.0.0/0</code> olur.</p>
+            </div>
+            <div class="code-block">
+                <pre><code>config firewall policy
+    edit 0
+        set name "VPN-to-LAN"
+        set srcintf "RA-VPN"
+        set dstintf "port2"
+        set srcaddr "VPN-POOL"
+        set dstaddr "NET-INTERNAL"
+        set groups "VPN-USERS"
+        set action accept
+        set schedule "always"
+        set service "ALL"
+        set logtraffic all
+    next
+end</code></pre>
+            </div>
+        </section>
+
+        <section id="sslvpn" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#globe-lock"></use></svg> 3. SSL VPN (Mövcud Quraşdırmalar Üçün)</h2>
+            <div class="card-grid mb-6">
+                <div class="info-card"><h3><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#app-window"></use></svg> Web mode</h3><p class="text-neutral-700">Brauzerdə portal: bookmark-lar ilə RDP, SSH, HTTP/HTTPS — klient proqramı lazım deyil.</p></div>
+                <div class="info-card accent"><h3><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#laptop"></use></svg> Tunnel mode</h3><p class="text-neutral-700">FortiClient virtual adapter yaradır, istifadəçi şəbəkəyə tam qoşulur.</p></div>
+            </div>
+            <p class="text-neutral-700 mb-3">Əsas komponentlər: <strong>SSL-VPN Settings</strong> (port, sertifikat, IP hovuzu, icazəli istifadəçilər), <strong>SSL-VPN Portals</strong> (tunnel/web, split tunnel) və <code>ssl.root</code> interfeysindən daxili şəbəkəyə <strong>policy</strong>.</p>
+            <div class="code-block">
+                <pre><code>get vpn ssl monitor                     # qoşulmuş istifadəçilər
+diagnose debug application sslvpn -1    # qoşulma problemləri
+diagnose debug enable</code></pre>
+            </div>
+        </section>
+
+        <section id="forticlient" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#shield-check"></use></svg> 4. FortiClient</h2>
+            <div class="feature-grid">
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#download"></use></svg><p class="text-neutral-700"><strong>FortiClient VPN:</strong> pulsuz, yalnız VPN funksiyası olan versiya — kiçik şirkətlər üçün kifayətdir.</p></div>
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#server"></use></svg><p class="text-neutral-700"><strong>FortiClient + EMS:</strong> lisenziyalı — VPN profillərinin mərkəzdən paylanması, ZTNA, vulnerability scan, web filter və cihaz vəziyyətinin yoxlanması.</p></div>
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#key-round"></use></svg><p class="text-neutral-700"><strong>MFA:</strong> FortiToken Mobile, RADIUS üzərindən MFA və ya SAML (Entra ID) ilə.</p></div>
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#zap"></use></svg><p class="text-neutral-700"><strong>ZTNA:</strong> istifadəçi şəbəkəyə deyil, konkret tətbiqə qoşulur; giriş istifadəçinin kimliyi və cihazın vəziyyəti (EMS tag) yoxlanandan sonra verilir. EMS dərsində ətraflı.</p></div>
+            </div>
+        </section>
+
+        <section id="security" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#shield-alert"></use></svg> 5. Remote Access Təhlükəsizliyi</h2>
+            <p class="lead">VPN portalı internetə açıq olan ən həssas xidmətdir — hücumçular parol təxmini və məlum zəifliklərlə ilk buraya gəlir.</p>
+            <div class="feature-grid">
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#key-round"></use></svg><p class="text-neutral-700"><strong>MFA mütləqdir.</strong> Yalnız parolla VPN — ən çox istifadə olunan giriş yollarından biridir.</p></div>
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#refresh-cw"></use></svg><p class="text-neutral-700"><strong>Yamalar:</strong> Fortinet PSIRT bülletenlərini izləyin; VPN ilə bağlı kritik zəifliklərdə dərhal yeniləyin.</p></div>
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#globe"></use></svg><p class="text-neutral-700"><strong>Geo məhdudiyyət:</strong> yalnız lazım olan ölkələrdən girişə icazə (local-in policy və ya VPN-ə aid policy ilə).</p></div>
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#user-check"></use></svg><p class="text-neutral-700"><strong>Least privilege:</strong> VPN istifadəçisi bütün şəbəkəyə yox, yalnız lazım olan serverlərə və portlara.</p></div>
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#scroll-text"></use></svg><p class="text-neutral-700"><strong>Monitorinq:</strong> uğursuz girişlər üçün alert və log analizi (FortiAnalyzer, SIEM).</p></div>
+            </div>
+        </section>
+
+        <section id="videos" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-youtube"></use></svg> Video Dərslər</h2>
+            <p class="lead">Mövzunu praktikada görmək üçün müəllifin YouTube kanalındakı video dərslər (yeni pəncərədə açılır).</p>
+            <div class="video-list">
+                <a class="video-link" href="https://www.youtube.com/watch?v=pIHGN6tMj0c" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-play"></use></svg><span>Fortigate Firewall 16 - SSL Remote Access VPN konfiqurasiyasi</span><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#external-link"></use></svg></a>
+                <a class="video-link" href="https://www.youtube.com/watch?v=571ssn50Nzo" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-play"></use></svg><span>Fortigate Firewall 17 - Forticlient ilə VPN qoşulmaq</span><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#external-link"></use></svg></a>
+                <a class="video-link" href="https://www.youtube.com/watch?v=Rcr2y5z_FRI" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-play"></use></svg><span>Fortigate Firewall 31 - Remote Access VPN üzərindən LAN şəbəkəyə Forticlient ilə qoşul</span><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#external-link"></use></svg></a>
+                <a class="video-link" href="https://www.youtube.com/watch?v=DlNZ2WrNark" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-play"></use></svg><span>FortiToken MFA ilə Fortiyə daxil olmaq, IPsec və SSL VPN üçün Two Factor Authentication</span><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#external-link"></use></svg></a>
+            </div>
+        </section>
+
+        <section class="section-card lesson-end" data-lesson="lessons/fortigate-remote-access.html">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#flag"></use></svg> Dərsi bitirdiniz?</h2>
+            <p class="lead">Dərsi oxumusunuzsa qeyd edin — irəliləyişiniz Ana Səhifədə görünür. Sonra 6 sualdan ibarət testlə özünüzü yoxlayın.</p>
+            <div class="lesson-end-actions">
+                <button type="button" class="done-btn" data-href="lessons/fortigate-remote-access.html" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-dot"></use></svg> <span>Oxudum</span></button>
+                <a class="btn-primary" href="../quiz.html?t=remote"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#notebook-pen"></use></svg> Mövzu testi</a>
+            </div>
+            <nav class="pager" aria-label="Dərslər arasında keçid"><a class="pager-link" href="fortigate-ipsec-vpn.html"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-left"></use></svg> <span><small>Əvvəlki dərs</small>Site-to-Site IPsec VPN</span></a><a class="pager-link next" href="fortigate-ha.html"><span><small>Növbəti dərs</small>High Availability (FGCP)</span> <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-right"></use></svg></a></nav>
+        </section>
+    </main>
+
+    <footer class="brand-footer">
+        <div class="brand-footer-inner">
+            <div class="brand-footer-top">
+                <div>
+                    <a href="../index.html" class="brand-footer-name"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#shield-check"></use></svg> Fortinet Dərsləri</a>
+                    <p class="brand-footer-tagline">Cavad Mikayil — IT Director, IT Instructor, Network Security Engineer · PCNSA · FCP · Security+ · 2xCCNA</p>
+                </div>
+                <nav class="brand-footer-links" aria-label="Footer keçidləri">
+                    <a href="../index.html">Ana Səhifə</a>
+                    <a href="../quiz.html">Quiz</a>
+                    <a href="../cli.html">CLI Arayışı</a>
+                    <a href="https://portal.cavadmikayil.com/" target="_blank" rel="noopener">Təlim Portalı</a>
+                </nav>
+            </div>
+            <div class="brand-footer-social-wrap">
+                <div class="brand-footer-social" aria-label="Sosial şəbəkələr">
+                    <a href="https://youtube.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="YouTube kanalı" aria-label="YouTube kanalı"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-youtube"></use></svg></a>
+                    <a href="https://az.linkedin.com/in/cavad-mikayil-0a8153212" target="_blank" rel="noopener noreferrer" title="LinkedIn" aria-label="LinkedIn"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-linkedin-in"></use></svg></a>
+                    <a href="https://instagram.com/cavadmikayil.com_" target="_blank" rel="noopener noreferrer" title="Instagram" aria-label="Instagram"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-instagram"></use></svg></a>
+                    <a href="https://t.me/cavadmikayil" target="_blank" rel="noopener noreferrer" title="Telegram" aria-label="Telegram"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-telegram"></use></svg></a>
+                    <a href="https://tiktok.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="TikTok" aria-label="TikTok"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-tiktok"></use></svg></a>
+                    <a href="https://cavadmikayil.com" target="_blank" rel="noopener noreferrer" title="Blog sayt" aria-label="Blog sayt"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#globe"></use></svg></a>
+                    <a href="mailto:info@cavadmikayil.com" title="Email" aria-label="Email"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#mail"></use></svg></a>
+                </div>
+            </div>
+            <p class="brand-footer-disclaimer">Fortinet, FortiGate, FortiManager, FortiAnalyzer və digər məhsul adları Fortinet, Inc. şirkətinin ticarət nişanlarıdır. Bu sayt müstəqil təhsil resursudur və Fortinet ilə rəsmi əlaqəsi yoxdur.</p>
+            <p class="brand-footer-copy">&copy; 2026 <strong>Cavad Mikayil</strong>. Bütün hüquqlar qorunur.</p>
+        </div>
+    </footer>
+
+    <script src="../assets/lesson.js"></script>
+    <script src="../assets/theme.js"></script>
+</body>
+</html>

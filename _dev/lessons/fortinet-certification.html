@@ -1,0 +1,76 @@
+<!--PAGE title="Fortinet Sertifikatları və Öyrənmə Yolu" icon="award" nav="intro:Giriş|levels:Səviyyələr|fcp:FCP Network Security|prep:Hazırlıq|lab:Lab|exam:İmtahan"-->
+        <section id="intro" class="section-card">
+            <h2 class="section-title">{{i:award}} Giriş: Fortinet Certification Program</h2>
+            <p class="lead">
+                Fortinet 2022-ci ildə köhnə <strong>NSE 1–8</strong> sistemini yeni səviyyəli proqramla əvəz etdi. Yeni proqram sahələrə
+                (track) bölünür: Network Security, Security Operations, Cloud Security, SASE, OT Security və s. Fortinet ilə işləyən
+                mühəndis üçün başlanğıc nöqtəsi demək olar həmişə <strong>FortiGate</strong>-dir.
+            </p>
+            <div class="note-box">
+                {{i:info}}
+                <p class="text-neutral-800">İmtahan adları və FortiOS versiyaları (7.4, 7.6 ...) mütəmadi yenilənir. Qeydiyyatdan əvvəl rəsmi saytda (<code>training.fortinet.com</code>) aktual imtahan siyahısını yoxlayın.</p>
+            </div>
+        </section>
+
+        <section id="levels" class="section-card">
+            <h2 class="section-title">{{i:list-ordered}} 1. Səviyyələr</h2>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead><tr><th>Səviyyə</th><th>Kimin üçün</th><th>Köhnə ekvivalent</th></tr></thead>
+                    <tbody>
+                        <tr><td><strong>FCF</strong> — Fortinet Certified Fundamentals</td><td>Kibertəhlükəsizliyin əsasları, texniki olmayanlar və yeni başlayanlar</td><td>NSE 1–2</td></tr>
+                        <tr><td><strong>FCA</strong> — Fortinet Certified Associate</td><td>FortiGate-in gündəlik istismarı (operator)</td><td>NSE 3</td></tr>
+                        <tr><td><strong>FCP</strong> — Fortinet Certified Professional</td><td>Fortinet məhsullarını quran və idarə edən mühəndislər</td><td>NSE 4–5</td></tr>
+                        <tr><td><strong>FCSS</strong> — Fortinet Certified Solution Specialist</td><td>Mürəkkəb həllər dizayn edən və inteqrasiya edən mütəxəssislər</td><td>NSE 6–7</td></tr>
+                        <tr><td><strong>FCX</strong> — Fortinet Certified Expert</td><td>Ən yüksək səviyyə: yazılı imtahan + praktik lab</td><td>NSE 8</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="fcp" class="section-card">
+            <h2 class="section-title">{{i:graduation-cap}} 2. FCP — Network Security</h2>
+            <p class="lead">Ən populyar sertifikat. Almaq üçün <strong>bir əsas</strong> və <strong>bir seçmə</strong> imtahan vermək lazımdır.</p>
+            <div class="card-grid">
+                <div class="info-card accent"><h3>{{i:brick-wall}} Əsas imtahan</h3><p class="text-neutral-700"><strong>FortiGate Administrator</strong> — bu saytdakı FortiGate dərslərinin hamısı bu imtahanın mövzularını əhatə edir.</p></div>
+                <div class="info-card"><h3>{{i:layers}} Seçmə imtahanlar</h3><p class="text-neutral-700">FortiManager, FortiAnalyzer, FortiClient EMS, FortiAuthenticator, FortiSwitch, FortiAP və digərləri — işinizə uyğun olanı seçin.</p></div>
+                <div class="info-card dark"><h3>{{i:calendar-clock}} Etibarlılıq</h3><p>FCP və FCSS sertifikatları 2 il etibarlıdır; yenidən imtahan və ya daha yüksək səviyyə ilə yenilənir.</p></div>
+            </div>
+        </section>
+
+        <section id="prep" class="section-card">
+            <h2 class="section-title">{{i:book-open}} 3. Hazırlıq</h2>
+            <ol class="steps max-w-3xl mx-auto">
+                <li><p class="text-neutral-700"><strong>training.fortinet.com</strong>-da qeydiyyat — kursların self-paced versiyaları (video və materiallar) pulsuzdur.</p></li>
+                <li><p class="text-neutral-700">Rəsmi kursun hər modulunu oxuyun, sonra eyni mövzunu öz lab-ınızda qurun.</p></li>
+                <li><p class="text-neutral-700">Bu saytdakı dərslər və quizlər ilə mövzuları təkrarlayın; zəif mövzuları qeyd edin.</p></li>
+                <li><p class="text-neutral-700">CLI-a öyrəşin: <code>diagnose debug flow</code>, sniffer, sessiya cədvəli — imtahanda troubleshooting sualları çoxdur.</p></li>
+            </ol>
+        </section>
+
+        <section id="lab" class="section-card">
+            <h2 class="section-title">{{i:flask-conical}} 4. Lab Mühiti</h2>
+            <div class="feature-grid mb-6">
+                <div class="feature-item">{{i:server}}<p class="text-neutral-700"><strong>FortiGate VM:</strong> Fortinet hesabı ilə pulsuz <strong>permanent trial</strong> lisenziyası (məhdud CPU/RAM və funksiyalar) — öyrənmək üçün kifayətdir.</p></div>
+                <div class="feature-item">{{i:network}}<p class="text-neutral-700"><strong>EVE-NG / GNS3:</strong> bir neçə FortiGate, Linux klient və Windows Server ilə topologiya.</p></div>
+                <div class="feature-item">{{i:monitor}}<p class="text-neutral-700"><strong>Hypervisor:</strong> VMware Workstation, Proxmox və ya Hyper-V üzərində sadə lab.</p></div>
+            </div>
+            <div class="code-block no-copy">
+                <pre><code>Minimal lab:
+  [Windows klient] ── port2 ── [FGT-HQ] ── port1 ── (internet / NAT)
+                                   │ IPsec
+  [Linux klient]   ── port2 ── [FGT-BRANCH] ── port1 ──┘
+  Əlavə: FortiAnalyzer VM, FortiManager VM (trial)</code></pre>
+            </div>
+        </section>
+
+        <section id="exam" class="section-card">
+            <h2 class="section-title">{{i:clipboard-check}} 5. İmtahan Günü</h2>
+            <div class="feature-grid">
+                <div class="feature-item">{{i:building}}<p class="text-neutral-700"><strong>Pearson VUE:</strong> imtahanlar test mərkəzində və ya onlayn nəzarətlə (OnVUE) verilir.</p></div>
+                <div class="feature-item">{{i:circle-help}}<p class="text-neutral-700"><strong>Sual formatı:</strong> çoxseçimli, ssenari əsaslı suallar — tez-tez CLI çıxışı və ya debug göstərilir və "problem nədir?" soruşulur.</p></div>
+                <div class="feature-item">{{i:timer}}<p class="text-neutral-700"><strong>Vaxt:</strong> sualları işarələyib sonra qayıtmaq mümkündür — çətin suala ilişib qalmayın.</p></div>
+                <div class="feature-item">{{i:repeat}}<p class="text-neutral-700"><strong>Uğursuz olsa:</strong> nəticə hesabatındakı zəif bölmələri işləyib yenidən cəhd edin (gözləmə müddəti var).</p></div>
+            </div>
+        </section>
+<!--END-->

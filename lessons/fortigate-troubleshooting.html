@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>Troubleshooting: debug flow, sniffer, sessiyalar — Fortinet Dərsləri</title>
+    <meta name="description" content="Metodika, cihazın vəziyyəti, debug flow və mesajların oxunması, packet sniffer, sessiya cədvəli və faydalı əmrlər.">
+    <link rel="canonical" href="https://cavadmikayil.github.io/fortinet-dersleri/lessons/fortigate-troubleshooting.html">
+    <meta name="theme-color" content="#0a0a0a">
+    <meta name="author" content="Cavad Mikayil">
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="../assets/favicon-32.png" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Fortinet Dərsləri">
+    <meta property="og:locale" content="az_AZ">
+    <meta property="og:title" content="Troubleshooting: debug flow, sniffer, sessiyalar — Fortinet Dərsləri">
+    <meta property="og:description" content="Metodika, cihazın vəziyyəti, debug flow və mesajların oxunması, packet sniffer, sessiya cədvəli və faydalı əmrlər.">
+    <meta property="og:url" content="https://cavadmikayil.github.io/fortinet-dersleri/lessons/fortigate-troubleshooting.html">
+    <meta property="og:image" content="https://cavadmikayil.github.io/fortinet-dersleri/assets/og.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="../assets/fonts.css">
+    <link rel="stylesheet" href="../assets/theme.css">
+    <link rel="stylesheet" href="../assets/lesson.css">
+    <link rel="stylesheet" href="../assets/site.css">
+    <link rel="stylesheet" href="../assets/tailwind.css">
+</head>
+<body class="antialiased">
+
+    <header class="lesson-header" data-site-header>
+        <div class="lesson-header-inner">
+            <div class="lesson-head-title">
+                <a href="../index.html#fortigate" class="lesson-back" title="Bütün dərslər"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-left"></use></svg></a>
+                <h1><svg class="icon text-amber-600" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#stethoscope"></use></svg> Troubleshooting: debug flow, sniffer, sessiyalar</h1>
+                <span class="lesson-badge">FortiGate · 15-ci dərs</span>
+            </div>
+            <nav class="lesson-nav" aria-label="Dərsin bölmələri">
+                <a href="#intro" class="nav-link">Metodika</a>
+                <a href="#health" class="nav-link">Cihazın vəziyyəti</a>
+                <a href="#flow" class="nav-link">Debug flow</a>
+                <a href="#messages" class="nav-link">Mesajlar</a>
+                <a href="#sniffer" class="nav-link">Sniffer</a>
+                <a href="#sessions" class="nav-link">Sessiyalar</a>
+                <a href="#other" class="nav-link">Digər</a>
+                <a href="../quiz.html?t=troubleshoot" class="nav-link nav-quiz"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#notebook-pen"></use></svg> Quiz</a>
+                <button class="theme-toggle-btn" aria-label="Tema dəyiş"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#moon"></use></svg></button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 sm:px-6 py-8 max-w-6xl">
+        <section id="intro" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#stethoscope"></use></svg> Giriş: Təxmin Yox, Sübut</h2>
+            <p class="lead">
+                "Firewall bloklayır" — helpdesk-də ən çox eşidilən cümlədir. FortiGate-in diaqnostika alətləri ilə bunu bir neçə dəqiqəyə
+                <strong>sübut etmək və ya təkzib etmək</strong> olur: paket gəlirmi, hansı policy-yə düşür, hansı route ilə gedir, NAT necə olur.
+            </p>
+            <ol class="steps max-w-3xl mx-auto">
+                <li><p class="text-neutral-700"><strong>Simptomu dəqiqləşdirin:</strong> kim (mənbə IP), haraya (təyinat IP:port), nə vaxtdan, hamıda, yoxsa bir nəfərdə?</p></li>
+                <li><p class="text-neutral-700"><strong>Log-a baxın:</strong> Forward Traffic-də mənbə IP ilə filtr — deny varmı, hansı policy?</p></li>
+                <li><p class="text-neutral-700"><strong>Paket gəlirmi?</strong> — sniffer.</p></li>
+                <li><p class="text-neutral-700"><strong>FortiGate nə edir?</strong> — debug flow (policy, route, NAT, drop səbəbi).</p></li>
+                <li><p class="text-neutral-700"><strong>Cavab qayıdırmı?</strong> — sniffer hər iki interfeysdə; serverin gateway-i və firewall-u.</p></li>
+            </ol>
+        </section>
+
+        <section id="health" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#heart-pulse"></use></svg> 1. Cihazın Ümumi Vəziyyəti</h2>
+            <div class="code-block">
+                <pre><code>get system status                   # versiya, uptime, HA, lisenziya
+get system performance status       # CPU, yaddaş, sessiyalar
+diagnose sys top 5 20               # ən çox CPU işlədən proseslər (q — çıxış)
+diagnose hardware sysinfo conserve  # conserve mode (yaddaş çatışmazlığı)
+get system interface physical       # linklər
+diagnose debug crashlog read        # proses qəzaları</code></pre>
+            </div>
+            <div class="note-box">
+                <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#triangle-alert"></use></svg>
+                <p class="text-neutral-800"><strong>Conserve mode:</strong> yaddaş kritik həddi keçəndə FortiGate yeni sessiyaları və ya UTM yoxlamasını məhdudlaşdırır — "internet yavaşdır, bəzi saytlar açılmır" kimi görünür. Səbəb çox vaxt həddən artıq sessiya, ağır proxy inspection və ya yaddaş sızmasıdır.</p>
+            </div>
+        </section>
+
+        <section id="flow" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#route"></use></svg> 2. Debug Flow — Paketin Yolu</h2>
+            <p class="lead">Debug flow FortiGate-in hər paket üçün verdiyi qərarları addım-addım göstərir. <strong>Həmişə filtr qoyun</strong> — filtrsiz debug istehsalat cihazını yükləyə bilər.</p>
+            <div class="code-block">
+                <pre><code>diagnose debug reset
+diagnose debug flow filter clear
+diagnose debug flow filter addr 10.10.10.50
+diagnose debug flow filter dport 443
+diagnose debug flow show function-name enable
+diagnose debug console timestamp enable
+diagnose debug flow trace start 50
+diagnose debug enable
+
+# ... istifadəçi saytı açır və ya ping göndərir ...
+
+diagnose debug disable
+diagnose debug reset</code></pre>
+                <p class="code-note"><code>trace start 50</code> — 50 paketdən sonra avtomatik dayanır. Filtrlər: <code>addr</code>, <code>saddr</code>, <code>daddr</code>, <code>port</code>, <code>dport</code>, <code>proto</code>.</p>
+            </div>
+            <div class="code-block no-copy">
+                <pre><code>id=20085 trace_id=1 msg="vd-root:0 received a packet(proto=6, 10.10.10.50:51544->93.184.216.34:443) from port2."
+id=20085 trace_id=1 msg="allocate a new session-0001a2b3"
+id=20085 trace_id=1 msg="find a route: flag=04000000 gw-203.0.113.1 via port1"
+id=20085 trace_id=1 msg="Allowed by Policy-3: SNAT"
+id=20085 trace_id=1 msg="SNAT 10.10.10.50->203.0.113.2:51544"</code></pre>
+                <p class="code-note">Nümunə çıxış: paket port2-dən gəlib, yeni sessiya yaranıb, route port1-dən tapılıb, policy 3 icazə verib və SNAT edilib.</p>
+            </div>
+        </section>
+
+        <section id="messages" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#message-square-text"></use></svg> 3. Debug Flow Mesajlarını Oxumaq</h2>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead><tr><th>Mesaj</th><th>Mənası</th><th>Nə etməli</th></tr></thead>
+                    <tbody>
+                        <tr><td><code>Allowed by Policy-N</code></td><td>Policy N icazə verib</td><td>Problem başqa yerdədir: route, server, cavab trafiki</td></tr>
+                        <tr><td><code>Denied by forward policy check (policy 0)</code></td><td>Uyğun policy yoxdur — implicit deny</td><td>Interfeyslər, ünvanlar, service, schedule, user group-u yoxlayın</td></tr>
+                        <tr><td><code>Denied by forward policy check (policy N)</code></td><td>DENY policy-si bloklayıb</td><td>Policy sırasını yoxlayın</td></tr>
+                        <tr><td><code>reverse path check fail, drop</code></td><td>RPF: mənbə IP-yə marşrut gəldiyi interfeysdən deyil</td><td>Route-ları düzəldin (asimmetrik routing)</td></tr>
+                        <tr><td><code>iprope_in_check() check failed, drop</code></td><td>FortiGate-in özünə gələn trafik bloklanıb</td><td><code>allowaccess</code>, trusted host və ya local-in policy</td></tr>
+                        <tr><td><code>find a route ... via ...</code> görünmür / "no route"</td><td>Təyinata marşrut yoxdur</td><td>Routing cədvəlini yoxlayın</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="sniffer" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#radar"></use></svg> 4. Packet Sniffer</h2>
+            <div class="code-block">
+                <pre><code>diagnose sniffer packet any 'host 10.10.10.50 and port 443' 4 0 l
+diagnose sniffer packet port1 'icmp' 4 20
+diagnose sniffer packet any 'host 198.51.100.2 and (udp port 500 or udp port 4500)' 4 0 l</code></pre>
+                <p class="code-note">Sintaksis: <code>diagnose sniffer packet &lt;interfeys&gt; '&lt;filtr&gt;' &lt;verbose&gt; &lt;say&gt; &lt;vaxt&gt;</code>. Verbose 4 — interfeys adı ilə başlıqlar, 6 — paket məzmunu da. Say 0 — dayandırana qədər (Ctrl+C).</p>
+            </div>
+            <div class="feature-grid">
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-down-to-line"></use></svg><p class="text-neutral-700"><strong>Paket gəlmir:</strong> problem FortiGate-dən əvvəldir — switch, VLAN, klientin gateway-i.</p></div>
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-up-right"></use></svg><p class="text-neutral-700"><strong>Paket gəlir, çıxmır:</strong> policy, route və ya NAT — debug flow-a baxın.</p></div>
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#repeat"></use></svg><p class="text-neutral-700"><strong>Çıxır, cavab gəlmir:</strong> server, provayder və ya qarşı firewall.</p></div>
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#download"></use></svg><p class="text-neutral-700"><strong>Wireshark:</strong> GUI-dəki Packet Capture ilə .pcap faylı yükləyib detallı analiz.</p></div>
+            </div>
+        </section>
+
+        <section id="sessions" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#list"></use></svg> 5. Sessiya Cədvəli</h2>
+            <div class="code-block">
+                <pre><code>diagnose sys session filter clear
+diagnose sys session filter src 10.10.10.50
+diagnose sys session filter dport 443
+diagnose sys session list
+diagnose sys session clear          # DİQQƏT: yalnız filtrə uyğun sessiyaları silir</code></pre>
+                <p class="code-note">Sessiya çıxışında: <code>policy_id</code>, <code>proto_state</code>, NAT (<code>act=snat</code>/<code>dnat</code>), çıxış interfeysi və sayğaclar. Policy dəyişikliyindən sonra köhnə sessiya hələ də köhnə qaydaya görə işləyə bilər — həmin sessiyanı silmək lazım ola bilər.</p>
+            </div>
+            <div class="note-box">
+                <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#triangle-alert"></use></svg>
+                <p class="text-neutral-800">Filtr qoymadan <code>diagnose sys session clear</code> <strong>bütün</strong> sessiyaları silir — bütün istifadəçilərin bağlantısı qopur.</p>
+            </div>
+        </section>
+
+        <section id="other" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#wrench"></use></svg> 6. Digər Faydalı Əmrlər</h2>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead><tr><th>Sahə</th><th>Əmr</th></tr></thead>
+                    <tbody>
+                        <tr><td>Ping/traceroute mənbə ilə</td><td><code>execute ping-options source 10.10.10.1</code> → <code>execute ping 8.8.8.8</code></td></tr>
+                        <tr><td>TCP port yoxlaması</td><td><code>execute telnet 10.10.20.10 443</code></td></tr>
+                        <tr><td>Routing qərarı</td><td><code>get router info routing-table details 8.8.8.8</code></td></tr>
+                        <tr><td>FortiGuard bağlantısı</td><td><code>diagnose debug rating</code>, <code>execute ping service.fortiguard.net</code></td></tr>
+                        <tr><td>VPN</td><td><code>diagnose vpn ike gateway list</code>, <code>diagnose debug application ike -1</code></td></tr>
+                        <tr><td>Autentifikasiya</td><td><code>diagnose debug application fnbamd -1</code></td></tr>
+                        <tr><td>HA</td><td><code>get system ha status</code>, <code>diagnose sys ha checksum cluster</code></td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="text-neutral-700 mt-4">Bütün əmrlər axtarışla: <a class="font-semibold text-amber-700 hover:underline" href="../cli.html">FortiOS CLI Arayışı</a>.</p>
+        </section>
+
+
+        <section class="section-card lesson-end" data-lesson="lessons/fortigate-troubleshooting.html">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#flag"></use></svg> Dərsi bitirdiniz?</h2>
+            <p class="lead">Dərsi oxumusunuzsa qeyd edin — irəliləyişiniz Ana Səhifədə görünür. Sonra 6 sualdan ibarət testlə özünüzü yoxlayın.</p>
+            <div class="lesson-end-actions">
+                <button type="button" class="done-btn" data-href="lessons/fortigate-troubleshooting.html" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-dot"></use></svg> <span>Oxudum</span></button>
+                <a class="btn-primary" href="../quiz.html?t=troubleshoot"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#notebook-pen"></use></svg> Mövzu testi</a>
+            </div>
+            <nav class="pager" aria-label="Dərslər arasında keçid"><a class="pager-link" href="fortigate-logging.html"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-left"></use></svg> <span><small>Əvvəlki dərs</small>Loglar, FortiView və Monitorinq</span></a><a class="pager-link next" href="fortigate-hardening.html"><span><small>Növbəti dərs</small>Best Practices və Hardening</span> <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-right"></use></svg></a></nav>
+        </section>
+    </main>
+
+    <footer class="brand-footer">
+        <div class="brand-footer-inner">
+            <div class="brand-footer-top">
+                <div>
+                    <a href="../index.html" class="brand-footer-name"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#shield-check"></use></svg> Fortinet Dərsləri</a>
+                    <p class="brand-footer-tagline">Cavad Mikayil — IT Director, IT Instructor, Network Security Engineer · PCNSA · FCP · Security+ · 2xCCNA</p>
+                </div>
+                <nav class="brand-footer-links" aria-label="Footer keçidləri">
+                    <a href="../index.html">Ana Səhifə</a>
+                    <a href="../quiz.html">Quiz</a>
+                    <a href="../cli.html">CLI Arayışı</a>
+                    <a href="https://portal.cavadmikayil.com/" target="_blank" rel="noopener">Təlim Portalı</a>
+                </nav>
+            </div>
+            <div class="brand-footer-social-wrap">
+                <div class="brand-footer-social" aria-label="Sosial şəbəkələr">
+                    <a href="https://youtube.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="YouTube kanalı" aria-label="YouTube kanalı"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-youtube"></use></svg></a>
+                    <a href="https://az.linkedin.com/in/cavad-mikayil-0a8153212" target="_blank" rel="noopener noreferrer" title="LinkedIn" aria-label="LinkedIn"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-linkedin-in"></use></svg></a>
+                    <a href="https://instagram.com/cavadmikayil.com_" target="_blank" rel="noopener noreferrer" title="Instagram" aria-label="Instagram"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-instagram"></use></svg></a>
+                    <a href="https://t.me/cavadmikayil" target="_blank" rel="noopener noreferrer" title="Telegram" aria-label="Telegram"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-telegram"></use></svg></a>
+                    <a href="https://tiktok.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="TikTok" aria-label="TikTok"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-tiktok"></use></svg></a>
+                    <a href="https://cavadmikayil.com" target="_blank" rel="noopener noreferrer" title="Blog sayt" aria-label="Blog sayt"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#globe"></use></svg></a>
+                    <a href="mailto:info@cavadmikayil.com" title="Email" aria-label="Email"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#mail"></use></svg></a>
+                </div>
+            </div>
+            <p class="brand-footer-disclaimer">Fortinet, FortiGate, FortiManager, FortiAnalyzer və digər məhsul adları Fortinet, Inc. şirkətinin ticarət nişanlarıdır. Bu sayt müstəqil təhsil resursudur və Fortinet ilə rəsmi əlaqəsi yoxdur.</p>
+            <p class="brand-footer-copy">&copy; 2026 <strong>Cavad Mikayil</strong>. Bütün hüquqlar qorunur.</p>
+        </div>
+    </footer>
+
+    <script src="../assets/lesson.js"></script>
+    <script src="../assets/theme.js"></script>
+</body>
+</html>

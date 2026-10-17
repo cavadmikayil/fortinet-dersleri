@@ -1,0 +1,97 @@
+<!--PAGE title="FortiAnalyzer: Loglar, Hesabatlar və SOC" icon="chart-line" nav="intro:Giriş|collect:Log toplama|storage:Storage|logview:Log View|reports:Hesabatlar|soc:SOC funksiyaları|sizing:Ölçüləndirmə"-->
+        <section id="intro" class="section-card">
+            <h2 class="section-title">{{i:chart-line}} Giriş: Bütün Logların Mərkəzi</h2>
+            <p class="lead">
+                <strong>FortiAnalyzer</strong> FortiGate və digər Fortinet cihazlarından logları toplayır, saxlayır, analiz edir və hesabat hazırlayır.
+                FortiGate-in öz diski məhdud olduğu üçün aylarla log saxlamaq, bir neçə cihazın logunu birlikdə axtarmaq və
+                Security Fabric-in tam funksionallığı üçün FortiAnalyzer lazımdır.
+            </p>
+            <div class="card-grid">
+                <div class="info-card accent"><h3>{{i:hard-drive-download}} Toplama və saxlama</h3><p class="text-neutral-700">Real vaxtda log qəbulu, sıxılmış arxiv və sürətli axtarış üçün analytics bazası.</p></div>
+                <div class="info-card"><h3>{{i:file-text}} Hesabatlar</h3><p class="text-neutral-700">Hazır və fərdi hesabat şablonları, cədvəllə avtomatik PDF/email.</p></div>
+                <div class="info-card dark"><h3>{{i:siren}} SOC</h3><p>Event handler-lər, insidentlər, playbook-lar və IOC aşkarlanması.</p></div>
+            </div>
+        </section>
+
+        <section id="collect" class="section-card">
+            <h2 class="section-title">{{i:plug}} 1. Logların Toplanması</h2>
+            <ol class="steps max-w-3xl mx-auto mb-6">
+                <li><p class="text-neutral-700">FortiGate-də FortiAnalyzer serverini göstərin (və ya Security Fabric ayarlarında aktiv edin).</p></li>
+                <li><p class="text-neutral-700">FortiAnalyzer-də cihaz <strong>Device Manager</strong>-də görünür — <strong>Authorize</strong> edin və ADOM seçin.</p></li>
+                <li><p class="text-neutral-700">Log ötürülməsini yoxlayın: FortiGate-də test, FortiAnalyzer-də Log View.</p></li>
+            </ol>
+            <div class="code-block">
+                <pre><code>config log fortianalyzer setting
+    set status enable
+    set server "10.0.0.50"
+    set upload-option realtime
+    set reliable enable
+end
+
+execute log fortianalyzer test-connectivity</code></pre>
+                <p class="code-note">FortiGate logları FortiAnalyzer-ə OFTP protokolu ilə (TCP 514) göndərir. Bağlantı yoxdursa loglar FortiGate-də növbəyə yığılır və sonra ötürülür (diskli modellərdə).</p>
+            </div>
+        </section>
+
+        <section id="storage" class="section-card">
+            <h2 class="section-title">{{i:database}} 2. Storage: Analytics və Archive</h2>
+            <div class="table-wrap mb-6">
+                <table class="data-table">
+                    <thead><tr><th></th><th>Analytics</th><th>Archive</th></tr></thead>
+                    <tbody>
+                        <tr><td>Nə saxlanılır</td><td>Verilənlər bazasında indekslənmiş loglar</td><td>Sıxılmış xam log faylları</td></tr>
+                        <tr><td>Nə üçün</td><td>Sürətli axtarış, FortiView, hesabatlar</td><td>Uzunmüddətli saxlama, audit, hüquqi tələblər</td></tr>
+                        <tr><td>Tipik müddət</td><td>Həftələr – bir neçə ay</td><td>Aylar – illər</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="text-neutral-700">Hər ADOM üçün <strong>disk kvotası</strong> və analytics/archive nisbəti ayrıca təyin olunur. Kvota dolanda köhnə loglar silinir — retention-u şirkət siyasətinə görə planlayın.</p>
+        </section>
+
+        <section id="logview" class="section-card">
+            <h2 class="section-title">{{i:search}} 3. Log View və FortiView</h2>
+            <div class="feature-grid">
+                <div class="feature-item">{{i:filter}}<p class="text-neutral-700"><strong>Log View:</strong> bütün cihazların loglarında axtarış — mənbə IP, istifadəçi, təyinat, policy, action və vaxt aralığına görə filtrlər.</p></div>
+                <div class="feature-item">{{i:chart-pie}}<p class="text-neutral-700"><strong>FortiView:</strong> top istifadəçilər, tətbiqlər, təhdidlər, saytlar — qrafik formada, istənilən sətrə klikləyib detallara enmək.</p></div>
+                <div class="feature-item">{{i:user-check}}<p class="text-neutral-700"><strong>İstifadəçi səviyyəsində:</strong> FSSO/identity məlumatı ilə loglarda IP yox, istifadəçi adı görünür — araşdırmanı sürətləndirir.</p></div>
+            </div>
+        </section>
+
+        <section id="reports" class="section-card">
+            <h2 class="section-title">{{i:file-text}} 4. Hesabatlar</h2>
+            <div class="feature-grid mb-6">
+                <div class="feature-item">{{i:layout-list}}<p class="text-neutral-700"><strong>Hazır şablonlar:</strong> Secure SD-WAN, Cyber Threat Assessment, istifadəçi fəaliyyəti, bant istifadəsi və s.</p></div>
+                <div class="feature-item">{{i:calendar-clock}}<p class="text-neutral-700"><strong>Cədvəl:</strong> gündəlik/həftəlik/aylıq avtomatik yaradılma və email ilə göndərmə.</p></div>
+                <div class="feature-item">{{i:pencil-ruler}}<p class="text-neutral-700"><strong>Fərdi hesabat:</strong> dataset (SQL sorğusu) → chart → report layout.</p></div>
+            </div>
+            <div class="note-box">
+                {{i:lightbulb}}
+                <p class="text-neutral-800">Rəhbərlik üçün aylıq "təhlükəsizlik xülasəsi" hesabatı (bloklanan təhdidlər, risqli tətbiqlər, top istifadəçilər) IT-nin dəyərini göstərməyin ən asan yoludur.</p>
+            </div>
+        </section>
+
+        <section id="soc" class="section-card">
+            <h2 class="section-title">{{i:siren}} 5. SOC Funksiyaları</h2>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead><tr><th>Funksiya</th><th>Nə edir</th></tr></thead>
+                    <tbody>
+                        <tr><td><strong>Event Handlers</strong></td><td>Log-larda şərtə uyğun hadisə aşkarlayır (məs. eyni IP-dən çoxlu uğursuz VPN girişi) və alert yaradır</td></tr>
+                        <tr><td><strong>Events və Incidents</strong></td><td>Alert-lər insidentə çevrilir, analitikə təyin olunur, statusu izlənir</td></tr>
+                        <tr><td><strong>Playbooks</strong></td><td>Avtomatik cavab: məlumatı zənginləşdirmək, FortiGate-də IP-ni bloklamaq, bildiriş göndərmək</td></tr>
+                        <tr><td><strong>IOC (Indicators of Compromise)</strong></td><td>Logları FortiGuard təhdid bazası ilə müqayisə edib yoluxmuş ola biləcək hostları tapır (abunəlik tələb edir)</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="sizing" class="section-card">
+            <h2 class="section-title">{{i:gauge}} 6. Ölçüləndirmə</h2>
+            <div class="feature-grid">
+                <div class="feature-item">{{i:activity}}<p class="text-neutral-700"><strong>Logs per second (LPS):</strong> bütün cihazların ümumi log sürəti — FortiAnalyzer modeli/VM lisenziyası buna görə seçilir.</p></div>
+                <div class="feature-item">{{i:hard-drive}}<p class="text-neutral-700"><strong>GB/gün:</strong> gündəlik log həcmi × saxlama müddəti + ehtiyat = lazım olan disk.</p></div>
+                <div class="feature-item">{{i:scroll-text}}<p class="text-neutral-700"><strong>Log həcminə təsir:</strong> <code>logtraffic all</code> policy-lərinin sayı, istifadəçi sayı, UTM profilləri.</p></div>
+                <div class="feature-item">{{i:cloud}}<p class="text-neutral-700"><strong>Alternativ:</strong> FortiAnalyzer Cloud — aparat və disk planlaması olmadan.</p></div>
+            </div>
+        </section>
+<!--END-->

@@ -1,0 +1,215 @@
+<!--PAGE title="Routing: Static, PBR, OSPF və BGP" icon="route" nav="intro:Giriş|lookup:Route seçimi|static:Static routing|monitor:Link monitor|pbr:Policy routing|dynamic:OSPF və BGP|verify:Yoxlama"-->
+        <section id="intro" class="section-card">
+            <h2 class="section-title">{{i:route}} Giriş: Paket Hara Gedəcək?</h2>
+            <p class="lead">
+                Firewall policy "icazə varmı?" sualına cavab verir, routing isə "hansı interfeysdən çıxacaq?" sualına.
+                FortiGate-də <strong>outgoing interface routing cədvəlinə görə müəyyən olunur</strong> və policy məhz həmin interfeys üçün axtarılır —
+                ona görə routing səhvi çox vaxt "policy işləmir" kimi görünür.
+            </p>
+            <div class="card-grid">
+                <div class="info-card accent"><h3>{{i:database}} RIB və FIB</h3><p class="text-neutral-700">Bütün mənbələrdən öyrənilən marşrutlar RIB-də (routing database), ən yaxşıları FIB-də (aktiv cədvəl) saxlanılır.</p></div>
+                <div class="info-card"><h3>{{i:ruler}} Longest prefix</h3><p class="text-neutral-700">Təyinata ən dəqiq uyğun gələn marşrut seçilir: /32 &gt; /24 &gt; /0.</p></div>
+                <div class="info-card dark"><h3>{{i:split}} Policy routing</h3><p>PBR və SD-WAN qaydaları routing cədvəlindən <strong>əvvəl</strong> yoxlanılır.</p></div>
+            </div>
+        </section>
+
+        <section id="lookup" class="section-card">
+            <h2 class="section-title">{{i:list-ordered}} 1. Marşrut Necə Seçilir?</h2>
+            <ol class="steps max-w-3xl mx-auto mb-6">
+                <li><p class="text-neutral-700"><strong>Policy route</strong> (PBR və SD-WAN rule) uyğun gəlirsə — o tətbiq olunur.</p></li>
+                <li><p class="text-neutral-700">Yoxdursa, routing cədvəlində <strong>ən uzun prefiks</strong> (longest match).</p></li>
+                <li><p class="text-neutral-700">Eyni prefiks bir neçə mənbədən gəlibsə — ən kiçik <strong>administrative distance</strong>.</p></li>
+                <li><p class="text-neutral-700">Distance da eynidirsə — ən kiçik <strong>priority</strong> (yalnız static route-larda); hər şey eynidirsə — <strong>ECMP</strong> (yük bölüşdürülür).</p></li>
+            </ol>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead><tr><th>Mənbə</th><th>Defolt distance</th></tr></thead>
+                    <tbody>
+                        <tr><td>Connected</td><td>0</td></tr>
+                        <tr><td>Static</td><td>10</td></tr>
+                        <tr><td>eBGP</td><td>20</td></tr>
+                        <tr><td>OSPF</td><td>110</td></tr>
+                        <tr><td>RIP</td><td>120</td></tr>
+                        <tr><td>iBGP</td><td>200</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="note-box mt-6">
+                {{i:lightbulb}}
+                <p class="text-neutral-800"><strong>Distance və priority fərqi:</strong> distance-i böyük olan marşrut aktiv cədvələ düşmür (ehtiyatda qalır). Priority isə hər iki marşrutu cədvəldə saxlayır, sadəcə trafik kiçik priority-li marşrutla gedir — bu, cavab paketlərinin hər iki WAN-dan qəbul olunmasına imkan verir.</p>
+            </div>
+        </section>
+
+        <section id="static" class="section-card">
+            <h2 class="section-title">{{i:signpost}} 2. Static Routing</h2>
+            <div class="tab-bar" data-tabs>
+                <button class="tab-btn active-tab" data-pane="st-default">Default və ehtiyat</button>
+                <button class="tab-btn inactive-tab" data-pane="st-internal">Daxili şəbəkə</button>
+                <button class="tab-btn inactive-tab" data-pane="st-blackhole">Blackhole</button>
+            </div>
+            <div id="st-default">
+                <div class="code-block">
+                    <pre><code>config router static
+    edit 1
+        set dst 0.0.0.0 0.0.0.0
+        set gateway 203.0.113.1
+        set device "port1"
+        set distance 10
+    next
+    edit 2
+        set dst 0.0.0.0 0.0.0.0
+        set gateway 198.51.100.1
+        set device "port3"
+        set distance 20
+    next
+end</code></pre>
+                    <p class="code-note">port1 əsas, port3 ehtiyat (floating static route). Əsas xəttin "down" olduğunu FortiGate yalnız link düşəndə bilir — provayder tərəfində problem üçün link monitor lazımdır.</p>
+                </div>
+            </div>
+            <div id="st-internal" class="hidden">
+                <div class="code-block">
+                    <pre><code>config router static
+    edit 0
+        set dst 10.50.0.0 255.255.0.0
+        set gateway 10.10.99.2
+        set device "port5"
+        set comment "Core switch arxasindaki sebekeler"
+    next
+end</code></pre>
+                </div>
+            </div>
+            <div id="st-blackhole" class="hidden">
+                <div class="code-block">
+                    <pre><code>config router static
+    edit 0
+        set dst 10.0.0.0 255.0.0.0
+        set blackhole enable
+        set distance 254
+    next
+    edit 0
+        set dst 172.16.0.0 255.240.0.0
+        set blackhole enable
+        set distance 254
+    next
+    edit 0
+        set dst 192.168.0.0 255.255.0.0
+        set blackhole enable
+        set distance 254
+    next
+end</code></pre>
+                    <p class="code-note">VPN tuneli düşəndə daxili (RFC 1918) trafik default route ilə internetə "sızmasın" deyə blackhole route-lar. Distance 254 — yalnız daha yaxşı marşrut olmayanda işləyir.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="monitor" class="section-card">
+            <h2 class="section-title">{{i:activity}} 3. Link Health Monitor</h2>
+            <p class="lead">Provayderin modemi işləyir, amma internet yoxdur — link "up" olduğu üçün route silinmir. <strong>Link monitor</strong> müntəzəm ping göndərib cavab gəlməyəndə həmin gateway-dən keçən marşrutları deaktiv edir.</p>
+            <div class="code-block">
+                <pre><code>config system link-monitor
+    edit "WAN1-MON"
+        set srcintf "port1"
+        set server "8.8.8.8" "1.1.1.1"
+        set gateway-ip 203.0.113.1
+        set interval 500
+        set failtime 5
+        set recoverytime 5
+    next
+end
+
+diagnose sys link-monitor status</code></pre>
+                <p class="code-note">İki WAN varsa, link monitor əvəzinə <strong>SD-WAN</strong> və performance SLA daha çevik həll verir — növbəti dərsə baxın.</p>
+            </div>
+        </section>
+
+        <section id="pbr" class="section-card">
+            <h2 class="section-title">{{i:split}} 4. Policy-Based Routing (PBR)</h2>
+            <p class="lead">Təyinata deyil, <strong>mənbəyə, interfeysə və ya porta</strong> görə yol seçmək: məsələn, qonaq Wi-Fi trafiki ikinci provayderdən çıxsın.</p>
+            <div class="code-block">
+                <pre><code>config router policy
+    edit 1
+        set input-device "VLAN30-GUEST"
+        set src "10.10.30.0/255.255.255.0"
+        set dst "0.0.0.0/0.0.0.0"
+        set gateway 198.51.100.1
+        set output-device "port3"
+    next
+end</code></pre>
+            </div>
+            <div class="note-box">
+                {{i:triangle-alert}}
+                <p class="text-neutral-800">PBR routing cədvəlindən əvvəl yoxlanılır və link vəziyyətinə avtomatik reaksiya vermir. Çoxlu WAN üçün müasir yanaşma <strong>SD-WAN rule</strong>-lardır. Asimmetrik routing yaranarsa (paket bir interfeysdən gəlir, cavab başqasından gedir), FortiGate <strong>RPF check</strong> ilə sessiyanı drop edə bilər.</p>
+            </div>
+        </section>
+
+        <section id="dynamic" class="section-card">
+            <h2 class="section-title">{{i:waypoints}} 5. Dinamik Routing: OSPF və BGP</h2>
+            <div class="tab-bar" data-tabs>
+                <button class="tab-btn active-tab" data-pane="dy-ospf">OSPF</button>
+                <button class="tab-btn inactive-tab" data-pane="dy-bgp">BGP</button>
+            </div>
+            <div id="dy-ospf">
+                <div class="code-block">
+                    <pre><code>config router ospf
+    set router-id 10.255.255.1
+    config area
+        edit 0.0.0.0
+        next
+    end
+    config network
+        edit 1
+            set prefix 10.10.0.0 255.255.0.0
+            set area 0.0.0.0
+        next
+    end
+    config ospf-interface
+        edit "core-link"
+            set interface "port5"
+            set authentication md5
+            config md5-keys
+                edit 1
+                    set key-string <açar>
+                next
+            end
+        next
+    end
+    set redistribute "connected"
+end</code></pre>
+                    <p class="code-note">Daxili şəbəkədə core switch və ya digər router-lərlə marşrut mübadiləsi. Qonşuluq üçün area, network type, hello/dead timer və autentifikasiya hər iki tərəfdə eyni olmalıdır.</p>
+                </div>
+            </div>
+            <div id="dy-bgp" class="hidden">
+                <div class="code-block">
+                    <pre><code>config router bgp
+    set as 65001
+    set router-id 10.255.255.1
+    config neighbor
+        edit "198.51.100.2"
+            set remote-as 65002
+            set password <parol>
+        next
+    end
+    config network
+        edit 1
+            set prefix 203.0.113.0 255.255.255.0
+        next
+    end
+end</code></pre>
+                    <p class="code-note">BGP adətən provayderlə (öz IP blokunuzu elan etmək), data mərkəzləri arasında və SD-WAN overlay (ADVPN) şəbəkələrində istifadə olunur.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="verify" class="section-card">
+            <h2 class="section-title">{{i:search-check}} 6. Yoxlama Əmrləri</h2>
+            <div class="code-block">
+                <pre><code>get router info routing-table all          # aktiv marşrutlar
+get router info routing-table details 8.8.8.8   # konkret təyinat üçün seçilən marşrut
+get router info routing-table database     # ehtiyatda qalanlar da daxil
+diagnose firewall proute list              # policy route-lar (PBR və SD-WAN)
+get router info ospf neighbor
+get router info bgp summary
+get router info bgp neighbors 198.51.100.2 advertised-routes</code></pre>
+            </div>
+        </section>
+<!--END-->

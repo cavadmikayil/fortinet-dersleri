@@ -1,0 +1,129 @@
+<!--PAGE title="Troubleshooting: debug flow, sniffer, sessiyalar" icon="stethoscope" nav="intro:Metodika|health:Cihazın vəziyyəti|flow:Debug flow|messages:Mesajlar|sniffer:Sniffer|sessions:Sessiyalar|other:Digər"-->
+        <section id="intro" class="section-card">
+            <h2 class="section-title">{{i:stethoscope}} Giriş: Təxmin Yox, Sübut</h2>
+            <p class="lead">
+                "Firewall bloklayır" — helpdesk-də ən çox eşidilən cümlədir. FortiGate-in diaqnostika alətləri ilə bunu bir neçə dəqiqəyə
+                <strong>sübut etmək və ya təkzib etmək</strong> olur: paket gəlirmi, hansı policy-yə düşür, hansı route ilə gedir, NAT necə olur.
+            </p>
+            <ol class="steps max-w-3xl mx-auto">
+                <li><p class="text-neutral-700"><strong>Simptomu dəqiqləşdirin:</strong> kim (mənbə IP), haraya (təyinat IP:port), nə vaxtdan, hamıda, yoxsa bir nəfərdə?</p></li>
+                <li><p class="text-neutral-700"><strong>Log-a baxın:</strong> Forward Traffic-də mənbə IP ilə filtr — deny varmı, hansı policy?</p></li>
+                <li><p class="text-neutral-700"><strong>Paket gəlirmi?</strong> — sniffer.</p></li>
+                <li><p class="text-neutral-700"><strong>FortiGate nə edir?</strong> — debug flow (policy, route, NAT, drop səbəbi).</p></li>
+                <li><p class="text-neutral-700"><strong>Cavab qayıdırmı?</strong> — sniffer hər iki interfeysdə; serverin gateway-i və firewall-u.</p></li>
+            </ol>
+        </section>
+
+        <section id="health" class="section-card">
+            <h2 class="section-title">{{i:heart-pulse}} 1. Cihazın Ümumi Vəziyyəti</h2>
+            <div class="code-block">
+                <pre><code>get system status                   # versiya, uptime, HA, lisenziya
+get system performance status       # CPU, yaddaş, sessiyalar
+diagnose sys top 5 20               # ən çox CPU işlədən proseslər (q — çıxış)
+diagnose hardware sysinfo conserve  # conserve mode (yaddaş çatışmazlığı)
+get system interface physical       # linklər
+diagnose debug crashlog read        # proses qəzaları</code></pre>
+            </div>
+            <div class="note-box">
+                {{i:triangle-alert}}
+                <p class="text-neutral-800"><strong>Conserve mode:</strong> yaddaş kritik həddi keçəndə FortiGate yeni sessiyaları və ya UTM yoxlamasını məhdudlaşdırır — "internet yavaşdır, bəzi saytlar açılmır" kimi görünür. Səbəb çox vaxt həddən artıq sessiya, ağır proxy inspection və ya yaddaş sızmasıdır.</p>
+            </div>
+        </section>
+
+        <section id="flow" class="section-card">
+            <h2 class="section-title">{{i:route}} 2. Debug Flow — Paketin Yolu</h2>
+            <p class="lead">Debug flow FortiGate-in hər paket üçün verdiyi qərarları addım-addım göstərir. <strong>Həmişə filtr qoyun</strong> — filtrsiz debug istehsalat cihazını yükləyə bilər.</p>
+            <div class="code-block">
+                <pre><code>diagnose debug reset
+diagnose debug flow filter clear
+diagnose debug flow filter addr 10.10.10.50
+diagnose debug flow filter dport 443
+diagnose debug flow show function-name enable
+diagnose debug console timestamp enable
+diagnose debug flow trace start 50
+diagnose debug enable
+
+# ... istifadəçi saytı açır və ya ping göndərir ...
+
+diagnose debug disable
+diagnose debug reset</code></pre>
+                <p class="code-note"><code>trace start 50</code> — 50 paketdən sonra avtomatik dayanır. Filtrlər: <code>addr</code>, <code>saddr</code>, <code>daddr</code>, <code>port</code>, <code>dport</code>, <code>proto</code>.</p>
+            </div>
+            <div class="code-block no-copy">
+                <pre><code>id=20085 trace_id=1 msg="vd-root:0 received a packet(proto=6, 10.10.10.50:51544->93.184.216.34:443) from port2."
+id=20085 trace_id=1 msg="allocate a new session-0001a2b3"
+id=20085 trace_id=1 msg="find a route: flag=04000000 gw-203.0.113.1 via port1"
+id=20085 trace_id=1 msg="Allowed by Policy-3: SNAT"
+id=20085 trace_id=1 msg="SNAT 10.10.10.50->203.0.113.2:51544"</code></pre>
+                <p class="code-note">Nümunə çıxış: paket port2-dən gəlib, yeni sessiya yaranıb, route port1-dən tapılıb, policy 3 icazə verib və SNAT edilib.</p>
+            </div>
+        </section>
+
+        <section id="messages" class="section-card">
+            <h2 class="section-title">{{i:message-square-text}} 3. Debug Flow Mesajlarını Oxumaq</h2>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead><tr><th>Mesaj</th><th>Mənası</th><th>Nə etməli</th></tr></thead>
+                    <tbody>
+                        <tr><td><code>Allowed by Policy-N</code></td><td>Policy N icazə verib</td><td>Problem başqa yerdədir: route, server, cavab trafiki</td></tr>
+                        <tr><td><code>Denied by forward policy check (policy 0)</code></td><td>Uyğun policy yoxdur — implicit deny</td><td>Interfeyslər, ünvanlar, service, schedule, user group-u yoxlayın</td></tr>
+                        <tr><td><code>Denied by forward policy check (policy N)</code></td><td>DENY policy-si bloklayıb</td><td>Policy sırasını yoxlayın</td></tr>
+                        <tr><td><code>reverse path check fail, drop</code></td><td>RPF: mənbə IP-yə marşrut gəldiyi interfeysdən deyil</td><td>Route-ları düzəldin (asimmetrik routing)</td></tr>
+                        <tr><td><code>iprope_in_check() check failed, drop</code></td><td>FortiGate-in özünə gələn trafik bloklanıb</td><td><code>allowaccess</code>, trusted host və ya local-in policy</td></tr>
+                        <tr><td><code>find a route ... via ...</code> görünmür / "no route"</td><td>Təyinata marşrut yoxdur</td><td>Routing cədvəlini yoxlayın</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="sniffer" class="section-card">
+            <h2 class="section-title">{{i:radar}} 4. Packet Sniffer</h2>
+            <div class="code-block">
+                <pre><code>diagnose sniffer packet any 'host 10.10.10.50 and port 443' 4 0 l
+diagnose sniffer packet port1 'icmp' 4 20
+diagnose sniffer packet any 'host 198.51.100.2 and (udp port 500 or udp port 4500)' 4 0 l</code></pre>
+                <p class="code-note">Sintaksis: <code>diagnose sniffer packet &lt;interfeys&gt; '&lt;filtr&gt;' &lt;verbose&gt; &lt;say&gt; &lt;vaxt&gt;</code>. Verbose 4 — interfeys adı ilə başlıqlar, 6 — paket məzmunu da. Say 0 — dayandırana qədər (Ctrl+C).</p>
+            </div>
+            <div class="feature-grid">
+                <div class="feature-item">{{i:arrow-down-to-line}}<p class="text-neutral-700"><strong>Paket gəlmir:</strong> problem FortiGate-dən əvvəldir — switch, VLAN, klientin gateway-i.</p></div>
+                <div class="feature-item">{{i:arrow-up-right}}<p class="text-neutral-700"><strong>Paket gəlir, çıxmır:</strong> policy, route və ya NAT — debug flow-a baxın.</p></div>
+                <div class="feature-item">{{i:repeat}}<p class="text-neutral-700"><strong>Çıxır, cavab gəlmir:</strong> server, provayder və ya qarşı firewall.</p></div>
+                <div class="feature-item">{{i:download}}<p class="text-neutral-700"><strong>Wireshark:</strong> GUI-dəki Packet Capture ilə .pcap faylı yükləyib detallı analiz.</p></div>
+            </div>
+        </section>
+
+        <section id="sessions" class="section-card">
+            <h2 class="section-title">{{i:list}} 5. Sessiya Cədvəli</h2>
+            <div class="code-block">
+                <pre><code>diagnose sys session filter clear
+diagnose sys session filter src 10.10.10.50
+diagnose sys session filter dport 443
+diagnose sys session list
+diagnose sys session clear          # DİQQƏT: yalnız filtrə uyğun sessiyaları silir</code></pre>
+                <p class="code-note">Sessiya çıxışında: <code>policy_id</code>, <code>proto_state</code>, NAT (<code>act=snat</code>/<code>dnat</code>), çıxış interfeysi və sayğaclar. Policy dəyişikliyindən sonra köhnə sessiya hələ də köhnə qaydaya görə işləyə bilər — həmin sessiyanı silmək lazım ola bilər.</p>
+            </div>
+            <div class="note-box">
+                {{i:triangle-alert}}
+                <p class="text-neutral-800">Filtr qoymadan <code>diagnose sys session clear</code> <strong>bütün</strong> sessiyaları silir — bütün istifadəçilərin bağlantısı qopur.</p>
+            </div>
+        </section>
+
+        <section id="other" class="section-card">
+            <h2 class="section-title">{{i:wrench}} 6. Digər Faydalı Əmrlər</h2>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead><tr><th>Sahə</th><th>Əmr</th></tr></thead>
+                    <tbody>
+                        <tr><td>Ping/traceroute mənbə ilə</td><td><code>execute ping-options source 10.10.10.1</code> → <code>execute ping 8.8.8.8</code></td></tr>
+                        <tr><td>TCP port yoxlaması</td><td><code>execute telnet 10.10.20.10 443</code></td></tr>
+                        <tr><td>Routing qərarı</td><td><code>get router info routing-table details 8.8.8.8</code></td></tr>
+                        <tr><td>FortiGuard bağlantısı</td><td><code>diagnose debug rating</code>, <code>execute ping service.fortiguard.net</code></td></tr>
+                        <tr><td>VPN</td><td><code>diagnose vpn ike gateway list</code>, <code>diagnose debug application ike -1</code></td></tr>
+                        <tr><td>Autentifikasiya</td><td><code>diagnose debug application fnbamd -1</code></td></tr>
+                        <tr><td>HA</td><td><code>get system ha status</code>, <code>diagnose sys ha checksum cluster</code></td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="text-neutral-700 mt-4">Bütün əmrlər axtarışla: <a class="font-semibold text-amber-700 hover:underline" href="../cli.html">FortiOS CLI Arayışı</a>.</p>
+        </section>
+<!--END-->

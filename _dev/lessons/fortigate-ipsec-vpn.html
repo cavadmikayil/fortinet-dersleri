@@ -1,0 +1,159 @@
+<!--PAGE title="Site-to-Site IPsec VPN" icon="lock" nav="intro:Giriş|plan:Planlama|phase1:Phase 1|phase2:Phase 2|routes:Route və policy|interop:Digər vendorlar|trouble:Troubleshooting"-->
+        <section id="intro" class="section-card">
+            <h2 class="section-title">{{i:lock}} Giriş: İki Ofisi İnternet Üzərindən Birləşdirmək</h2>
+            <p class="lead">
+                <strong>Site-to-site IPsec VPN</strong> mərkəzi ofis (HQ) ilə filial arasında şifrəli tunel qurur. FortiGate-də tövsiyə olunan model
+                <strong>route-based (interface mode)</strong> VPN-dir: tunel virtual interfeys kimi görünür, ona route və policy yazılır.
+            </p>
+            <div class="code-block no-copy">
+                <pre><code>  HQ LAN 10.10.0.0/16 ── FGT-HQ (203.0.113.2) ═══ IPsec tunel (internet) ═══ FGT-BRANCH (198.51.100.2) ── Filial LAN 10.20.0.0/16</code></pre>
+            </div>
+            <div class="card-grid">
+                <div class="info-card accent"><h3>{{i:key-round}} Phase 1 (IKE)</h3><p class="text-neutral-700">Tərəflər bir-birini autentifikasiya edir (PSK və ya sertifikat) və idarəetmə kanalı qurur.</p></div>
+                <div class="info-card"><h3>{{i:lock}} Phase 2 (IPsec SA)</h3><p class="text-neutral-700">Hansı şəbəkələrin (selector) hansı şifrələmə ilə daşınacağı razılaşdırılır.</p></div>
+                <div class="info-card dark"><h3>{{i:route}} Route + Policy</h3><p>Tunel interfeysinə route və hər iki istiqamətdə firewall policy — bunlar olmadan tunel "up" olsa da trafik keçmir.</p></div>
+            </div>
+        </section>
+
+        <section id="plan" class="section-card">
+            <h2 class="section-title">{{i:clipboard-list}} 1. Planlama Cədvəli</h2>
+            <p class="lead">Hər iki tərəfdə eyni olmalı olan parametrləri əvvəlcədən yazın — xüsusilə fərqli vendorlarla.</p>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead><tr><th>Parametr</th><th>HQ</th><th>Filial</th></tr></thead>
+                    <tbody>
+                        <tr><td>Peer (remote gateway)</td><td>198.51.100.2</td><td>203.0.113.2</td></tr>
+                        <tr><td>IKE versiyası</td><td colspan="2">IKEv2</td></tr>
+                        <tr><td>Autentifikasiya</td><td colspan="2">Pre-shared key (güclü, ən azı 20 simvol) və ya sertifikat</td></tr>
+                        <tr><td>Phase 1 proposal / DH</td><td colspan="2">AES256-SHA256, DH group 14 (və ya 19/20)</td></tr>
+                        <tr><td>Phase 2 proposal / PFS</td><td colspan="2">AES256-SHA256, PFS DH 14</td></tr>
+                        <tr><td>Lokal / uzaq şəbəkə</td><td>10.10.0.0/16 → 10.20.0.0/16</td><td>10.20.0.0/16 → 10.10.0.0/16</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="note-box mt-6">
+                {{i:lightbulb}}
+                <p class="text-neutral-800">GUI-də <strong>VPN → IPsec Wizard</strong> eyni konfiqurasiyanı (phase 1, phase 2, route, policy, adres obyektləri) bir neçə addımda yaradır. Wizard-dan sonra CLI-da nəyin yarandığına baxmaq yaxşı öyrənmə üsuludur.</p>
+            </div>
+        </section>
+
+        <section id="phase1" class="section-card">
+            <h2 class="section-title">{{i:key-round}} 2. Phase 1</h2>
+            <div class="code-block">
+                <pre><code>config vpn ipsec phase1-interface
+    edit "to-BRANCH"
+        set interface "port1"
+        set ike-version 2
+        set peertype any
+        set net-device disable
+        set proposal aes256-sha256
+        set dhgrp 14
+        set remote-gw 198.51.100.2
+        set psksecret <güclü-açar>
+        set dpd on-idle
+    next
+end</code></pre>
+                <p class="code-note"><code>dpd</code> (Dead Peer Detection) qarşı tərəfin əlçatmaz olduğunu aşkarlayıb tuneli yenidən qurmağa kömək edir. NAT arxasındakı peer-lər üçün NAT-T (UDP 4500) avtomatik istifadə olunur.</p>
+            </div>
+        </section>
+
+        <section id="phase2" class="section-card">
+            <h2 class="section-title">{{i:lock}} 3. Phase 2</h2>
+            <div class="code-block">
+                <pre><code>config vpn ipsec phase2-interface
+    edit "to-BRANCH-p2"
+        set phase1name "to-BRANCH"
+        set proposal aes256-sha256
+        set dhgrp 14
+        set src-subnet 10.10.0.0 255.255.0.0
+        set dst-subnet 10.20.0.0 255.255.0.0
+        set auto-negotiate enable
+    next
+end</code></pre>
+                <p class="code-note">İki FortiGate arasında selector-ları <code>0.0.0.0/0</code> qoymaq olar — trafik route və policy ilə idarə olunur. Policy-based VPN istifadə edən başqa vendorlarla isə selector-lar <strong>dəqiq uyğun</strong> olmalıdır.</p>
+            </div>
+        </section>
+
+        <section id="routes" class="section-card">
+            <h2 class="section-title">{{i:route}} 4. Route və Policy</h2>
+            <div class="code-block">
+                <pre><code>config router static
+    edit 0
+        set dst 10.20.0.0 255.255.0.0
+        set device "to-BRANCH"
+    next
+    edit 0
+        set dst 10.20.0.0 255.255.0.0
+        set blackhole enable
+        set distance 254
+    next
+end
+
+config firewall policy
+    edit 0
+        set name "HQ-to-BRANCH"
+        set srcintf "port2"
+        set dstintf "to-BRANCH"
+        set srcaddr "NET-HQ"
+        set dstaddr "NET-BRANCH"
+        set action accept
+        set schedule "always"
+        set service "ALL"
+        set logtraffic all
+    next
+    edit 0
+        set name "BRANCH-to-HQ"
+        set srcintf "to-BRANCH"
+        set dstintf "port2"
+        set srcaddr "NET-BRANCH"
+        set dstaddr "NET-HQ"
+        set action accept
+        set schedule "always"
+        set service "ALL"
+        set logtraffic all
+    next
+end</code></pre>
+                <p class="code-note">VPN policy-lərində <strong>NAT aktiv etməyin</strong> — şəbəkələr bir-birini real IP ilə görməlidir. Service-i real ehtiyaca görə məhdudlaşdırmaq daha təhlükəsizdir.</p>
+            </div>
+        </section>
+
+        <section id="interop" class="section-card">
+            <h2 class="section-title">{{i:handshake}} 5. Digər Vendorlarla (Cisco ASA, MikroTik, pfSense, SonicWall)</h2>
+            <div class="feature-grid">
+                <div class="feature-item">{{i:list-checks}}<p class="text-neutral-700"><strong>Eyni parametrlər:</strong> IKE versiyası, encryption, hash, DH group, lifetime və PFS hər iki tərəfdə eyni olmalıdır.</p></div>
+                <div class="feature-item">{{i:split}}<p class="text-neutral-700"><strong>Selector-lar:</strong> çox vendor policy-based işləyir — hər lokal/uzaq şəbəkə cütü üçün ayrıca phase 2 lazım ola bilər.</p></div>
+                <div class="feature-item">{{i:id-card}}<p class="text-neutral-700"><strong>Peer ID:</strong> peer NAT arxasındadırsa local/remote ID (IP və ya FQDN) uyğunluğunu yoxlayın.</p></div>
+                <div class="feature-item">{{i:timer}}<p class="text-neutral-700"><strong>Lifetime:</strong> fərqli lifetime tunelin vaxtaşırı qopmasına səbəb ola bilər.</p></div>
+            </div>
+        </section>
+
+        <section id="trouble" class="section-card">
+            <h2 class="section-title">{{i:stethoscope}} 6. Troubleshooting</h2>
+            <div class="code-block">
+                <pre><code>get vpn ipsec tunnel summary
+diagnose vpn ike gateway list name to-BRANCH
+diagnose vpn tunnel list name to-BRANCH
+
+diagnose vpn ike log filter clear
+diagnose vpn ike log filter rem-addr4 198.51.100.2
+diagnose debug application ike -1
+diagnose debug console timestamp enable
+diagnose debug enable
+# ... tuneli qaldırmağa çalışın ...
+diagnose debug disable
+diagnose debug reset</code></pre>
+                <p class="code-note">FortiOS 7.0 və köhnə versiyalarda filtr əmri: <code>diagnose vpn ike log-filter dst-addr4 198.51.100.2</code>.</p>
+            </div>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead><tr><th>Simptom</th><th>Ehtimal olunan səbəb</th></tr></thead>
+                    <tbody>
+                        <tr><td>Phase 1 qalxmır</td><td>PSK səhvdir, proposal/DH uyğun deyil, UDP 500/4500 bloklanıb, peer ID uyğun deyil</td></tr>
+                        <tr><td>Phase 1 up, phase 2 down</td><td>Selector-lar və ya PFS/DH uyğun deyil</td></tr>
+                        <tr><td>Tunel up, ping getmir</td><td>Route yoxdur, policy yoxdur, policy-də NAT aktivdir, qarşı tərəfdə route/policy yoxdur</td></tr>
+                        <tr><td>Bir istiqamət işləyir, digəri yox</td><td>Qarşı tərəfdə əks istiqamətli policy və ya route çatışmır; serverin Windows firewall-u</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+<!--END-->

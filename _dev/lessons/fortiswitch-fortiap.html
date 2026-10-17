@@ -1,0 +1,125 @@
+<!--PAGE title="FortiSwitch və FortiAP: FortiLink və Wireless Controller" icon="router" nav="intro:Giriş|fortilink:FortiLink|switchcfg:Switch portları|nac:NAC|capwap:FortiAP|ssid:SSID|verify:Yoxlama"-->
+        <section id="intro" class="section-card">
+            <h2 class="section-title">{{i:router}} Giriş: Switch və Wi-Fi FortiGate-dən İdarə Olunur</h2>
+            <p class="lead">
+                Fortinet-in LAN yanaşması sadədir: <strong>FortiGate</strong> həm firewall, həm də switch və access point controller-dir.
+                FortiSwitch-lər <strong>FortiLink</strong>, FortiAP-lər isə <strong>CAPWAP</strong> ilə FortiGate-ə qoşulur və bütün konfiqurasiya,
+                VLAN-lar, SSID-lər və təhlükəsizlik siyasətləri bir paneldən idarə olunur.
+            </p>
+            <div class="code-block no-copy">
+                <pre><code>          FortiGate (firewall + switch controller + wireless controller)
+              │ FortiLink
+          FortiSwitch ──── PC, IP telefon, printer
+              │ PoE
+          FortiAP ── SSID "CORP" (802.1X)  /  SSID "GUEST" (captive portal)</code></pre>
+            </div>
+        </section>
+
+        <section id="fortilink" class="section-card">
+            <h2 class="section-title">{{i:link}} 1. FortiLink</h2>
+            <div class="feature-grid mb-6">
+                <div class="feature-item">{{i:ethernet-port}}<p class="text-neutral-700"><strong>FortiLink interfeysi:</strong> çox modeldə hazır "fortilink" aggregate interfeysi var; switch bu porta qoşulanda avtomatik tapılır.</p></div>
+                <div class="feature-item">{{i:user-check}}<p class="text-neutral-700"><strong>Authorize:</strong> WiFi &amp; Switch Controller → Managed FortiSwitches-də yeni switch-i təsdiqləyin.</p></div>
+                <div class="feature-item">{{i:git-merge}}<p class="text-neutral-700"><strong>Redundancy:</strong> iki FortiLink uplink LAG kimi; böyük mühitlərdə switch-lər arasında MCLAG.</p></div>
+                <div class="feature-item">{{i:upload}}<p class="text-neutral-700"><strong>Firmware:</strong> switch firmware-i FortiGate-dən yenilənir.</p></div>
+            </div>
+            <div class="code-block">
+                <pre><code>config system interface
+    edit "fortilink"
+        set fortilink enable
+        set ip 10.255.1.1 255.255.255.0
+        set allowaccess ping fabric
+    next
+end
+
+execute switch-controller get-conn-status</code></pre>
+                <p class="code-note">FortiLink rejimində switch-in öz GUI-sindən konfiqurasiya edilmir — bütün dəyişikliklər FortiGate-dən gəlir.</p>
+            </div>
+        </section>
+
+        <section id="switchcfg" class="section-card">
+            <h2 class="section-title">{{i:network}} 2. VLAN və Switch Portları</h2>
+            <ol class="steps max-w-3xl mx-auto mb-6">
+                <li><p class="text-neutral-700">FortiGate-də FortiLink interfeysi altında VLAN interfeysi yaradın (məs. VLAN20 — 10.10.20.1/24, DHCP server).</p></li>
+                <li><p class="text-neutral-700"><strong>FortiSwitch Ports</strong> səhifəsində portun <strong>Native VLAN</strong>-ını seçin; IP telefon üçün əlavə (tagged) VLAN.</p></li>
+                <li><p class="text-neutral-700">VLAN-lar arası trafik FortiGate-də <strong>firewall policy</strong> ilə idarə olunur — hər VLAN ayrıca seqment.</p></li>
+            </ol>
+            <div class="code-block">
+                <pre><code>config switch-controller managed-switch
+    edit "S124EPTF00000001"
+        config ports
+            edit "port5"
+                set vlan "VLAN20"
+                set allowed-vlans "VOICE"
+            next
+        end
+    next
+end</code></pre>
+            </div>
+        </section>
+
+        <section id="nac" class="section-card">
+            <h2 class="section-title">{{i:scan-eye}} 3. NAC və Port Təhlükəsizliyi</h2>
+            <div class="feature-grid">
+                <div class="feature-item">{{i:id-card}}<p class="text-neutral-700"><strong>802.1X:</strong> port yalnız RADIUS (məs. FortiAuthenticator) ilə autentifikasiyadan sonra açılır.</p></div>
+                <div class="feature-item">{{i:tags}}<p class="text-neutral-700"><strong>NAC policy:</strong> cihaz növünə (printer, IP telefon, kamera) və ya MAC-a görə avtomatik VLAN təyini.</p></div>
+                <div class="feature-item">{{i:ban}}<p class="text-neutral-700"><strong>Karantin:</strong> kompromis olunmuş cihaz FortiGate-dən bir kliklə karantin VLAN-ına keçirilir.</p></div>
+                <div class="feature-item">{{i:shield-half}}<p class="text-neutral-700"><strong>Qoruma:</strong> DHCP snooping, STP root guard, BPDU guard, port security.</p></div>
+            </div>
+        </section>
+
+        <section id="capwap" class="section-card">
+            <h2 class="section-title">{{i:wifi}} 4. FortiAP və Wireless Controller</h2>
+            <div class="feature-grid mb-6">
+                <div class="feature-item">{{i:plug}}<p class="text-neutral-700"><strong>CAPWAP:</strong> FortiAP FortiGate-ə UDP 5246 (control) və 5247 (data) ilə qoşulur. AP-nin qoşulduğu interfeysdə <code>allowaccess</code>-də <code>fabric</code> olmalıdır.</p></div>
+                <div class="feature-item">{{i:user-check}}<p class="text-neutral-700"><strong>Authorize:</strong> WiFi &amp; Switch Controller → Managed FortiAPs-də AP təsdiqlənir və <strong>FortiAP profile</strong> təyin olunur.</p></div>
+                <div class="feature-item">{{i:radio-tower}}<p class="text-neutral-700"><strong>FortiAP profile:</strong> radio-lar (2.4/5/6 GHz), kanal və güc (DARRP — avtomatik kanal seçimi), hansı SSID-lərin yayımlanacağı.</p></div>
+                <div class="feature-item">{{i:cloud}}<p class="text-neutral-700"><strong>Alternativ:</strong> FortiGate olmayan yerlərdə FortiAP-lər FortiLAN Cloud-dan idarə oluna bilər.</p></div>
+            </div>
+        </section>
+
+        <section id="ssid" class="section-card">
+            <h2 class="section-title">{{i:signal}} 5. SSID: Tunnel və Bridge</h2>
+            <div class="table-wrap mb-6">
+                <table class="data-table">
+                    <thead><tr><th>Rejim</th><th>Trafik</th><th>Nə vaxt</th></tr></thead>
+                    <tbody>
+                        <tr><td><strong>Tunnel</strong></td><td>Bütün Wi-Fi trafiki CAPWAP tuneli ilə FortiGate-ə gəlir, SSID FortiGate-də interfeys kimi görünür</td><td>Mərkəzi təhlükəsizlik, qonaq şəbəkəsi</td></tr>
+                        <tr><td><strong>Bridge (local bridging)</strong></td><td>Trafik AP-dən birbaşa lokal LAN/VLAN-a çıxır</td><td>Yüksək trafik, uzaq filial</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="code-block">
+                <pre><code>config wireless-controller vap
+    edit "CORP-WIFI"
+        set ssid "CORP"
+        set security wpa2-only-enterprise
+        set auth radius
+        set radius-server "FAC"
+        set schedule "always"
+    next
+end</code></pre>
+                <p class="code-note">Korporativ SSID üçün WPA2/WPA3-Enterprise (802.1X, RADIUS); qonaqlar üçün ayrıca SSID, captive portal və yalnız internetə çıxış verən firewall policy.</p>
+            </div>
+        </section>
+
+        <section id="verify" class="section-card">
+            <h2 class="section-title">{{i:search-check}} 6. Yoxlama</h2>
+            <div class="code-block">
+                <pre><code>execute switch-controller get-conn-status
+diagnose switch-controller switch-info mac-table
+diagnose wireless-controller wlac -c wtp
+diagnose wireless-controller wlac -d sta</code></pre>
+            </div>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead><tr><th>Problem</th><th>Yoxlayın</th></tr></thead>
+                    <tbody>
+                        <tr><td>Switch tapılmır</td><td>Kabel FortiLink portundadırmı, switch FortiLink rejimindədirmi (standalone deyil)</td></tr>
+                        <tr><td>AP "offline"</td><td>AP IP alıbmı (DHCP), CAPWAP portları açıqdırmı, interfeysdə <code>fabric</code> access</td></tr>
+                        <tr><td>Wi-Fi istifadəçisi autentifikasiya olunmur</td><td>RADIUS server əlçatandırmı, shared secret, FortiAuthenticator logları</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+<!--END-->

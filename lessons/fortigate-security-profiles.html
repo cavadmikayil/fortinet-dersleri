@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>Security Profiles: AV, Web Filter, App Control, IPS — Fortinet Dərsləri</title>
+    <meta name="description" content="Flow və proxy inspection, antivirus, web və DNS filter, application control, IPS sensorları və profillərin policy-yə tətbiqi.">
+    <link rel="canonical" href="https://cavadmikayil.github.io/fortinet-dersleri/lessons/fortigate-security-profiles.html">
+    <meta name="theme-color" content="#0a0a0a">
+    <meta name="author" content="Cavad Mikayil">
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="../assets/favicon-32.png" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Fortinet Dərsləri">
+    <meta property="og:locale" content="az_AZ">
+    <meta property="og:title" content="Security Profiles: AV, Web Filter, App Control, IPS — Fortinet Dərsləri">
+    <meta property="og:description" content="Flow və proxy inspection, antivirus, web və DNS filter, application control, IPS sensorları və profillərin policy-yə tətbiqi.">
+    <meta property="og:url" content="https://cavadmikayil.github.io/fortinet-dersleri/lessons/fortigate-security-profiles.html">
+    <meta property="og:image" content="https://cavadmikayil.github.io/fortinet-dersleri/assets/og.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="../assets/fonts.css">
+    <link rel="stylesheet" href="../assets/theme.css">
+    <link rel="stylesheet" href="../assets/lesson.css">
+    <link rel="stylesheet" href="../assets/site.css">
+    <link rel="stylesheet" href="../assets/tailwind.css">
+</head>
+<body class="antialiased">
+
+    <header class="lesson-header" data-site-header>
+        <div class="lesson-header-inner">
+            <div class="lesson-head-title">
+                <a href="../index.html#fortigate" class="lesson-back" title="Bütün dərslər"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-left"></use></svg></a>
+                <h1><svg class="icon text-amber-600" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#shield-check"></use></svg> Security Profiles: AV, Web Filter, App Control, IPS</h1>
+                <span class="lesson-badge">FortiGate · 8-ci dərs</span>
+            </div>
+            <nav class="lesson-nav" aria-label="Dərsin bölmələri">
+                <a href="#intro" class="nav-link">Giriş</a>
+                <a href="#mode" class="nav-link">Flow və Proxy</a>
+                <a href="#av" class="nav-link">Antivirus</a>
+                <a href="#web" class="nav-link">Web və DNS Filter</a>
+                <a href="#app" class="nav-link">Application Control</a>
+                <a href="#ips" class="nav-link">IPS</a>
+                <a href="#apply" class="nav-link">Policy-yə tətbiq</a>
+                <a href="#videos" class="nav-link">Video</a>
+                <a href="../quiz.html?t=profiles" class="nav-link nav-quiz"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#notebook-pen"></use></svg> Quiz</a>
+                <button class="theme-toggle-btn" aria-label="Tema dəyiş"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#moon"></use></svg></button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 sm:px-6 py-8 max-w-6xl">
+        <section id="intro" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#shield-check"></use></svg> Giriş: NGFW-ni Firewall-dan Fərqləndirən Hissə</h2>
+            <p class="lead">
+                Policy trafiki "kim, haraya, hansı port" səviyyəsində idarə edir. <strong>Security profile</strong>-lar isə icazə verilmiş trafikin
+                <strong>içinə</strong> baxır: virus varmı, sayt hansı kateqoriyadadır, tətbiq Telegram-dır, yoxsa Torrent, trafikdə exploit varmı.
+                Profillər policy-yə qoşulur və FortiGuard imzaları ilə işləyir.
+            </p>
+            <div class="card-grid">
+                <div class="info-card accent"><h3><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#bug"></use></svg> Antivirus</h3><p class="text-neutral-700">Fayllarda zərərli proqram</p></div>
+                <div class="info-card"><h3><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#globe"></use></svg> Web / DNS Filter</h3><p class="text-neutral-700">Sayt və domen kateqoriyaları</p></div>
+                <div class="info-card"><h3><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#app-window"></use></svg> Application Control</h3><p class="text-neutral-700">Port-dan asılı olmayaraq tətbiqin tanınması</p></div>
+                <div class="info-card dark"><h3><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#shield-alert"></use></svg> IPS</h3><p>Hücum və zəiflik istismarı imzaları</p></div>
+            </div>
+        </section>
+
+        <section id="mode" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#git-compare"></use></svg> 1. Flow-based və Proxy-based Inspection</h2>
+            <div class="table-wrap mb-6">
+                <table class="data-table">
+                    <thead><tr><th></th><th>Flow-based</th><th>Proxy-based</th></tr></thead>
+                    <tbody>
+                        <tr><td>İş prinsipi</td><td>Paketlər axın halında yoxlanılır, fayl tam yığılmır</td><td>Fayl/sessiya tam yığılır, sonra yoxlanılır</td></tr>
+                        <tr><td>Sürət</td><td class="yes">Yüksək, az gecikmə</td><td class="no">Daha yavaş, daha çox resurs</td></tr>
+                        <tr><td>Dərinlik</td><td>Əksər ssenarilər üçün kifayətdir</td><td class="yes">Daha geniş seçimlər (məs. bəzi web filter və DLP funksiyaları)</td></tr>
+                        <tr><td>Harada seçilir</td><td colspan="2">Hər firewall policy-də: <code>set inspection-mode flow</code> və ya <code>proxy</code></td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="note-box">
+                <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#lightbulb"></use></svg>
+                <p class="text-neutral-800">Defolt <strong>flow-based</strong> əksər şirkətlər üçün düzgün seçimdir. Proxy yalnız konkret funksiya lazım olanda və cihazın gücü imkan verəndə seçilir.</p>
+            </div>
+        </section>
+
+        <section id="av" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#bug"></use></svg> 2. Antivirus</h2>
+            <div class="feature-grid mb-6">
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#file-search"></use></svg><p class="text-neutral-700"><strong>İmza bazası:</strong> FortiGuard AV imzaları; modeldən asılı olaraq normal və ya genişləndirilmiş baza.</p></div>
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#zap"></use></svg><p class="text-neutral-700"><strong>Outbreak Prevention:</strong> imzası hələ yaranmamış yeni zərərli faylları FortiGuard hash sorğusu ilə tutur.</p></div>
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#flask-conical"></use></svg><p class="text-neutral-700"><strong>FortiSandbox / FortiGate Cloud Sandbox:</strong> şübhəli faylları izolə mühitdə işə salıb davranışını yoxlamaq.</p></div>
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#lock"></use></svg><p class="text-neutral-700"><strong>Diqqət:</strong> HTTPS içindəki faylları görmək üçün <strong>deep SSL inspection</strong> lazımdır.</p></div>
+            </div>
+            <div class="code-block">
+                <pre><code>config antivirus profile
+    edit "AV-STANDARD"
+        config http
+            set av-scan block
+        end
+        config ftp
+            set av-scan block
+        end
+        config smtp
+            set av-scan block
+        end
+    next
+end</code></pre>
+                <p class="code-note">Test: EICAR test faylını (zərərsiz test imzası) yükləməyə çalışın — FortiGate blok səhifəsi göstərməlidir.</p>
+            </div>
+        </section>
+
+        <section id="web" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#globe"></use></svg> 3. Web Filter və DNS Filter</h2>
+            <div class="card-grid mb-6">
+                <div class="info-card accent"><h3><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#list-filter"></use></svg> FortiGuard kateqoriyaları</h3><p class="text-neutral-700">Saytlar kateqoriyalara bölünür: Malicious Websites, Phishing, Gambling, Social Networking, Streaming Media... Hər kateqoriya üçün Allow, Monitor, Block, Warning və ya Authenticate.</p></div>
+                <div class="info-card"><h3><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#link"></use></svg> Static URL Filter</h3><p class="text-neutral-700">Kateqoriyadan asılı olmayaraq konkret URL-lərə icazə və ya qadağa (wildcard və regex dəstəklənir).</p></div>
+                <div class="info-card dark"><h3><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#at-sign"></use></svg> DNS Filter</h3><p>DNS sorğusu mərhələsində bloklama: botnet C&amp;C domenləri, kateqoriyalar. SSL inspection olmadan da işləyir və çox yüngüldür.</p></div>
+            </div>
+            <div class="code-block">
+                <pre><code>diagnose debug rating                    # FortiGuard web filter serverləri və bağlantı
+diagnose webfilter fortiguard cache dump # kateqoriya keşi</code></pre>
+            </div>
+            <div class="note-box">
+                <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#triangle-alert"></use></svg>
+                <p class="text-neutral-800"><strong>HTTPS saytlar:</strong> <code>certificate-inspection</code> ilə FortiGate yalnız domeni (SNI/sertifikat) görür — kateqoriya bloklaması işləyir, amma URL yolu və səhifə məzmunu görünmür. Tam URL filtri üçün deep inspection lazımdır.</p>
+            </div>
+        </section>
+
+        <section id="app" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#app-window"></use></svg> 4. Application Control</h2>
+            <p class="lead">Tətbiqi port-a görə deyil, <strong>trafikin imzasına</strong> görə tanıyır: 443-dən gedən Telegram, Zoom, Torrent, VPN proqramları və s.</p>
+            <div class="feature-grid mb-6">
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#layers"></use></svg><p class="text-neutral-700"><strong>Kateqoriyalar:</strong> P2P, Proxy, Remote.Access, Social.Media, Game... — hər biri üçün Allow, Monitor, Block.</p></div>
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#sliders-horizontal"></use></svg><p class="text-neutral-700"><strong>Override:</strong> kateqoriya bloklu olsa da konkret tətbiqə icazə vermək (məs. Social.Media blok, LinkedIn icazəli).</p></div>
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#eye"></use></svg><p class="text-neutral-700"><strong>Monitor ilə başlayın:</strong> əvvəlcə bir-iki həftə yalnız loglayın, sonra real istifadəyə görə qərar verin.</p></div>
+            </div>
+            <div class="code-block">
+                <pre><code>config application list
+    edit "APP-CORP"
+        config entries
+            edit 1
+                set category 2 6
+                set action block
+            next
+        end
+    next
+end</code></pre>
+                <p class="code-note">Kateqoriya ID-ləri FortiGuard bazasından gəlir; konfiqurasiyanı GUI-də etmək daha rahatdır, CLI-da isə <code>show application list</code> ilə nəticəni yoxlayın.</p>
+            </div>
+        </section>
+
+        <section id="ips" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#shield-alert"></use></svg> 5. IPS (Intrusion Prevention)</h2>
+            <p class="lead">IPS trafikdə məlum hücumları (exploit, brute-force, botnet əlaqəsi) imzalar və anomaliya aşkarlaması ilə tutur. <strong>İnternetə açıq serverlər</strong> üçün ən vacib qoruma qatıdır.</p>
+            <div class="table-wrap mb-6">
+                <table class="data-table">
+                    <thead><tr><th>Hazır IPS sensor</th><th>Nə üçün</th></tr></thead>
+                    <tbody>
+                        <tr><td><code>default</code></td><td>Kritik və yüksək imzalar bloklanır — başlanğıc üçün</td></tr>
+                        <tr><td><code>protect_client</code></td><td>İstifadəçi kompüterlərinə qarşı hücumlar (brauzer, ofis proqramları)</td></tr>
+                        <tr><td><code>protect_http_server</code></td><td>Web serverlərə qarşı hücumlar — VIP policy-ləri üçün</td></tr>
+                        <tr><td><code>high_security</code></td><td>Daha geniş bloklama — false positive riski daha yüksəkdir</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="feature-grid">
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#filter"></use></svg><p class="text-neutral-700"><strong>Filtrlər:</strong> imzalar severity, hədəf (client/server), OS və tətbiqə görə seçilir.</p></div>
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-slash"></use></svg><p class="text-neutral-700"><strong>False positive:</strong> qanuni trafik bloklananda konkret imza üçün exempt IP və ya action dəyişikliyi edilir — bütün IPS söndürülmür.</p></div>
+                <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#skull"></use></svg><p class="text-neutral-700"><strong>Botnet C&amp;C:</strong> IPS sensorunda "Scan Outgoing Connections to Botnet Sites" ilə yoluxmuş hostların əlaqəsini bloklamaq.</p></div>
+            </div>
+        </section>
+
+        <section id="apply" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#link"></use></svg> 6. Profilləri Policy-yə Tətbiq Etmək</h2>
+            <div class="code-block">
+                <pre><code>config firewall policy
+    edit 3
+        set utm-status enable
+        set inspection-mode flow
+        set ssl-ssh-profile "certificate-inspection"
+        set av-profile "AV-STANDARD"
+        set webfilter-profile "default"
+        set dnsfilter-profile "default"
+        set application-list "APP-CORP"
+        set ips-sensor "default"
+        set logtraffic utm
+    next
+end</code></pre>
+            </div>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead><tr><th>Trafik</th><th>Tövsiyə olunan profillər</th></tr></thead>
+                    <tbody>
+                        <tr><td>İstifadəçilər → İnternet</td><td>Web Filter, DNS Filter, App Control, AV, IPS (protect_client), SSL inspection</td></tr>
+                        <tr><td>İnternet → Server (VIP)</td><td>IPS (protect_http_server və s.), AV; HTTPS üçün server sertifikatı ilə inbound inspection</td></tr>
+                        <tr><td>Daxili seqmentlər arası</td><td>IPS və AV — yoluxmanın yayılmasını (lateral movement) dayandırmaq üçün</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="text-neutral-700 mt-4">Hadisələrə baxmaq: GUI → <strong>Log &amp; Report → Security Events</strong> və FortiView. Məsələ çıxanda hansı profilin blokladığı log-da yazılır.</p>
+        </section>
+
+        <section id="videos" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-youtube"></use></svg> Video Dərslər</h2>
+            <p class="lead">Mövzunu praktikada görmək üçün müəllifin YouTube kanalındakı video dərslər (yeni pəncərədə açılır).</p>
+            <div class="video-list">
+                <a class="video-link" href="https://www.youtube.com/watch?v=UkBW3YHp5jk" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-play"></use></svg><span>Fortigate Firewall 9 - Sosyal Medya sayt və proqramların blok edilməsi, Web &amp; Application Filter</span><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#external-link"></use></svg></a>
+                <a class="video-link" href="https://www.youtube.com/watch?v=VKdoVkG0Z9Q" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-play"></use></svg><span>Fortigate Firewall 27 - App based rule ilə Tiktok və İnstagrama qadağa!</span><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#external-link"></use></svg></a>
+                <a class="video-link" href="https://www.youtube.com/watch?v=WxC4MdpdkNg" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-play"></use></svg><span>Fortigate Firewall 28 - Web Filter ilə Onedrive saytını qadağa et, Fayl oğurlanmasının qarşısını al</span><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#external-link"></use></svg></a>
+                <a class="video-link" href="https://www.youtube.com/watch?v=ml8oHxqHKgw" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-play"></use></svg><span>Fortigate Firewall 26 - Traffic Shaping ilə internet sürətinə limit qoy!</span><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#external-link"></use></svg></a>
+            </div>
+        </section>
+
+        <section class="section-card lesson-end" data-lesson="lessons/fortigate-security-profiles.html">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#flag"></use></svg> Dərsi bitirdiniz?</h2>
+            <p class="lead">Dərsi oxumusunuzsa qeyd edin — irəliləyişiniz Ana Səhifədə görünür. Sonra 6 sualdan ibarət testlə özünüzü yoxlayın.</p>
+            <div class="lesson-end-actions">
+                <button type="button" class="done-btn" data-href="lessons/fortigate-security-profiles.html" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-dot"></use></svg> <span>Oxudum</span></button>
+                <a class="btn-primary" href="../quiz.html?t=profiles"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#notebook-pen"></use></svg> Mövzu testi</a>
+            </div>
+            <nav class="pager" aria-label="Dərslər arasında keçid"><a class="pager-link" href="fortigate-sdwan.html"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-left"></use></svg> <span><small>Əvvəlki dərs</small>SD-WAN</span></a><a class="pager-link next" href="fortigate-ssl-inspection.html"><span><small>Növbəti dərs</small>SSL/SSH Inspection</span> <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-right"></use></svg></a></nav>
+        </section>
+    </main>
+
+    <footer class="brand-footer">
+        <div class="brand-footer-inner">
+            <div class="brand-footer-top">
+                <div>
+                    <a href="../index.html" class="brand-footer-name"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#shield-check"></use></svg> Fortinet Dərsləri</a>
+                    <p class="brand-footer-tagline">Cavad Mikayil — IT Director, IT Instructor, Network Security Engineer · PCNSA · FCP · Security+ · 2xCCNA</p>
+                </div>
+                <nav class="brand-footer-links" aria-label="Footer keçidləri">
+                    <a href="../index.html">Ana Səhifə</a>
+                    <a href="../quiz.html">Quiz</a>
+                    <a href="../cli.html">CLI Arayışı</a>
+                    <a href="https://portal.cavadmikayil.com/" target="_blank" rel="noopener">Təlim Portalı</a>
+                </nav>
+            </div>
+            <div class="brand-footer-social-wrap">
+                <div class="brand-footer-social" aria-label="Sosial şəbəkələr">
+                    <a href="https://youtube.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="YouTube kanalı" aria-label="YouTube kanalı"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-youtube"></use></svg></a>
+                    <a href="https://az.linkedin.com/in/cavad-mikayil-0a8153212" target="_blank" rel="noopener noreferrer" title="LinkedIn" aria-label="LinkedIn"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-linkedin-in"></use></svg></a>
+                    <a href="https://instagram.com/cavadmikayil.com_" target="_blank" rel="noopener noreferrer" title="Instagram" aria-label="Instagram"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-instagram"></use></svg></a>
+                    <a href="https://t.me/cavadmikayil" target="_blank" rel="noopener noreferrer" title="Telegram" aria-label="Telegram"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-telegram"></use></svg></a>
+                    <a href="https://tiktok.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="TikTok" aria-label="TikTok"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-tiktok"></use></svg></a>
+                    <a href="https://cavadmikayil.com" target="_blank" rel="noopener noreferrer" title="Blog sayt" aria-label="Blog sayt"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#globe"></use></svg></a>
+                    <a href="mailto:info@cavadmikayil.com" title="Email" aria-label="Email"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#mail"></use></svg></a>
+                </div>
+            </div>
+            <p class="brand-footer-disclaimer">Fortinet, FortiGate, FortiManager, FortiAnalyzer və digər məhsul adları Fortinet, Inc. şirkətinin ticarət nişanlarıdır. Bu sayt müstəqil təhsil resursudur və Fortinet ilə rəsmi əlaqəsi yoxdur.</p>
+            <p class="brand-footer-copy">&copy; 2026 <strong>Cavad Mikayil</strong>. Bütün hüquqlar qorunur.</p>
+        </div>
+    </footer>
+
+    <script src="../assets/lesson.js"></script>
+    <script src="../assets/theme.js"></script>
+</body>
+</html>

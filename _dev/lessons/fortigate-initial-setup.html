@@ -1,0 +1,178 @@
+<!--PAGE title="FortiGate İlk Quraşdırma" icon="rocket" nav="intro:Giriş|access:İlk qoşulma|basics:Əsas ayarlar|network:WAN və LAN|register:Qeydiyyat|firmware:Firmware|backup:Backup"-->
+        <section id="intro" class="section-card">
+            <h2 class="section-title">{{i:rocket}} Giriş: Qutudan Çıxandan İnternetə Qədər</h2>
+            <p class="lead">
+                Yeni FortiGate-i şəbəkəyə qoşmazdan əvvəl bir neçə addım mütləqdir: <strong>admin parolu</strong>, <strong>firmware</strong>,
+                <strong>vaxt və DNS</strong>, <strong>interfeyslər</strong>, <strong>default route</strong> və ilk <strong>firewall policy</strong>.
+                Bu dərsdə həmin ardıcıllığı GUI və CLI ilə keçirik.
+            </p>
+            <ol class="steps max-w-3xl mx-auto">
+                <li><p class="text-neutral-700">Console və ya idarəetmə portu ilə qoşulun, admin parolunu təyin edin.</p></li>
+                <li><p class="text-neutral-700">Hostname, vaxt (NTP) və DNS-i qurun.</p></li>
+                <li><p class="text-neutral-700">WAN və LAN interfeyslərini, default route-u və internet policy-sini yaradın.</p></li>
+                <li><p class="text-neutral-700">Cihazı FortiCare-də qeydiyyatdan keçirin, FortiGuard lisenziyalarını aktiv edin.</p></li>
+                <li><p class="text-neutral-700">Tövsiyə olunan firmware-ə yeniləyin və konfiqurasiyanın backup-ını götürün.</p></li>
+            </ol>
+        </section>
+
+        <section id="access" class="section-card">
+            <h2 class="section-title">{{i:plug}} 1. İlk Qoşulma</h2>
+            <div class="card-grid mb-6">
+                <div class="info-card accent"><h3>{{i:terminal}} Console</h3><p class="text-neutral-700">RJ-45/USB console kabeli, terminal proqramı (PuTTY və s.): <strong>9600 baud, 8 data bit, parity yox, 1 stop bit</strong>. Şəbəkə ayarları bilinməyəndə ən etibarlı yoldur.</p></div>
+                <div class="info-card"><h3>{{i:globe}} GUI (HTTPS)</h3><p class="text-neutral-700">Bir çox modeldə <strong>MGMT</strong> və ya <strong>port1</strong> defolt olaraq <code>192.168.1.99/24</code>-dür. Kompüterə eyni şəbəkədən IP verib <code>https://192.168.1.99</code> açın. Bəzi desktop modellərdə LAN portları DHCP ilə IP paylayır.</p></div>
+                <div class="info-card dark"><h3>{{i:key-round}} Defolt giriş</h3><p>İstifadəçi adı <strong>admin</strong>, parol boş. FortiOS ilk girişdə yeni parol təyin etməyi məcbur edir.</p></div>
+            </div>
+            <div class="note-box">
+                {{i:triangle-alert}}
+                <p class="text-neutral-800"><strong>Model fərqi:</strong> defolt IP və portlar modeldən asılıdır. Dəqiq məlumat cihazın <strong>Quick Start Guide</strong>-ındadır. Şübhə varsa console ilə qoşulub <code>show system interface</code> ilə yoxlayın.</p>
+            </div>
+        </section>
+
+        <section id="basics" class="section-card">
+            <h2 class="section-title">{{i:settings}} 2. Hostname, Vaxt və DNS</h2>
+            <p class="lead">Düzgün vaxt <strong>loglar, sertifikatlar, VPN və FortiGuard</strong> üçün vacibdir. Hostname isə loglarda və FortiManager-də cihazı tanımağa kömək edir.</p>
+            <div class="code-block">
+                <pre><code>config system global
+    set hostname "FGT-HQ-01"
+    set admintimeout 15
+end
+
+config system ntp
+    set ntpsync enable
+    set type fortiguard
+    set syncinterval 60
+end
+
+config system dns
+    set primary 96.45.45.45
+    set secondary 96.45.46.46
+end</code></pre>
+                <p class="code-note">96.45.45.45 və 96.45.46.46 — FortiGuard DNS serverləridir. Şirkətdə öz DNS serveriniz (məs. Active Directory) varsa, onu yazın. Vaxt zonasını GUI-də System → Settings bölməsindən seçin.</p>
+            </div>
+        </section>
+
+        <section id="network" class="section-card">
+            <h2 class="section-title">{{i:network}} 3. WAN, LAN, Default Route və İlk Policy</h2>
+            <div class="tab-bar" data-tabs>
+                <button class="tab-btn active-tab" data-pane="is-wan">WAN</button>
+                <button class="tab-btn inactive-tab" data-pane="is-lan">LAN</button>
+                <button class="tab-btn inactive-tab" data-pane="is-route">Default route</button>
+                <button class="tab-btn inactive-tab" data-pane="is-policy">Policy</button>
+            </div>
+            <div id="is-wan">
+                <div class="code-block">
+                    <pre><code>config system interface
+    edit "port1"
+        set alias "WAN1"
+        set role wan
+        set mode static
+        set ip 203.0.113.2 255.255.255.248
+        set allowaccess ping
+    next
+end</code></pre>
+                    <p class="code-note">Provayder IP-ni DHCP ilə verirsə: <code>set mode dhcp</code>. WAN-da HTTPS/SSH idarəetməsini açmayın — lazım olsa trusted host və VPN istifadə edin.</p>
+                </div>
+            </div>
+            <div id="is-lan" class="hidden">
+                <div class="code-block">
+                    <pre><code>config system interface
+    edit "port2"
+        set alias "LAN"
+        set role lan
+        set mode static
+        set ip 192.168.10.1 255.255.255.0
+        set allowaccess ping https ssh
+    next
+end</code></pre>
+                </div>
+            </div>
+            <div id="is-route" class="hidden">
+                <div class="code-block">
+                    <pre><code>config router static
+    edit 0
+        set dst 0.0.0.0 0.0.0.0
+        set gateway 203.0.113.1
+        set device "port1"
+    next
+end</code></pre>
+                    <p class="code-note">WAN DHCP ilə işləyirsə, default route provayderdən avtomatik gəlir (interfeysdə <code>set defaultgw enable</code>).</p>
+                </div>
+            </div>
+            <div id="is-policy" class="hidden">
+                <div class="code-block">
+                    <pre><code>config firewall policy
+    edit 0
+        set name "LAN-to-Internet"
+        set srcintf "port2"
+        set dstintf "port1"
+        set srcaddr "all"
+        set dstaddr "all"
+        set action accept
+        set schedule "always"
+        set service "ALL"
+        set nat enable
+        set logtraffic all
+    next
+end</code></pre>
+                    <p class="code-note">Policy olmadan heç bir trafik keçmir — FortiGate defolt olaraq hər şeyi bloklayır (implicit deny). Security profile-ları sonrakı dərslərdə əlavə edəcəyik.</p>
+                </div>
+            </div>
+            <p class="text-neutral-700 mt-4 mb-3">Yoxlama:</p>
+            <div class="code-block">
+                <pre><code>get system interface physical
+get router info routing-table all
+execute ping 8.8.8.8
+execute ping fortinet.com</code></pre>
+            </div>
+        </section>
+
+        <section id="register" class="section-card">
+            <h2 class="section-title">{{i:badge-check}} 4. FortiCare Qeydiyyatı və Lisenziyalar</h2>
+            <div class="feature-grid">
+                <div class="feature-item">{{i:id-card}}<p class="text-neutral-700"><strong>Qeydiyyat:</strong> <code>support.fortinet.com</code> portalında hesab yaradın və cihazın seriya nömrəsini qeydiyyatdan keçirin. GUI-də bunu Dashboard → Licenses widget-indən də etmək olar.</p></div>
+                <div class="feature-item">{{i:shield-check}}<p class="text-neutral-700"><strong>Lisenziyalar:</strong> FortiCare (dəstək və firmware) və FortiGuard (imzalar, web filter) ayrı müqavilələrdir. Qeydiyyatdan sonra FortiGate onları FortiGuard serverlərindən avtomatik çəkir.</p></div>
+                <div class="feature-item">{{i:calendar-clock}}<p class="text-neutral-700"><strong>Müddət:</strong> lisenziya bitmə tarixlərini izləyin — bitən IPS/AV imzaları cihazı yeni təhdidlərə qarşı "kor" edir.</p></div>
+            </div>
+            <div class="code-block mt-6">
+                <pre><code>get system status
+diagnose autoupdate versions</code></pre>
+            </div>
+        </section>
+
+        <section id="firmware" class="section-card">
+            <h2 class="section-title">{{i:upload}} 5. Firmware Yeniləmə</h2>
+            <ol class="steps max-w-3xl mx-auto mb-6">
+                <li><p class="text-neutral-700">Fortinet-in <strong>tövsiyə olunan</strong> versiyasını və <strong>Release Notes</strong>-u oxuyun (məlum problemlər, dəstəklənən modellər).</p></li>
+                <li><p class="text-neutral-700">Rəsmi <strong>Upgrade Path</strong> alətində cari versiyadan hədəf versiyaya keçid yolunu yoxlayın — bəzən ara versiyalar lazımdır.</p></li>
+                <li><p class="text-neutral-700">Yeniləmədən əvvəl <strong>konfiqurasiya backup-ı</strong> götürün.</p></li>
+                <li><p class="text-neutral-700">GUI: <strong>System → Firmware &amp; Registration</strong> və ya image faylını yükləyin. Cihaz yenidən başlayır.</p></li>
+                <li><p class="text-neutral-700">Yeniləmədən sonra <code>get system status</code>, interfeyslər, VPN və policy-ləri yoxlayın.</p></li>
+            </ol>
+            <div class="code-block">
+                <pre><code>execute backup config tftp FGT-HQ-01-before-upgrade.conf 10.0.0.20
+execute restore image tftp FGT_60F-v7.4.x.out 10.0.0.20</code></pre>
+            </div>
+            <div class="note-box">
+                {{i:triangle-alert}}
+                <p class="text-neutral-800"><strong>İstehsalatda:</strong> firmware-i iş saatlarından kənar, dəyişiklik pəncərəsində yeniləyin. HA klasterdə FortiOS üzvləri növbə ilə yeniləyir — bunu HA dərsində görəcəyik.</p>
+            </div>
+        </section>
+
+        <section id="backup" class="section-card">
+            <h2 class="section-title">{{i:archive-restore}} 6. Backup, Reset və Parol Bərpası</h2>
+            <div class="table-wrap mb-6">
+                <table class="data-table">
+                    <thead><tr><th>Əməliyyat</th><th>GUI</th><th>CLI</th></tr></thead>
+                    <tbody>
+                        <tr><td>Konfiqurasiya backup-ı</td><td>Admin menyusu → Configuration → Backup</td><td><code>execute backup config tftp &lt;fayl&gt; &lt;ip&gt;</code></td></tr>
+                        <tr><td>Backup-dan bərpa</td><td>Configuration → Restore</td><td><code>execute restore config tftp &lt;fayl&gt; &lt;ip&gt;</code></td></tr>
+                        <tr><td>Zavod ayarlarına qaytarmaq</td><td>—</td><td><code>execute factoryreset</code></td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="note-box">
+                {{i:lock}}
+                <p class="text-neutral-800"><strong>Təhlükəsizlik:</strong> backup faylında parollar və açarlar var — onu parolla şifrələyin (GUI-də "Encrypt configuration") və təhlükəsiz yerdə saxlayın. Admin parolu unudulanda bərpa yalnız <strong>console</strong> ilə, cihaz yenidən başladıqdan dərhal sonra mümkündür; bu imkanı fiziki təhlükəsizlik üçün <code>set admin-maintainer disable</code> ilə söndürmək olar.</p>
+            </div>
+        </section>
+<!--END-->

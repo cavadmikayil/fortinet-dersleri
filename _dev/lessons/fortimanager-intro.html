@@ -1,0 +1,126 @@
+<!--PAGE title="FortiManager: Mərkəzi İdarəetmə və ADOM" icon="layout-dashboard" nav="intro:Giriş|arch:Arxitektura|adom:ADOM|register:Cihaz əlavə etmək|sync:Sinxronizasiya|devmgr:Device Manager|verify:Yoxlama"-->
+        <section id="intro" class="section-card">
+            <h2 class="section-title">{{i:layout-dashboard}} Giriş: 50 FortiGate-i Bir Yerdən İdarə Etmək</h2>
+            <p class="lead">
+                Bir-iki FortiGate-i GUI-dən idarə etmək rahatdır. Filialların sayı artanda isə eyni obyekti 50 cihazda əl ilə yaratmaq,
+                firmware yeniləmək və konfiqurasiyaları uyğun saxlamaq mümkünsüz olur. <strong>FortiManager</strong> bütün FortiGate-lərin
+                konfiqurasiyasını, policy-lərini, firmware-ni və FortiGuard yeniləmələrini <strong>mərkəzdən</strong> idarə edir.
+            </p>
+            <div class="card-grid">
+                <div class="info-card accent"><h3>{{i:boxes}} Vahid obyektlər</h3><p class="text-neutral-700">Address, service, profillər bir dəfə yaradılır və bütün cihazlarda istifadə olunur.</p></div>
+                <div class="info-card"><h3>{{i:history}} Revision history</h3><p class="text-neutral-700">Hər install-dan sonra konfiqurasiyanın versiyası saxlanılır — müqayisə və geri qaytarma.</p></div>
+                <div class="info-card dark"><h3>{{i:upload}} Firmware və FortiGuard</h3><p>Cihazların firmware-ini planla yeniləmək; FortiManager lokal FortiGuard serveri kimi imzaları paylaya bilər.</p></div>
+            </div>
+        </section>
+
+        <section id="arch" class="section-card">
+            <h2 class="section-title">{{i:network}} 1. Arxitektura</h2>
+            <div class="feature-grid mb-6">
+                <div class="feature-item">{{i:server}}<p class="text-neutral-700"><strong>Forma:</strong> aparat (appliance), VM (VMware, Hyper-V, KVM, bulud) və FortiManager Cloud. Lisenziya idarə olunan cihaz sayına görədir.</p></div>
+                <div class="feature-item">{{i:plug}}<p class="text-neutral-700"><strong>FGFM protokolu:</strong> FortiGate ilə FortiManager arasında TCP 541 üzərində şifrəli tunel — konfiqurasiya, monitorinq və firmware bu kanaldan gedir.</p></div>
+                <div class="feature-item">{{i:database}}<p class="text-neutral-700"><strong>Device database:</strong> FortiManager hər cihazın konfiqurasiyasının öz nüsxəsini saxlayır. Dəyişiklik əvvəl bu bazada edilir, sonra cihaza <strong>install</strong> olunur.</p></div>
+                <div class="feature-item">{{i:users}}<p class="text-neutral-700"><strong>Çoxlu admin:</strong> workspace (ADOM/policy package kilidləmə) rejimi ilə iki admin eyni anda eyni şeyi dəyişə bilmir.</p></div>
+            </div>
+            <div class="code-block no-copy">
+                <pre><code>  Admin ──GUI──► FortiManager ──FGFM (TCP 541)──► FGT-HQ
+                     │                         ├──► FGT-BRANCH-01
+                     │                         └──► FGT-BRANCH-02 ...
+                     └── Device DB + Policy Packages + Objects + Revision history</code></pre>
+            </div>
+        </section>
+
+        <section id="adom" class="section-card">
+            <h2 class="section-title">{{i:layers}} 2. ADOM — Administrative Domain</h2>
+            <p class="lead"><strong>ADOM</strong> FortiManager-i məntiqi bölmələrə ayırır: hər ADOM-un öz cihazları, obyektləri, policy package-ləri və adminləri olur. MSSP-lər hər müştəri üçün, böyük şirkətlər isə region və ya biznes bölməsi üçün ADOM istifadə edir.</p>
+            <div class="feature-grid mb-6">
+                <div class="feature-item">{{i:git-branch}}<p class="text-neutral-700"><strong>ADOM versiyası:</strong> hər ADOM müəyyən FortiOS versiyası üçündür (məs. 7.4). Cihazları yeniləyəndə ADOM-u da yeniləmək (upgrade) lazımdır.</p></div>
+                <div class="feature-item">{{i:user-lock}}<p class="text-neutral-700"><strong>Admin hüquqları:</strong> admin yalnız ona verilmiş ADOM-ları görür.</p></div>
+                <div class="feature-item">{{i:globe}}<p class="text-neutral-700"><strong>Global ADOM:</strong> bütün ADOM-lara tətbiq olunan header/footer policy-ləri və ortaq obyektlər.</p></div>
+            </div>
+            <div class="note-box">
+                {{i:lightbulb}}
+                <p class="text-neutral-800">ADOM-lar defolt olaraq söndürülü ola bilər (System Settings-də aktiv edilir). Kiçik mühitdə bir "root" ADOM kifayətdir; ADOM strukturunu sonradan dəyişmək çətindir, ona görə əvvəlcədən planlayın.</p>
+            </div>
+        </section>
+
+        <section id="register" class="section-card">
+            <h2 class="section-title">{{i:plus}} 3. FortiGate-i Əlavə Etmək</h2>
+            <div class="tab-bar" data-tabs>
+                <button class="tab-btn active-tab" data-pane="rg-fgt">FortiGate tərəfindən</button>
+                <button class="tab-btn inactive-tab" data-pane="rg-fmg">FortiManager tərəfindən</button>
+            </div>
+            <div id="rg-fgt">
+                <div class="code-block">
+                    <pre><code>config system central-management
+    set type fortimanager
+    set fmg "10.0.0.40"
+end</code></pre>
+                    <p class="code-note">FortiGate FortiManager-ə qoşulur, cihaz FortiManager-də <strong>Unauthorized Devices</strong> siyahısında görünür. Admin onu <strong>Authorize</strong> edir və ADOM seçir. Cihazın idarəetmə interfeysində <code>allowaccess</code>-də <code>fgfm</code> olmalıdır.</p>
+                </div>
+            </div>
+            <div id="rg-fmg" class="hidden">
+                <ol class="steps max-w-3xl mx-auto">
+                    <li><p class="text-neutral-700"><strong>Device Manager → Add Device → Discover Device</strong>: FortiGate-in IP-si, admin istifadəçi adı və parolu.</p></li>
+                    <li><p class="text-neutral-700">FortiManager cihaza qoşulur, modeli və versiyanı tanıyır.</p></li>
+                    <li><p class="text-neutral-700">Cihazın mövcud konfiqurasiyası <strong>import</strong> olunur: policy-lər policy package-ə, obyektlər ADOM bazasına.</p></li>
+                </ol>
+            </div>
+            <div class="note-box mt-6">
+                {{i:triangle-alert}}
+                <p class="text-neutral-800"><strong>Import mərhələsi:</strong> eyni adlı, amma fərqli dəyərli obyektlər (məs. iki filialda fərqli "LAN" subnet) konflikt yaradır. Import wizard bunları göstərir — per-device mapping ilə həll edin (növbəti dərs).</p>
+            </div>
+        </section>
+
+        <section id="sync" class="section-card">
+            <h2 class="section-title">{{i:refresh-cw}} 4. Sinxronizasiya Vəziyyətləri</h2>
+            <div class="table-wrap mb-6">
+                <table class="data-table">
+                    <thead><tr><th>Vəziyyət</th><th>Mənası</th><th>Nə etməli</th></tr></thead>
+                    <tbody>
+                        <tr><td><strong>Synchronized</strong></td><td>Device DB və cihaz eynidir</td><td class="yes">Hər şey qaydasındadır</td></tr>
+                        <tr><td><strong>Modified</strong></td><td>FortiManager-də dəyişiklik edilib, cihaza hələ install olunmayıb</td><td>Install edin</td></tr>
+                        <tr><td><strong>Out of Sync / Auto-update</strong></td><td>Kimsə cihazın özündə (lokal GUI/CLI) dəyişiklik edib</td><td>Dəyişikliyi qəbul edin (retrieve) və ya FortiManager versiyası ilə üzərindən yazın</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="note-box">
+                {{i:lightbulb}}
+                <p class="text-neutral-800"><strong>Qızıl qayda:</strong> FortiManager istifadə olunursa, <strong>dəyişikliklər yalnız FortiManager-dən</strong> edilir. Lokal dəyişikliklər konfiqurasiyanı "out of sync" edir və növbəti install-da itə bilər.</p>
+            </div>
+        </section>
+
+        <section id="devmgr" class="section-card">
+            <h2 class="section-title">{{i:settings}} 5. Device Manager İmkanları</h2>
+            <div class="feature-grid">
+                <div class="feature-item">{{i:ethernet-port}}<p class="text-neutral-700"><strong>Cihaz səviyyəsi:</strong> interfeyslər, route-lar, DNS, admin hesabları — device DB üzərində.</p></div>
+                <div class="feature-item">{{i:file-code}}<p class="text-neutral-700"><strong>Provisioning template-ləri:</strong> System, IPsec tunnel, SD-WAN, routing və CLI (Jinja) template-ləri ilə yeni filialı standart qaydada qurmaq.</p></div>
+                <div class="feature-item">{{i:terminal}}<p class="text-neutral-700"><strong>Scripts:</strong> CLI skriptləri bir neçə cihazda (device DB və ya birbaşa cihazda) icra etmək.</p></div>
+                <div class="feature-item">{{i:upload}}<p class="text-neutral-700"><strong>Firmware:</strong> qrup halında, cədvəllə yeniləmə; upgrade path FortiManager tərəfindən yoxlanılır.</p></div>
+                <div class="feature-item">{{i:rocket}}<p class="text-neutral-700"><strong>Zero-touch:</strong> yeni FortiGate seriya nömrəsi ilə əvvəlcədən model device kimi yaradılır, filiala çatanda internetə qoşulub konfiqurasiyanı avtomatik alır.</p></div>
+            </div>
+        </section>
+
+        <section id="verify" class="section-card">
+            <h2 class="section-title">{{i:search-check}} 6. Yoxlama və Troubleshooting</h2>
+            <div class="code-block">
+                <pre><code># FortiGate tərəfində
+get system central-management
+diagnose debug application fgfmd -1
+diagnose debug enable
+execute ping 10.0.0.40
+
+# FortiManager tərəfində
+diagnose dvm device list</code></pre>
+            </div>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead><tr><th>Problem</th><th>Yoxlayın</th></tr></thead>
+                    <tbody>
+                        <tr><td>Cihaz Unauthorized siyahısında görünmür</td><td>TCP 541 açıqdırmı, <code>allowaccess</code>-də <code>fgfm</code>, NAT arxasındadırsa FortiManager-in IP-si düzgündürmü</td></tr>
+                        <tr><td>Cihaz "offline" görünür</td><td>FGFM tuneli düşüb — şəbəkə, sertifikat və ya vaxt (NTP) problemi</td></tr>
+                        <tr><td>Install uğursuz olur</td><td>Install preview-də xəta sətrinə baxın; ADOM versiyası cihazın FortiOS versiyası ilə uyğundurmu</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+<!--END-->

@@ -1,0 +1,167 @@
+<!--PAGE title="İstifadəçilər və Autentifikasiya: LDAP, RADIUS, FSSO" icon="user-lock" nav="intro:Giriş|local:Local istifadəçilər|ldap:LDAP|radius:RADIUS|fsso:FSSO|policy:İdentity policy|verify:Yoxlama"-->
+        <section id="intro" class="section-card">
+            <h2 class="section-title">{{i:user-lock}} Giriş: IP Ünvanı Yox, İstifadəçi</h2>
+            <p class="lead">
+                IP ünvanları dəyişir, istifadəçilər isə qalır. <strong>İdentity-based policy</strong> ilə qayda "10.10.10.0/24"-ə yox,
+                "Mühasibatlıq qrupu"na yazılır. FortiGate istifadəçini local baza, <strong>LDAP/Active Directory</strong>, <strong>RADIUS</strong>,
+                <strong>FSSO</strong> (şəffaf AD girişi) və ya <strong>SAML</strong> ilə tanıyır.
+            </p>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead><tr><th>Üsul</th><th>Necə işləyir</th><th>Harada</th></tr></thead>
+                    <tbody>
+                        <tr><td><strong>Local</strong></td><td>İstifadəçi FortiGate-in öz bazasında</td><td>Kiçik ofis, test, ehtiyat admin</td></tr>
+                        <tr><td><strong>LDAP</strong></td><td>Parol Active Directory-də yoxlanılır</td><td>VPN, captive portal, admin girişi</td></tr>
+                        <tr><td><strong>RADIUS</strong></td><td>NPS və ya FortiAuthenticator yoxlayır, MFA əlavə etmək asandır</td><td>VPN, Wi-Fi (802.1X), admin</td></tr>
+                        <tr><td><strong>FSSO</strong></td><td>Windows-a girişi izləyir — istifadəçi heç nə yazmır</td><td>Ofis daxilində internet policy-ləri</td></tr>
+                        <tr><td><strong>SAML</strong></td><td>Entra ID, Okta kimi IdP ilə SSO</td><td>VPN, admin girişi, bulud mühiti</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="local" class="section-card">
+            <h2 class="section-title">{{i:user-plus}} 1. Local İstifadəçi və Qrup</h2>
+            <div class="code-block">
+                <pre><code>config user local
+    edit "ali.mammadov"
+        set type password
+        set passwd <parol>
+        set two-factor fortitoken
+        set fortitoken "FTKMOB0000000001"
+        set email-to "ali@example.az"
+    next
+end
+
+config user group
+    edit "GRP-IT"
+        set member "ali.mammadov"
+    next
+end</code></pre>
+                <p class="code-note">FortiToken Mobile lisenziyası varsa, istifadəçiyə ikinci faktor əlavə olunur — FortiAuthenticator dərsində ətraflı.</p>
+            </div>
+        </section>
+
+        <section id="ldap" class="section-card">
+            <h2 class="section-title">{{i:building}} 2. LDAP / Active Directory</h2>
+            <ol class="steps max-w-3xl mx-auto mb-6">
+                <li><p class="text-neutral-700">AD-də FortiGate üçün ayrıca, minimum hüquqlu <strong>service hesabı</strong> yaradın (parolu müddətsiz, interaktiv giriş qadağan).</p></li>
+                <li><p class="text-neutral-700">FortiGate-də LDAP server əlavə edin, mümkünsə <strong>LDAPS (636)</strong> və ya STARTTLS ilə.</p></li>
+                <li><p class="text-neutral-700">"Test Connectivity" və "Test User Credentials" ilə yoxlayın.</p></li>
+                <li><p class="text-neutral-700">Firewall qrupunda AD qrupunu (DN) seçin — yalnız həmin qrupun üzvləri icazə alır.</p></li>
+            </ol>
+            <div class="code-block">
+                <pre><code>config user ldap
+    edit "AD-LDAP"
+        set server "10.10.20.10"
+        set secondary-server "10.10.20.11"
+        set cnid "sAMAccountName"
+        set dn "DC=corp,DC=local"
+        set type regular
+        set username "CN=svc-fortigate,OU=Service,DC=corp,DC=local"
+        set password <parol>
+        set secure ldaps
+        set port 636
+    next
+end
+
+config user group
+    edit "VPN-USERS"
+        set member "AD-LDAP"
+        config match
+            edit 1
+                set server-name "AD-LDAP"
+                set group-name "CN=VPN-Users,OU=Groups,DC=corp,DC=local"
+            next
+        end
+    next
+end</code></pre>
+                <p class="code-note">LDAPS üçün AD sertifikatını imzalayan CA sertifikatı FortiGate-ə import edilməlidir.</p>
+            </div>
+        </section>
+
+        <section id="radius" class="section-card">
+            <h2 class="section-title">{{i:radio-tower}} 3. RADIUS</h2>
+            <p class="lead">RADIUS serveri (Windows NPS, FortiAuthenticator) autentifikasiyanı və çox vaxt MFA-nı öz üzərinə götürür. Qrup məlumatı RADIUS atributu ilə (məs. Fortinet-Group-Name) qaytarıla bilər.</p>
+            <div class="code-block">
+                <pre><code>config user radius
+    edit "NPS"
+        set server "10.10.20.12"
+        set secret <paylaşılan-açar>
+        set auth-type auto
+    next
+end</code></pre>
+                <p class="code-note">RADIUS server tərəfində FortiGate-i <strong>RADIUS client</strong> kimi (IP və eyni shared secret ilə) əlavə etməyi unutmayın.</p>
+            </div>
+        </section>
+
+        <section id="fsso" class="section-card">
+            <h2 class="section-title">{{i:fingerprint}} 4. FSSO — Şəffaf Giriş</h2>
+            <p class="lead"><strong>Fortinet Single Sign-On</strong> istifadəçinin Windows-a girişini izləyir və IP ünvanını istifadəçi/qrupla əlaqələndirir. İstifadəçi brauzerdə heç bir parol yazmır.</p>
+            <div class="card-grid mb-6">
+                <div class="info-card accent"><h3>{{i:server}} Collector Agent</h3><p class="text-neutral-700">Windows serverə quraşdırılır, DC-lərdən logon hadisələrini toplayır və FortiGate-ə ötürür (defolt TCP 8000). Ən çox istifadə olunan üsuldur.</p></div>
+                <div class="info-card"><h3>{{i:hard-drive}} DC Agent</h3><p class="text-neutral-700">Hər Domain Controller-ə quraşdırılır, girişləri Collector-a göndərir — böyük mühitlərdə daha dəqiqdir.</p></div>
+                <div class="info-card dark"><h3>{{i:search}} Agentless polling</h3><p>FortiGate özü DC-lərin security log-unu sorğulayır — agent quraşdırmadan, kiçik mühitlər üçün.</p></div>
+            </div>
+            <div class="code-block">
+                <pre><code>config user fsso
+    edit "FSSO-CA"
+        set server "10.10.20.15"
+        set password <parol>
+    next
+end
+
+diagnose debug authd fsso list        # FortiGate-in tanıdığı istifadəçilər və IP-ləri</code></pre>
+            </div>
+            <div class="note-box">
+                {{i:triangle-alert}}
+                <p class="text-neutral-800"><strong>Məhdudiyyət:</strong> FSSO terminal serverlərdə (bir IP — çox istifadəçi) düzgün işləmir; bunun üçün ayrıca TS Agent istifadə olunur. Kompüter girişdən sonra IP dəyişərsə, uyğunluq köhnələ bilər.</p>
+            </div>
+        </section>
+
+        <section id="policy" class="section-card">
+            <h2 class="section-title">{{i:user-check}} 5. İdentity-based Policy</h2>
+            <div class="code-block">
+                <pre><code>config firewall policy
+    edit 0
+        set name "IT-to-Servers-RDP"
+        set srcintf "VLAN10-USERS"
+        set dstintf "VLAN20-SERVERS"
+        set srcaddr "NET-USERS"
+        set dstaddr "GRP-SERVERS"
+        set groups "GRP-IT"
+        set action accept
+        set schedule "always"
+        set service "RDP"
+        set logtraffic all
+    next
+end</code></pre>
+            </div>
+            <div class="feature-grid">
+                <div class="feature-item">{{i:fingerprint}}<p class="text-neutral-700"><strong>FSSO qrupu:</strong> istifadəçi artıq tanınırsa, policy dərhal tətbiq olunur.</p></div>
+                <div class="feature-item">{{i:log-in}}<p class="text-neutral-700"><strong>LDAP/local qrup:</strong> tanınmayan istifadəçi HTTP/HTTPS açanda <strong>captive portal</strong> (giriş səhifəsi) göstərilir.</p></div>
+                <div class="feature-item">{{i:at-sign}}<p class="text-neutral-700"><strong>DNS istisnası:</strong> giriş səhifəsinə çatmaq üçün DNS-ə identity-siz ayrıca policy ilə icazə verin.</p></div>
+            </div>
+        </section>
+
+        <section id="verify" class="section-card">
+            <h2 class="section-title">{{i:search-check}} 6. Yoxlama və Debug</h2>
+            <div class="code-block">
+                <pre><code>diagnose test authserver ldap AD-LDAP ali.mammadov <parol>
+diagnose test authserver radius NPS pap ali.mammadov <parol>
+diagnose firewall auth list               # autentifikasiyadan keçmiş istifadəçilər
+diagnose debug application fnbamd -1      # LDAP/RADIUS prosesi
+diagnose debug enable</code></pre>
+            </div>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead><tr><th>Xəta</th><th>Ehtimal olunan səbəb</th></tr></thead>
+                    <tbody>
+                        <tr><td>LDAP bind uğursuz</td><td>Service hesabının DN-i və ya parolu səhv, LDAPS sertifikatı etibarlı deyil</td></tr>
+                        <tr><td>Parol düzdür, amma icazə yoxdur</td><td>İstifadəçi firewall qrupundakı AD qrupunun üzvü deyil (nested qruplara diqqət)</td></tr>
+                        <tr><td>RADIUS cavab vermir</td><td>Shared secret uyğun deyil və ya FortiGate RADIUS client kimi əlavə olunmayıb</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+<!--END-->

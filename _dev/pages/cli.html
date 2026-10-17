@@ -1,0 +1,16 @@
+    <main class="cli-wrap">
+        <div class="cli-head">
+            <h1>{{i:square-terminal}} FortiOS CLI Arayışı</h1>
+            <p>FortiGate-də ən çox istifadə olunan CLI əmrləri: konfiqurasiya, routing, VPN, HA və troubleshooting. Nümunələr FortiOS 7.4/7.6 sintaksisindədir, IP ünvanları nümunədir — öz şəbəkənizə uyğunlaşdırın.</p>
+        </div>
+        <div class="toolbar">
+            <label class="search-box">
+                {{i:search}}
+                <span class="sr-only">Əmr axtar</span>
+                <input id="cli-search" class="field" type="search" placeholder="Axtar: sniffer, vip, ha, sdwan..." autocomplete="off">
+            </label>
+            <span id="cli-count" class="text-sm text-neutral-600" aria-live="polite"></span>
+        </div>
+        <div id="cli-chips" class="chip-row" role="group" aria-label="Qruplar"></div>
+        <div id="cli-list"></div>
+    </main>

@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>Interfeyslər, VLAN və Zonalar — Fortinet Dərsləri</title>
+    <meta name="description" content="Interfeys növləri, role və administrative access, VLAN, LACP aggregate, zonalar və DHCP server.">
+    <link rel="canonical" href="https://cavadmikayil.github.io/fortinet-dersleri/lessons/fortigate-interfaces.html">
+    <meta name="theme-color" content="#0a0a0a">
+    <meta name="author" content="Cavad Mikayil">
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="../assets/favicon-32.png" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Fortinet Dərsləri">
+    <meta property="og:locale" content="az_AZ">
+    <meta property="og:title" content="Interfeyslər, VLAN və Zonalar — Fortinet Dərsləri">
+    <meta property="og:description" content="Interfeys növləri, role və administrative access, VLAN, LACP aggregate, zonalar və DHCP server.">
+    <meta property="og:url" content="https://cavadmikayil.github.io/fortinet-dersleri/lessons/fortigate-interfaces.html">
+    <meta property="og:image" content="https://cavadmikayil.github.io/fortinet-dersleri/assets/og.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="../assets/fonts.css">
+    <link rel="stylesheet" href="../assets/theme.css">
+    <link rel="stylesheet" href="../assets/lesson.css">
+    <link rel="stylesheet" href="../assets/site.css">
+    <link rel="stylesheet" href="../assets/tailwind.css">
+</head>
+<body class="antialiased">
+
+    <header class="lesson-header" data-site-header>
+        <div class="lesson-header-inner">
+            <div class="lesson-head-title">
+                <a href="../index.html#fortigate" class="lesson-back" title="Bütün dərslər"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-left"></use></svg></a>
+                <h1><svg class="icon text-amber-600" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#ethernet-port"></use></svg> Interfeyslər, VLAN və Zonalar</h1>
+                <span class="lesson-badge">FortiGate · 3-ci dərs</span>
+            </div>
+            <nav class="lesson-nav" aria-label="Dərsin bölmələri">
+                <a href="#intro" class="nav-link">Giriş</a>
+                <a href="#types" class="nav-link">Interfeys növləri</a>
+                <a href="#vlan" class="nav-link">VLAN</a>
+                <a href="#aggregate" class="nav-link">Aggregate</a>
+                <a href="#zones" class="nav-link">Zonalar</a>
+                <a href="#dhcp" class="nav-link">DHCP server</a>
+                <a href="#verify" class="nav-link">Yoxlama</a>
+                <a href="#videos" class="nav-link">Video</a>
+                <a href="../quiz.html?t=interfaces" class="nav-link nav-quiz"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#notebook-pen"></use></svg> Quiz</a>
+                <button class="theme-toggle-btn" aria-label="Tema dəyiş"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#moon"></use></svg></button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 sm:px-6 py-8 max-w-6xl">
+        <section id="intro" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#ethernet-port"></use></svg> Giriş: Firewall-un Qapıları</h2>
+            <p class="lead">
+                FortiGate-də hər policy <strong>incoming</strong> və <strong>outgoing interface</strong> ilə başlayır. Interfeys planı düzgün qurulmasa,
+                policy-lər qarışıq və təhlükəli olur. Bu dərsdə fiziki portlar, <strong>VLAN</strong>, <strong>aggregate (LACP)</strong>,
+                <strong>zonalar</strong> və <strong>DHCP server</strong>-i öyrənirik.
+            </p>
+            <div class="card-grid">
+                <div class="info-card accent"><h3><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#tag"></use></svg> Role</h3><p class="text-neutral-700">Interfeysə LAN, WAN, DMZ və ya Undefined rolu verilir. Rol GUI-də uyğun seçimləri göstərir və topologiyanı oxumağı asanlaşdırır.</p></div>
+                <div class="info-card"><h3><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#door-open"></use></svg> Administrative Access</h3><p class="text-neutral-700"><code>allowaccess</code> — interfeysdən FortiGate-in özünə hansı xidmətlərin (PING, HTTPS, SSH, SNMP, FMG-Access) açıq olduğu.</p></div>
+                <div class="info-card dark"><h3><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#pen-line"></use></svg> Alias</h3><p>port2 əvəzinə "LAN-USERS" kimi ad — policy və loglarda oxunaqlılıq.</p></div>
+            </div>
+        </section>
+
+        <section id="types" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#layers"></use></svg> 1. Interfeys Növləri</h2>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead><tr><th>Növ</th><th>Nədir</th><th>Harada istifadə olunur</th></tr></thead>
+                    <tbody>
+                        <tr><td><strong>Physical</strong></td><td>Fiziki port (port1, wan1, x1...)</td><td>WAN, LAN, DMZ</td></tr>
+                        <tr><td><strong>Hardware switch</strong></td><td>Bir neçə portun ASIC səviyyəsində switch kimi birləşməsi (məs. desktop modellərdə "internal")</td><td>Kiçik ofis LAN-ı</td></tr>
+                        <tr><td><strong>Software switch</strong></td><td>Portların proqram səviyyəsində bridge edilməsi (məs. LAN + Wi-Fi SSID)</td><td>Port və SSID-i eyni şəbəkəyə salmaq</td></tr>
+                        <tr><td><strong>VLAN</strong></td><td>802.1Q sub-interfeys</td><td>Bir fiziki portda çoxlu şəbəkə</td></tr>
+                        <tr><td><strong>Aggregate (802.3ad)</strong></td><td>LACP ilə bir neçə portun birləşməsi — sürət və ehtiyat</td><td>Core switch-ə uplink</td></tr>
+                        <tr><td><strong>Redundant</strong></td><td>Eyni anda yalnız bir port aktivdir, digəri ehtiyatdır</td><td>LACP dəstəkləməyən switch</td></tr>
+                        <tr><td><strong>Loopback</strong></td><td>Heç vaxt "down" olmayan virtual interfeys</td><td>Dinamik routing, idarəetmə IP-si</td></tr>
+                        <tr><td><strong>Tunnel</strong></td><td>IPsec, GRE və s. tuneli üçün avtomatik yaranır</td><td>VPN</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="vlan" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#split"></use></svg> 2. VLAN Interfeysləri</h2>
+            <p class="lead">Switch-dən FortiGate-ə gələn port <strong>trunk</strong> olur. FortiGate-də hər VLAN üçün ayrıca interfeys və gateway IP yaradılır — VLAN-lar arası trafik yalnız policy ilə keçir.</p>
+            <div class="code-block">
+                <pre><code>config system interface
+    edit "VLAN10-USERS"
+        set vdom "root"
+        set interface "port2"
+        set vlanid 10
+        set role lan
+        set ip 10.10.10.1 255.255.255.0
+        set allowaccess ping
+    next
+    edit "VLAN20-SERVERS"
+        set vdom "root"
+        set interface "port2"
+        set vlanid 20
+        set role lan
+        set ip 10.10.20.1 255.255.255.0
+        set allowaccess ping
+    next
+end</code></pre>
+                <p class="code-note">Switch tərəfində həmin port trunk olmalı və VLAN 10, 20-yə icazə verilməlidir. Native (untagged) trafik isə fiziki port2-nin özünə düşür.</p>
+            </div>
+            <div class="note-box">
+                <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#lightbulb"></use></svg>
+                <p class="text-neutral-800"><strong>Inter-VLAN routing:</strong> USERS → SERVERS üçün ayrıca policy yazırsınız, məsələn yalnız HTTPS və RDP. Bu, VLAN-ları L3 switch-də routing etməkdən daha təhlükəsizdir, çünki hər keçid yoxlanılır və loglanır.</p>
+            </div>
+        </section>
+
+        <section id="aggregate" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#git-merge"></use></svg> 3. Aggregate (LACP) və Redundant</h2>
+            <div class="code-block">
+                <pre><code>config system interface
+    edit "agg-core"
+        set vdom "root"
+        set type aggregate
+        set member "port3" "port4"
+        set lacp-mode active
+        set role lan
+    next
+end</code></pre>
+                <p class="code-note">Switch tərəfində də LACP (port-channel / EtherChannel mode active) qurulmalıdır. Aggregate üzərində VLAN-lar yaratmaq olar: <code>set interface "agg-core"</code>.</p>
+            </div>
+            <div class="note-box">
+                <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#triangle-alert"></use></svg>
+                <p class="text-neutral-800">Port aggregate-ə üzv olmazdan əvvəl heç bir policy, route və ya DHCP-də istifadə olunmamalıdır — əks halda FortiOS üzvlüyə icazə vermir.</p>
+            </div>
+        </section>
+
+        <section id="zones" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#boxes"></use></svg> 4. Zonalar</h2>
+            <p class="lead"><strong>Zone</strong> bir neçə interfeysi bir qrupa yığır — policy interfeys əvəzinə zonaya yazılır. Çoxlu VLAN olan şəbəkədə policy sayını kəskin azaldır.</p>
+            <div class="code-block">
+                <pre><code>config system zone
+    edit "Z-USERS"
+        set interface "VLAN10-USERS" "VLAN11-WIFI"
+        set intrazone deny
+    next
+end</code></pre>
+                <p class="code-note"><code>intrazone deny</code> — zona daxilindəki interfeyslər arası trafik bloklanır (VLAN10 ↔ VLAN11 üçün ayrıca policy lazımdır). <code>allow</code> olarsa, policy olmadan keçir.</p>
+            </div>
+            <div class="card-grid">
+                <div class="info-card"><h3><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-check"></use></svg> Üstünlük</h3><p class="text-neutral-700">Yeni VLAN əlavə edəndə onu zonaya salmaq kifayətdir — mövcud policy-lər avtomatik tətbiq olunur.</p></div>
+                <div class="info-card dark"><h3><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-alert"></use></svg> Məhdudiyyət</h3><p>Zonaya üzv olan interfeys policy-də ayrıca istifadə edilə bilməz — yalnız zona adı ilə.</p></div>
+            </div>
+        </section>
+
+        <section id="dhcp" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#list-ordered"></use></svg> 5. DHCP Server və Rezervasiya</h2>
+            <div class="code-block">
+                <pre><code>config system dhcp server
+    edit 0
+        set interface "VLAN10-USERS"
+        set default-gateway 10.10.10.1
+        set netmask 255.255.255.0
+        set dns-service default
+        set lease-time 28800
+        config ip-range
+            edit 1
+                set start-ip 10.10.10.100
+                set end-ip 10.10.10.220
+            next
+        end
+        config reserved-address
+            edit 1
+                set ip 10.10.10.50
+                set mac 00:11:22:33:44:55
+                set description "Printer-Muhasibat"
+            next
+        end
+    next
+end</code></pre>
+                <p class="code-note"><code>dns-service default</code> — klientlərə FortiGate-in system DNS serverləri verilir. Active Directory varsa <code>set dns-service specify</code> və <code>set dns-server1 10.10.20.10</code>.</p>
+            </div>
+            <div class="code-block">
+                <pre><code>execute dhcp lease-list</code></pre>
+                <p class="code-note">Paylanmış IP-lərin siyahısı (MAC, hostname, bitmə vaxtı).</p>
+            </div>
+        </section>
+
+        <section id="verify" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#search-check"></use></svg> 6. Yoxlama Əmrləri</h2>
+            <div class="code-block">
+                <pre><code>get system interface physical          # link, sürət, duplex
+show system interface VLAN10-USERS     # konfiqurasiya
+diagnose hardware deviceinfo nic port2 # xətalar, drop-lar, MAC
+get system arp                         # ARP cədvəli
+diagnose netlink aggregate name agg-core   # LACP üzvlərinin vəziyyəti</code></pre>
+            </div>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead><tr><th>Simptom</th><th>Ehtimal olunan səbəb</th></tr></thead>
+                    <tbody>
+                        <tr><td>VLAN-dakı klient IP ala bilmir</td><td>Switch portu trunk deyil və ya VLAN icazəli deyil; DHCP server səhv interfeysdə</td></tr>
+                        <tr><td>FortiGate-ə ping gedir, GUI açılmır</td><td><code>allowaccess</code>-də HTTPS yoxdur və ya trusted host məhdudiyyəti</td></tr>
+                        <tr><td>Aggregate-də bir port işləmir</td><td>Switch tərəfində LACP qurulmayıb və ya sürət/duplex fərqlidir</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="videos" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-youtube"></use></svg> Video Dərslər</h2>
+            <p class="lead">Mövzunu praktikada görmək üçün müəllifin YouTube kanalındakı video dərslər (yeni pəncərədə açılır).</p>
+            <div class="video-list">
+                <a class="video-link" href="https://www.youtube.com/watch?v=Q8fXWPg9i0I" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-play"></use></svg><span>Fortigate Firewall 1 - Interfacelərin yaradılması, lan və wan şəbəkələr</span><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#external-link"></use></svg></a>
+                <a class="video-link" href="https://www.youtube.com/watch?v=3yc_WBN3H2c" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-play"></use></svg><span>Fortigate Firewall 2 - Zone yaradılması, zone məntiqi</span><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#external-link"></use></svg></a>
+                <a class="video-link" href="https://www.youtube.com/watch?v=RM0PRfVpOyI" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-play"></use></svg><span>Fortigate Firewall 3 - Vlan Subinterface yaradilmasi, vlan gateway</span><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#external-link"></use></svg></a>
+                <a class="video-link" href="https://www.youtube.com/watch?v=laMtMbqM1Io" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-play"></use></svg><span>Fortigate Firewall 4 - DHCP Server qurulması, DHCP Reservation</span><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#external-link"></use></svg></a>
+                <a class="video-link" href="https://www.youtube.com/watch?v=hT92r2CWYE0" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-play"></use></svg><span>HPE Aruba Switch Vlan Konfiqurasiyası, Fortigate Inter Vlan Routing, Tagged Untagged Ports,IP Phones</span><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#external-link"></use></svg></a>
+            </div>
+        </section>
+
+        <section class="section-card lesson-end" data-lesson="lessons/fortigate-interfaces.html">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#flag"></use></svg> Dərsi bitirdiniz?</h2>
+            <p class="lead">Dərsi oxumusunuzsa qeyd edin — irəliləyişiniz Ana Səhifədə görünür. Sonra 6 sualdan ibarət testlə özünüzü yoxlayın.</p>
+            <div class="lesson-end-actions">
+                <button type="button" class="done-btn" data-href="lessons/fortigate-interfaces.html" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-dot"></use></svg> <span>Oxudum</span></button>
+                <a class="btn-primary" href="../quiz.html?t=interfaces"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#notebook-pen"></use></svg> Mövzu testi</a>
+            </div>
+            <nav class="pager" aria-label="Dərslər arasında keçid"><a class="pager-link" href="fortigate-initial-setup.html"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-left"></use></svg> <span><small>Əvvəlki dərs</small>FortiGate İlk Quraşdırma</span></a><a class="pager-link next" href="fortigate-firewall-policy.html"><span><small>Növbəti dərs</small>Firewall Policy və Obyektlər</span> <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-right"></use></svg></a></nav>
+        </section>
+    </main>
+
+    <footer class="brand-footer">
+        <div class="brand-footer-inner">
+            <div class="brand-footer-top">
+                <div>
+                    <a href="../index.html" class="brand-footer-name"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#shield-check"></use></svg> Fortinet Dərsləri</a>
+                    <p class="brand-footer-tagline">Cavad Mikayil — IT Director, IT Instructor, Network Security Engineer · PCNSA · FCP · Security+ · 2xCCNA</p>
+                </div>
+                <nav class="brand-footer-links" aria-label="Footer keçidləri">
+                    <a href="../index.html">Ana Səhifə</a>
+                    <a href="../quiz.html">Quiz</a>
+                    <a href="../cli.html">CLI Arayışı</a>
+                    <a href="https://portal.cavadmikayil.com/" target="_blank" rel="noopener">Təlim Portalı</a>
+                </nav>
+            </div>
+            <div class="brand-footer-social-wrap">
+                <div class="brand-footer-social" aria-label="Sosial şəbəkələr">
+                    <a href="https://youtube.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="YouTube kanalı" aria-label="YouTube kanalı"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-youtube"></use></svg></a>
+                    <a href="https://az.linkedin.com/in/cavad-mikayil-0a8153212" target="_blank" rel="noopener noreferrer" title="LinkedIn" aria-label="LinkedIn"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-linkedin-in"></use></svg></a>
+                    <a href="https://instagram.com/cavadmikayil.com_" target="_blank" rel="noopener noreferrer" title="Instagram" aria-label="Instagram"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-instagram"></use></svg></a>
+                    <a href="https://t.me/cavadmikayil" target="_blank" rel="noopener noreferrer" title="Telegram" aria-label="Telegram"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-telegram"></use></svg></a>
+                    <a href="https://tiktok.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="TikTok" aria-label="TikTok"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-tiktok"></use></svg></a>
+                    <a href="https://cavadmikayil.com" target="_blank" rel="noopener noreferrer" title="Blog sayt" aria-label="Blog sayt"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#globe"></use></svg></a>
+                    <a href="mailto:info@cavadmikayil.com" title="Email" aria-label="Email"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#mail"></use></svg></a>
+                </div>
+            </div>
+            <p class="brand-footer-disclaimer">Fortinet, FortiGate, FortiManager, FortiAnalyzer və digər məhsul adları Fortinet, Inc. şirkətinin ticarət nişanlarıdır. Bu sayt müstəqil təhsil resursudur və Fortinet ilə rəsmi əlaqəsi yoxdur.</p>
+            <p class="brand-footer-copy">&copy; 2026 <strong>Cavad Mikayil</strong>. Bütün hüquqlar qorunur.</p>
+        </div>
+    </footer>
+
+    <script src="../assets/lesson.js"></script>
+    <script src="../assets/theme.js"></script>
+</body>
+</html>

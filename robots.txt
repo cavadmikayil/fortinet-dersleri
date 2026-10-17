@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /_dev/
+Sitemap: https://cavadmikayil.github.io/fortinet-dersleri/sitemap.xml

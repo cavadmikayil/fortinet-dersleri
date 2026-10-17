@@ -1,0 +1,178 @@
+<!--PAGE title="Firewall Policy və Obyektlər" icon="brick-wall" nav="intro:Giriş|fields:Policy sahələri|objects:Obyektlər|order:Sıra və match|examples:Nümunələr|best:Best practice"-->
+        <section id="intro" class="section-card">
+            <h2 class="section-title">{{i:brick-wall}} Giriş: FortiGate-in Əsas Məntiqi</h2>
+            <p class="lead">
+                FortiGate-dən keçən hər yeni sessiya <strong>firewall policy</strong> cədvəli ilə müqayisə olunur. Uyğun policy tapılmasa,
+                trafik <strong>implicit deny</strong> ilə bloklanır. Policy həm "kim, haradan, haraya, hansı xidmətlə" sualına cavab verir,
+                həm də NAT, security profile-lar və loglama burada aktiv edilir.
+            </p>
+            <div class="code-block no-copy">
+                <pre><code>  Paket  →  Incoming interface  →  Policy lookup (yuxarıdan aşağı)  →  İlk uyğun policy
+                                                                   ├─ ACCEPT → NAT → Security profiles → Outgoing interface
+                                                                   └─ DENY   → drop (və log)
+             Uyğun policy yoxdur → Implicit Deny (policy ID 0)</code></pre>
+            </div>
+        </section>
+
+        <section id="fields" class="section-card">
+            <h2 class="section-title">{{i:list-checks}} 1. Policy-nin Sahələri</h2>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead><tr><th>Sahə (GUI / CLI)</th><th>Mənası</th></tr></thead>
+                    <tbody>
+                        <tr><td>Incoming / Outgoing Interface (<code>srcintf</code>, <code>dstintf</code>)</td><td>Trafikin girdiyi və çıxdığı interfeys və ya zona</td></tr>
+                        <tr><td>Source (<code>srcaddr</code>, <code>groups</code>)</td><td>Mənbə ünvanı, istifadəçi və ya qrup, cihaz</td></tr>
+                        <tr><td>Destination (<code>dstaddr</code>)</td><td>Təyinat ünvanı, VIP və ya Internet Service (ISDB)</td></tr>
+                        <tr><td>Schedule</td><td>Policy-nin aktiv olduğu vaxt (always, iş saatları...)</td></tr>
+                        <tr><td>Service</td><td>Protokol və portlar (HTTPS, RDP, ALL...)</td></tr>
+                        <tr><td>Action</td><td>ACCEPT və ya DENY</td></tr>
+                        <tr><td>Inspection Mode</td><td>Flow-based (sürətli) və ya Proxy-based (daha dərin yoxlama)</td></tr>
+                        <tr><td>NAT</td><td>Çıxış interfeysinin IP-si və ya IP Pool ilə source NAT</td></tr>
+                        <tr><td>Security Profiles</td><td>AV, Web Filter, DNS Filter, Application Control, IPS, SSL inspection</td></tr>
+                        <tr><td>Log Allowed Traffic (<code>logtraffic</code>)</td><td><code>all</code> — bütün sessiyalar, <code>utm</code> — yalnız təhlükəsizlik hadisələri</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="objects" class="section-card">
+            <h2 class="section-title">{{i:boxes}} 2. Obyektlər</h2>
+            <p class="lead">Policy-də IP və port yazmaq əvəzinə <strong>obyektlərdən</strong> istifadə edin — dəyişiklik bir yerdə edilir, policy-lər oxunaqlı olur.</p>
+            <div class="tab-bar" data-tabs>
+                <button class="tab-btn active-tab" data-pane="ob-addr">Address</button>
+                <button class="tab-btn inactive-tab" data-pane="ob-grp">Group</button>
+                <button class="tab-btn inactive-tab" data-pane="ob-svc">Service</button>
+                <button class="tab-btn inactive-tab" data-pane="ob-sch">Schedule</button>
+            </div>
+            <div id="ob-addr">
+                <div class="code-block">
+                    <pre><code>config firewall address
+    edit "SRV-WEB-01"
+        set subnet 10.10.20.10 255.255.255.255
+    next
+    edit "NET-USERS"
+        set subnet 10.10.10.0 255.255.255.0
+    next
+    edit "FQDN-update.microsoft.com"
+        set type fqdn
+        set fqdn "update.microsoft.com"
+    next
+    edit "GEO-AZ"
+        set type geography
+        set country "AZ"
+    next
+end</code></pre>
+                    <p class="code-note">Növlər: subnet, iprange, fqdn (DNS ilə həll olunur), geography (ölkə), dynamic (bulud və SDN connector-ları).</p>
+                </div>
+            </div>
+            <div id="ob-grp" class="hidden">
+                <div class="code-block">
+                    <pre><code>config firewall addrgrp
+    edit "GRP-WEB-SERVERS"
+        set member "SRV-WEB-01" "SRV-WEB-02"
+    next
+end</code></pre>
+                </div>
+            </div>
+            <div id="ob-svc" class="hidden">
+                <div class="code-block">
+                    <pre><code>config firewall service custom
+    edit "TCP-8443"
+        set tcp-portrange 8443
+    next
+end
+config firewall service group
+    edit "SVC-ADMIN"
+        set member "SSH" "RDP" "HTTPS"
+    next
+end</code></pre>
+                </div>
+            </div>
+            <div id="ob-sch" class="hidden">
+                <div class="code-block">
+                    <pre><code>config firewall schedule recurring
+    edit "WORK-HOURS"
+        set day monday tuesday wednesday thursday friday
+        set start 09:00
+        set end 18:00
+    next
+end</code></pre>
+                </div>
+            </div>
+            <div class="note-box mt-6">
+                {{i:globe}}
+                <p class="text-neutral-800"><strong>Internet Service Database (ISDB):</strong> Microsoft 365, Google, AWS kimi xidmətlərin IP aralıqlarını FortiGuard avtomatik yeniləyir. Policy-də destination kimi istifadə olunur — IP siyahılarını əl ilə saxlamağa ehtiyac qalmır.</p>
+            </div>
+        </section>
+
+        <section id="order" class="section-card">
+            <h2 class="section-title">{{i:list-ordered}} 3. Policy Sırası və Uyğunlaşma</h2>
+            <div class="feature-grid mb-6">
+                <div class="feature-item">{{i:arrow-down}}<p class="text-neutral-700"><strong>Yuxarıdan aşağı:</strong> policy-lər cədvəldəki sıra ilə yoxlanılır, ilk uyğun gələn tətbiq olunur və axtarış dayanır.</p></div>
+                <div class="feature-item">{{i:hash}}<p class="text-neutral-700"><strong>ID ≠ sıra:</strong> policy ID yaradılanda verilir və dəyişmir. Sıranı <code>move</code> ilə dəyişirsiniz.</p></div>
+                <div class="feature-item">{{i:ban}}<p class="text-neutral-700"><strong>Implicit Deny:</strong> cədvəlin sonunda görünməyən "hər şeyi blokla" qaydası. GUI-də onun üçün loglamanı aktiv etmək olar.</p></div>
+                <div class="feature-item">{{i:search}}<p class="text-neutral-700"><strong>Policy Lookup:</strong> GUI-də (Policy &amp; Objects → Firewall Policy) mənbə/təyinat/port daxil edib hansı policy-nin tətbiq olunacağını görmək olar.</p></div>
+            </div>
+            <div class="code-block">
+                <pre><code>config firewall policy
+    move 12 before 3
+end
+
+diagnose firewall iprope show 100004 12   # policy 12-nin hit sayğacları</code></pre>
+            </div>
+            <div class="note-box">
+                {{i:triangle-alert}}
+                <p class="text-neutral-800"><strong>Ümumi səhv:</strong> geniş "LAN → ANY ACCEPT" policy-si yuxarıdadırsa, ondan aşağıdakı xüsusi DENY qaydaları heç vaxt işləmir. Xüsusi qaydalar yuxarıda, ümumi qaydalar aşağıda olmalıdır.</p>
+            </div>
+        </section>
+
+        <section id="examples" class="section-card">
+            <h2 class="section-title">{{i:file-code}} 4. Praktik Nümunələr</h2>
+            <h3 class="font-bold text-lg mb-3">İstifadəçilər → Web server (yalnız HTTPS)</h3>
+            <div class="code-block">
+                <pre><code>config firewall policy
+    edit 0
+        set name "USERS-to-WEB-HTTPS"
+        set srcintf "VLAN10-USERS"
+        set dstintf "VLAN20-SERVERS"
+        set srcaddr "NET-USERS"
+        set dstaddr "GRP-WEB-SERVERS"
+        set action accept
+        set schedule "always"
+        set service "HTTPS"
+        set logtraffic all
+        set comments "Ticket #1234 - web portal girisi"
+    next
+end</code></pre>
+            </div>
+            <h3 class="font-bold text-lg mb-3 mt-6">Müəyyən ölkələrdən girişi bloklamaq</h3>
+            <div class="code-block">
+                <pre><code>config firewall policy
+    edit 0
+        set name "DENY-GEO-to-VIP"
+        set srcintf "port1"
+        set dstintf "VLAN20-SERVERS"
+        set srcaddr "GEO-BLOCKLIST"
+        set dstaddr "VIP-WEB-443"
+        set action deny
+        set schedule "always"
+        set service "ALL"
+        set logtraffic all
+    next
+end</code></pre>
+                <p class="code-note">Bu DENY policy-si eyni VIP üçün ACCEPT policy-sindən <strong>yuxarıda</strong> olmalıdır.</p>
+            </div>
+        </section>
+
+        <section id="best" class="section-card">
+            <h2 class="section-title">{{i:badge-check}} 5. Best Practice</h2>
+            <div class="feature-grid">
+                <div class="feature-item">{{i:user-check}}<p class="text-neutral-700"><strong>Least privilege:</strong> "ALL" service və "all" address əvəzinə konkret obyektlər.</p></div>
+                <div class="feature-item">{{i:pen-line}}<p class="text-neutral-700"><strong>Ad və şərh:</strong> hər policy-nin aydın adı və comment-də ticket nömrəsi olsun.</p></div>
+                <div class="feature-item">{{i:scroll-text}}<p class="text-neutral-700"><strong>Loglama:</strong> ən azı DENY və internetə açıq xidmətlər üçün <code>logtraffic all</code>.</p></div>
+                <div class="feature-item">{{i:eraser}}<p class="text-neutral-700"><strong>Təmizlik:</strong> hit count-u 0 olan köhnə policy-ləri müntəzəm yoxlayıb silin.</p></div>
+                <div class="feature-item">{{i:boxes}}<p class="text-neutral-700"><strong>Zonalar:</strong> çoxlu VLAN varsa interfeys əvəzinə zonalarla policy sayını azaldın.</p></div>
+                <div class="feature-item">{{i:shield-check}}<p class="text-neutral-700"><strong>Security profile:</strong> internetə çıxan və internetdən gələn hər ACCEPT policy-də ən azı IPS və AV.</p></div>
+            </div>
+        </section>
+<!--END-->
