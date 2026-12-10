@@ -1,0 +1,74 @@
+<!--PAGE title="Address Obyektləri: Subnet, FQDN, Geography və Dynamic" icon="database" nav="intro:Giriş|types:Növlər|fqdn:FQDN|groups:Qruplar|naming:Adlandırma"-->
+        <section id="intro" class="section-card">
+            <h2 class="section-title">{{i:database}} Giriş: İP Yazmaq Əvəzinə Ad Vermək</h2>
+<p class="lead">Policy-lərdə IP ünvanı birbaşa yazılmır — <strong>address obyekti</strong> istifadə olunur. Düzgün adlandırılmış obyektlər policy-ni oxunaqlı edir və bir yerdə dəyişəndə hamısına təsir edir.</p>
+        </section>
+
+        <section id="types" class="section-card">
+            <h2 class="section-title">{{i:layers}} 1. Address Növləri</h2>
+<div class="table-wrap">
+    <table class="data-table">
+        <thead><tr><th>Növ</th><th>Nümunə / qeyd</th></tr></thead>
+        <tbody>
+            <tr><td><strong>Subnet</strong></td><td><code>10.0.10.0/24</code> və ya tək IP</td></tr>
+            <tr><td><strong>IP range</strong></td><td><code>10.0.10.100 – 10.0.10.200</code></td></tr>
+            <tr><td><strong>FQDN</strong></td><td><code>www.example.com</code> — FortiGate DNS ilə həll edir</td></tr>
+            <tr><td><strong>Wildcard FQDN</strong></td><td><code>*.example.com</code> — yalnız bəzi funksiyalarda (məs. DNS filter/proxy kontekstində)</td></tr>
+            <tr><td><strong>Geography</strong></td><td>Ölkə (məs. Azerbaijan) — IP aralığı FortiGuard bazasından gəlir</td></tr>
+            <tr><td><strong>Device (MAC)</strong></td><td>MAC ünvanına görə</td></tr>
+            <tr><td><strong>Dynamic</strong></td><td>Fabric/SDN connector-dan (AWS, Azure, VMware, EMS tag-ları) avtomatik yenilənən siyahı</td></tr>
+        </tbody>
+    </table>
+</div>
+        </section>
+
+        <section id="fqdn" class="section-card">
+            <h2 class="section-title">{{i:globe}} 2. FQDN Obyektləri</h2>
+<div class="feature-grid mb-6">
+    <div class="feature-item">{{i:globe}}<p class="text-neutral-700"><strong>DNS-dən asılıdır:</strong> sistem DNS işləməsə FQDN obyekti həll olunmur və policy işləməz.</p></div>
+    <div class="feature-item">{{i:refresh-cw}}<p class="text-neutral-700"><strong>Dəyişən IP-lər:</strong> FortiGate DNS cavabını TTL-ə görə yeniləyir; CDN arxasındakı saytlar bir neçə IP qaytara bilər.</p></div>
+    <div class="feature-item">{{i:triangle-alert}}<p class="text-neutral-700"><strong>Məhdudiyyət:</strong> FQDN <strong>DNS A/AAAA</strong> cavabına görə işləyir; eyni IP üzərində çoxlu sayt olanda başqa saytlar da uyğun gələ bilər. Dəqiq sayt filtri üçün web filter/proxy daha doğrudur.</p></div>
+</div>
+<div class="code-block">
+    <pre><code>config firewall address
+    edit "FQDN-WSUS"
+        set type fqdn
+        set fqdn "wsus.example.az"
+    next
+    edit "GEO-AZ"
+        set type geography
+        set country "AZ"
+    next
+end</code></pre>
+</div>
+        </section>
+
+        <section id="groups" class="section-card">
+            <h2 class="section-title">{{i:folder-tree}} 3. Qruplar və Associated Interface</h2>
+<div class="code-block">
+    <pre><code>config firewall addrgrp
+    edit "SERVERS"
+        set member "SRV-DC" "SRV-FILE" "SRV-WEB"
+    next
+end
+
+config firewall address
+    edit "LAN-NET"
+        set subnet 10.0.10.0 255.255.255.0
+        set associated-interface "lan"
+    next
+end</code></pre>
+    <p class="code-note"><code>associated-interface</code> obyekti yalnız həmin interfeysdə görünən edir (böyük konfiqurasiyada seçimi sadələşdirir). Qrup üzvləri eyni növdən olmalı deyil, amma qrupu özünü özünə üzv etmək olmaz.</p>
+</div>
+        </section>
+
+        <section id="naming" class="section-card">
+            <h2 class="section-title">{{i:pen-line}} 4. Adlandırma Standartı</h2>
+<div class="feature-grid">
+    <div class="feature-item">{{i:tag}}<p class="text-neutral-700"><strong>Prefikslər:</strong> <code>NET-</code>, <code>SRV-</code>, <code>HOST-</code>, <code>GRP-</code>, <code>FQDN-</code>, <code>GEO-</code>.</p></div>
+    <div class="feature-item">{{i:file-text}}<p class="text-neutral-700"><strong>Comment:</strong> təyinat və məsul şəxs.</p></div>
+    <div class="feature-item">{{i:trash-2}}<p class="text-neutral-700"><strong>İstifadə olunmayanları silin:</strong> GUI-də "Ref." sütunu obyektin neçə yerdə istifadə olunduğunu göstərir.</p></div>
+</div>
+        </section>
+
+<!--END-->

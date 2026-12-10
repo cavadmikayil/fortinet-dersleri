@@ -1,0 +1,73 @@
+<!--PAGE title="Policy Rejimləri: Inspection Mode və NGFW Mode" icon="toggle-right" nav="intro:Giriş|inspection:Inspection mode|ngfw:NGFW mode|proxy:Proxy policy|choose:Seçim"-->
+        <section id="intro" class="section-card">
+            <h2 class="section-title">{{i:toggle-right}} Giriş: İki Müstəqil Seçim</h2>
+<p class="lead">Policy səviyyəsində iki ayrı mövzu qarışdırılır: <strong>inspection mode</strong> (trafik hansı mühərrikdə yoxlanılır) və <strong>NGFW mode</strong> (application/URL qaydaları policy-nin içindədir, yoxsa profildə). Bunlar bir-birindən asılı deyil.</p>
+        </section>
+
+        <section id="inspection" class="section-card">
+            <h2 class="section-title">{{i:scan-search}} 1. Inspection Mode (Policy Səviyyəsi)</h2>
+<div class="table-wrap mb-6">
+    <table class="data-table">
+        <thead><tr><th></th><th>Flow-based</th><th>Proxy-based</th></tr></thead>
+        <tbody>
+            <tr><td><strong>İşləmə</strong></td><td>Paketlər axarkən yoxlanılır, tam fayl gözlənilmir</td><td>Proxy bağlantını bitirib məzmunu tam alır, sonra yoxlayır</td></tr>
+            <tr><td><strong>Sürət</strong></td><td>Adətən daha sürətli, aşağı gecikmə</td><td>Daha yavaş, daha çox yaddaş</td></tr>
+            <tr><td><strong>Dərinlik</strong></td><td>IPS, AV, web filter dəstəklənir</td><td>Bəzi əlavə funksiyalar (məs. tam fayl bufer, bəzi DLP və proxy-yə xas imkanlar)</td></tr>
+            <tr><td><strong>Proses</strong></td><td>ipsengine</td><td>wad</td></tr>
+        </tbody>
+    </table>
+</div>
+<div class="code-block">
+    <pre><code>config firewall policy
+    edit 3
+        set inspection-mode flow
+    next
+end</code></pre>
+    <p class="code-note">7.x-də inspection mode hər policy üçün ayrıca seçilir. Bir policy-də bir neçə profil varsa hamısı həmin rejimə uyğun olmalıdır; profil bəzi funksiyanı rejimdə dəstəkləmirsə seçim məhdudlaşa bilər.</p>
+</div>
+        </section>
+
+        <section id="ngfw" class="section-card">
+            <h2 class="section-title">{{i:brick-wall}} 2. NGFW Mode: Profile-based və Policy-based</h2>
+<div class="table-wrap mb-6">
+    <table class="data-table">
+        <thead><tr><th></th><th>Profile-based (defolt)</th><th>Policy-based</th></tr></thead>
+        <tbody>
+            <tr><td><strong>Application/URL</strong></td><td>Security profile-ın (app control, web filter) içində</td><td>Birbaşa policy-nin uyğunlaşma şərti kimi</td></tr>
+            <tr><td><strong>Policy məntiqi</strong></td><td>Əvvəl 5-tuple + istifadəçi, sonra profil qərar verir</td><td>Application və URL kateqoriyası policy sırasına daxildir</td></tr>
+            <tr><td><strong>SSL inspection</strong></td><td>Profil üçün lazım olduqda</td><td>Policy-də SSL/SSH inspection profili tələb olunur</td></tr>
+        </tbody>
+    </table>
+</div>
+<div class="code-block">
+    <pre><code>config system settings
+    set ngfw-mode policy-based
+end</code></pre>
+    <p class="code-note">NGFW mode VDOM səviyyəsində seçilir. Policy-based rejimdə "Security Policy" bölməsində application və URL kateqoriyasını birbaşa qaydaya yazırsınız ("Social Media-nı blokla" qaydası kimi).</p>
+</div>
+<div class="note-box">
+    {{i:triangle-alert}}
+    <p class="text-neutral-800">Rejimi dəyişmək mövcud konfiqurasiyaya təsir edir. Production-da dəyişməzdən əvvəl backup və plan lazımdır.</p>
+</div>
+        </section>
+
+        <section id="proxy" class="section-card">
+            <h2 class="section-title">{{i:server}} 3. Proxy Policy</h2>
+<p class="text-neutral-700 mb-6">Explicit web proxy, transparent proxy və ZTNA access proxy ssenarilərində firewall policy əvəzinə <strong>Proxy Policy</strong> (<code>config firewall proxy-policy</code>) istifadə olunur. Onlar HTTP/HTTPS səviyyəsində daha dərin meyarlara (URL, HTTP header, kateqoriya, istifadəçi) görə qərar verir.</p>
+<div class="feature-grid">
+    <div class="feature-item">{{i:globe}}<p class="text-neutral-700"><strong>Explicit proxy:</strong> brauzer proxy-yə birbaşa yönləndirilir (PAC/WPAD).</p></div>
+    <div class="feature-item">{{i:eye}}<p class="text-neutral-700"><strong>Transparent proxy:</strong> HTTP/HTTPS trafiki şəffaf şəkildə proxy-yə yönləndirilir.</p></div>
+    <div class="feature-item">{{i:fingerprint}}<p class="text-neutral-700"><strong>ZTNA:</strong> access proxy qaydaları cihaz və istifadəçi vəziyyətinə görə qərar verir.</p></div>
+</div>
+        </section>
+
+        <section id="choose" class="section-card">
+            <h2 class="section-title">{{i:scale}} 4. Hansını Seçməli?</h2>
+<div class="feature-grid">
+    <div class="feature-item">{{i:zap}}<p class="text-neutral-700"><strong>Çox sürət lazımdır, sadə profil:</strong> flow-based.</p></div>
+    <div class="feature-item">{{i:shield-check}}<p class="text-neutral-700"><strong>Dərin məzmun yoxlaması və ya proxy funksiyaları:</strong> proxy-based.</p></div>
+    <div class="feature-item">{{i:list-checks}}<p class="text-neutral-700"><strong>Application və URL qaydalarını policy sırasında yazmaq istəyirsiniz:</strong> policy-based NGFW mode.</p></div>
+</div>
+        </section>
+
+<!--END-->

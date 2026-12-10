@@ -1,0 +1,90 @@
+<!--PAGE title="SD-WAN: Member, Zone və Policy" icon="waypoints" nav="intro:Giriş|why:Niyə|members:Member və zone|policy:Route və policy|implicit:Implicit rule|verify:Yoxlama"-->
+        <section id="intro" class="section-card">
+            <h2 class="section-title">{{i:waypoints}} Giriş: Bir Neçə WAN, Bir Məntiqi İnterfeys</h2>
+<p class="lead"><strong>SD-WAN</strong> bir neçə WAN linkini (ISP1, ISP2, LTE, MPLS, VPN tunel) bir məntiqi interfeysdə birləşdirir və trafiki keyfiyyətə, qiymətə və tətbiqə görə linklər arasında bölür. Bu dərs əsas strukturu — <strong>member</strong> və <strong>zone</strong>-u izah edir.</p>
+        </section>
+
+        <section id="why" class="section-card">
+            <h2 class="section-title">{{i:target}} 1. SD-WAN Nə Verir?</h2>
+<div class="card-grid">
+    <div class="info-card accent"><h3>{{i:shield-check}} Ehtiyat</h3><p class="text-neutral-700">Link düşəndə trafik avtomatik digər linkə keçir.</p></div>
+    <div class="info-card"><h3>{{i:gauge}} Keyfiyyət</h3><p class="text-neutral-700">Gecikmə, jitter və paket itkisinə görə ən yaxşı link seçilir.</p></div>
+    <div class="info-card dark"><h3>{{i:route}} Tətbiq əsaslı yönləndirmə</h3><p>Məsələn Teams ən sürətli linkdən, yükləmələr ucuz linkdən gedir.</p></div>
+</div>
+        </section>
+
+        <section id="members" class="section-card">
+            <h2 class="section-title">{{i:layers}} 2. Member və Zone</h2>
+<div class="code-block">
+    <pre><code>config system sdwan
+    set status enable
+    config zone
+        edit "virtual-wan-link"
+        next
+        edit "OVERLAY"
+        next
+    end
+    config members
+        edit 1
+            set interface "wan1"
+            set zone "virtual-wan-link"
+            set gateway 203.0.113.1
+        next
+        edit 2
+            set interface "wan2"
+            set zone "virtual-wan-link"
+            set gateway 198.51.100.1
+            set cost 10
+        next
+    end
+end</code></pre>
+    <p class="code-note"><strong>Member</strong> — SD-WAN-a daxil edilən interfeysdir (fiziki, VLAN, IPsec tunel). <strong>Zone</strong> — member-ləri qruplaşdırır; policy və route-larda zone istifadə olunur. Eyni interfeys eyni anda SD-WAN member-i və policy-də ayrıca interfeys ola bilməz.</p>
+</div>
+<div class="note-box">
+    {{i:triangle-alert}}
+    <p class="text-neutral-800">Interfeysi SD-WAN-a əlavə etməzdən əvvəl <strong>həmin interfeysə istinad edən</strong> policy, route və s. silinməlidir; sonra onların yerinə SD-WAN zone-u yazılır.</p>
+</div>
+        </section>
+
+        <section id="policy" class="section-card">
+            <h2 class="section-title">{{i:brick-wall}} 3. Route və Firewall Policy</h2>
+<div class="code-block">
+    <pre><code>config router static
+    edit 1
+        set dst 0.0.0.0 0.0.0.0
+        set sdwan-zone "virtual-wan-link"
+    next
+end
+
+config firewall policy
+    edit 10
+        set srcintf "lan"
+        set dstintf "virtual-wan-link"
+        set srcaddr "LAN-NET"
+        set dstaddr "all"
+        set action accept
+        set schedule "always"
+        set service "ALL"
+        set nat enable
+    next
+end</code></pre>
+    <p class="code-note">Default route SD-WAN zone üzərindən yazılır; firewall policy-də çıxış interfeysi olaraq <strong>zone</strong> seçilir. Beləliklə, link əlavə/silmək policy-ləri dəyişmir.</p>
+</div>
+        </section>
+
+        <section id="implicit" class="section-card">
+            <h2 class="section-title">{{i:workflow}} 4. Qayda Yoxdursa Nə Baş Verir?</h2>
+<p class="text-neutral-700">Trafik heç bir SD-WAN rule-a uyğun gəlməsə, <strong>implicit rule</strong> tətbiq olunur: adi routing cədvəli və yük bölgüsü (defolt olaraq mənbə IP-yə əsaslanan) işləyir. Rule-ları yazdıqca isə trafik həmin rule-lara görə seçilir.</p>
+        </section>
+
+        <section id="verify" class="section-card">
+            <h2 class="section-title">{{i:search-check}} 5. Yoxlama</h2>
+<div class="code-block">
+    <pre><code>diagnose sys sdwan member
+diagnose sys sdwan health-check
+diagnose sys sdwan service</code></pre>
+    <p class="code-note">GUI-də Network → SD-WAN → Monitor: member-lərin vəziyyəti, sürət və yük.</p>
+</div>
+        </section>
+
+<!--END-->

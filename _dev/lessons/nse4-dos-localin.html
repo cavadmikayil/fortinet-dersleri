@@ -1,0 +1,87 @@
+<!--PAGE title="DoS Policy və Local-in Policy" icon="shield-alert" nav="intro:Giriş|dos:DoS policy|localin:Local-in policy|compare:Müqayisə"-->
+        <section id="intro" class="section-card">
+            <h2 class="section-title">{{i:shield-alert}} Giriş: Qorumaq Üçün İki Qatmanlı Əlavə Qoruma</h2>
+<p class="lead">Adi firewall policy yalnız FortiGate-dən <strong>keçən</strong> trafiki qiymətləndirir və yalnız yeni sessiya üçün. <strong>DoS policy</strong> isə hücum xarakterli anomaliyaları (flood, scan) erkən mərhələdə tutur, <strong>local-in policy</strong> isə FortiGate-in <strong>özünə</strong> gələn trafiki məhdudlaşdırır.</p>
+        </section>
+
+        <section id="dos" class="section-card">
+            <h2 class="section-title">{{i:siren}} 1. DoS Policy</h2>
+<p class="text-neutral-700 mb-6">DoS policy interfeysə bağlanır və trafik firewall policy-yə çatmamış yoxlanılır. Hər <strong>anomaliya</strong> üçün threshold və action təyin olunur.</p>
+<div class="table-wrap mb-6">
+    <table class="data-table">
+        <thead><tr><th>Anomaliya</th><th>Nə aşkarlayır</th></tr></thead>
+        <tbody>
+            <tr><td><code>tcp_syn_flood</code></td><td>Təyinata saniyədə həddindən çox SYN (SYN flood)</td></tr>
+            <tr><td><code>tcp_port_scan</code></td><td>Eyni mənbədən çoxlu portlara cəhd</td></tr>
+            <tr><td><code>tcp_src_session</code> / <code>tcp_dst_session</code></td><td>Mənbə və ya təyinata çoxlu paralel sessiya</td></tr>
+            <tr><td><code>udp_flood</code></td><td>UDP trafik seli</td></tr>
+            <tr><td><code>icmp_flood</code> / <code>icmp_sweep</code></td><td>ICMP seli / çoxlu hostlara ping</td></tr>
+        </tbody>
+    </table>
+</div>
+<div class="code-block">
+    <pre><code>config firewall DoS-policy
+    edit 1
+        set interface "wan1"
+        set srcaddr "all"
+        set dstaddr "all"
+        set service "ALL"
+        config anomaly
+            edit "tcp_syn_flood"
+                set status enable
+                set log enable
+                set action block
+                set threshold 2000
+            next
+        end
+    next
+end</code></pre>
+    <p class="code-note"><code>action pass</code> yalnız logla/xəbərdar edir, <code>block</code> hədd aşılanda trafiki atır. Threshold şəbəkənin normal trafikinə görə seçilməlidir — çox aşağı olarsa legitim trafiki bloklayar.</p>
+</div>
+        </section>
+
+        <section id="localin" class="section-card">
+            <h2 class="section-title">{{i:brick-wall}} 2. Local-in Policy</h2>
+<p class="text-neutral-700 mb-6">FortiGate-in <strong>özünə</strong> təyin edilmiş trafik: admin GUI/SSH, ping, IKE (VPN), BGP/OSPF, SNMP, DNS server və s. Bu trafik adi policy-dən deyil, interfeysin <code>allowaccess</code> ayarı və <strong>local-in policy</strong>-dən keçir.</p>
+<div class="code-block">
+    <pre><code>config firewall local-in-policy
+    edit 1
+        set intf "wan1"
+        set srcaddr "TRUSTED-ADMIN-IPS"
+        set dstaddr "all"
+        set action accept
+        set service "HTTPS" "SSH"
+        set schedule "always"
+    next
+    edit 2
+        set intf "wan1"
+        set srcaddr "all"
+        set dstaddr "all"
+        set action deny
+        set service "HTTPS" "SSH"
+        set schedule "always"
+    next
+end</code></pre>
+    <p class="code-note">Əvvəl etibarlı mənbələrə <code>accept</code>, sonra eyni service üçün hamıya açıq <code>deny</code> yazın. <code>allowaccess</code> olmasa belə trafik interfeysə çatmaz; local-in policy isə daha incə nəzarət verir (mənbə IP, schedule, service).</p>
+</div>
+<div class="note-box">
+    {{i:triangle-alert}}
+    <p class="text-neutral-800">Local-in policy səhv yazılsa uzaqdan girişi (həm də VPN-i) itirə bilərsiniz. Dəyişiklikdən əvvəl console girişini hazır tutun.</p>
+</div>
+        </section>
+
+        <section id="compare" class="section-card">
+            <h2 class="section-title">{{i:scale}} 3. Hansı Nə Vaxt?</h2>
+<div class="table-wrap">
+    <table class="data-table">
+        <thead><tr><th>Mexanizm</th><th>Hansı trafik</th><th>Nə üçün</th></tr></thead>
+        <tbody>
+            <tr><td><strong>Firewall policy</strong></td><td>FortiGate-dən keçən</td><td>Normal icazə/qadağa</td></tr>
+            <tr><td><strong>DoS policy</strong></td><td>İnterfeysə gələn (keçən) anomaliya trafiki</td><td>Flood, scan qoruması</td></tr>
+            <tr><td><strong>Local-in policy</strong></td><td>FortiGate-in özünə gələn/ondan gedən</td><td>İdarəetmə, VPN, routing protokollarının məhdudlaşdırılması</td></tr>
+        </tbody>
+    </table>
+</div>
+        </section>
+
+<!--END-->

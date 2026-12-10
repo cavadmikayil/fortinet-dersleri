@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>Policy Rejimləri: Inspection Mode və NGFW Mode — Fortinet Dərsləri</title>
+    <meta name="description" content="Flow və proxy inspection-un policy-də seçimi, profile-based və policy-based NGFW rejimləri, proxy policy.">
+    <link rel="canonical" href="https://cavadmikayil.github.io/fortinet-dersleri/lessons/nse4-policy-modes.html">
+    <meta name="theme-color" content="#0a0a0a">
+    <meta name="author" content="Cavad Mikayil">
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="../assets/favicon-32.png" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Fortinet Dərsləri">
+    <meta property="og:locale" content="az_AZ">
+    <meta property="og:title" content="Policy Rejimləri: Inspection Mode və NGFW Mode — Fortinet Dərsləri">
+    <meta property="og:description" content="Flow və proxy inspection-un policy-də seçimi, profile-based və policy-based NGFW rejimləri, proxy policy.">
+    <meta property="og:url" content="https://cavadmikayil.github.io/fortinet-dersleri/lessons/nse4-policy-modes.html">
+    <meta property="og:image" content="https://cavadmikayil.github.io/fortinet-dersleri/assets/og.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="../assets/fonts.css">
+    <link rel="stylesheet" href="../assets/theme.css">
+    <link rel="stylesheet" href="../assets/lesson.css">
+    <link rel="stylesheet" href="../assets/site.css">
+    <link rel="stylesheet" href="../assets/tailwind.css">
+</head>
+<body class="antialiased">
+
+    <header class="lesson-header" data-site-header>
+        <div class="lesson-header-inner">
+            <div class="lesson-head-title">
+                <a href="../index.html#nse4" class="lesson-back" title="Bütün dərslər"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-left"></use></svg></a>
+                <h1><svg class="icon text-amber-600" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#toggle-right"></use></svg> Policy Rejimləri: Inspection Mode və NGFW Mode</h1>
+                <span class="lesson-badge">NSE 4 · 16-ci dərs</span>
+            </div>
+            <nav class="lesson-nav" aria-label="Dərsin bölmələri">
+                <a href="#intro" class="nav-link">Giriş</a>
+                <a href="#inspection" class="nav-link">Inspection mode</a>
+                <a href="#ngfw" class="nav-link">NGFW mode</a>
+                <a href="#proxy" class="nav-link">Proxy policy</a>
+                <a href="#choose" class="nav-link">Seçim</a>
+                <a href="../quiz.html?t=n16" class="nav-link nav-quiz"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#notebook-pen"></use></svg> Quiz</a>
+                <button class="theme-toggle-btn" aria-label="Tema dəyiş"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#moon"></use></svg></button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 sm:px-6 py-8 max-w-6xl">
+        <section id="intro" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#toggle-right"></use></svg> Giriş: İki Müstəqil Seçim</h2>
+<p class="lead">Policy səviyyəsində iki ayrı mövzu qarışdırılır: <strong>inspection mode</strong> (trafik hansı mühərrikdə yoxlanılır) və <strong>NGFW mode</strong> (application/URL qaydaları policy-nin içindədir, yoxsa profildə). Bunlar bir-birindən asılı deyil.</p>
+        </section>
+
+        <section id="inspection" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#scan-search"></use></svg> 1. Inspection Mode (Policy Səviyyəsi)</h2>
+<div class="table-wrap mb-6">
+    <table class="data-table">
+        <thead><tr><th></th><th>Flow-based</th><th>Proxy-based</th></tr></thead>
+        <tbody>
+            <tr><td><strong>İşləmə</strong></td><td>Paketlər axarkən yoxlanılır, tam fayl gözlənilmir</td><td>Proxy bağlantını bitirib məzmunu tam alır, sonra yoxlayır</td></tr>
+            <tr><td><strong>Sürət</strong></td><td>Adətən daha sürətli, aşağı gecikmə</td><td>Daha yavaş, daha çox yaddaş</td></tr>
+            <tr><td><strong>Dərinlik</strong></td><td>IPS, AV, web filter dəstəklənir</td><td>Bəzi əlavə funksiyalar (məs. tam fayl bufer, bəzi DLP və proxy-yə xas imkanlar)</td></tr>
+            <tr><td><strong>Proses</strong></td><td>ipsengine</td><td>wad</td></tr>
+        </tbody>
+    </table>
+</div>
+<div class="code-block">
+    <pre><code>config firewall policy
+    edit 3
+        set inspection-mode flow
+    next
+end</code></pre>
+    <p class="code-note">7.x-də inspection mode hər policy üçün ayrıca seçilir. Bir policy-də bir neçə profil varsa hamısı həmin rejimə uyğun olmalıdır; profil bəzi funksiyanı rejimdə dəstəkləmirsə seçim məhdudlaşa bilər.</p>
+</div>
+        </section>
+
+        <section id="ngfw" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brick-wall"></use></svg> 2. NGFW Mode: Profile-based və Policy-based</h2>
+<div class="table-wrap mb-6">
+    <table class="data-table">
+        <thead><tr><th></th><th>Profile-based (defolt)</th><th>Policy-based</th></tr></thead>
+        <tbody>
+            <tr><td><strong>Application/URL</strong></td><td>Security profile-ın (app control, web filter) içində</td><td>Birbaşa policy-nin uyğunlaşma şərti kimi</td></tr>
+            <tr><td><strong>Policy məntiqi</strong></td><td>Əvvəl 5-tuple + istifadəçi, sonra profil qərar verir</td><td>Application və URL kateqoriyası policy sırasına daxildir</td></tr>
+            <tr><td><strong>SSL inspection</strong></td><td>Profil üçün lazım olduqda</td><td>Policy-də SSL/SSH inspection profili tələb olunur</td></tr>
+        </tbody>
+    </table>
+</div>
+<div class="code-block">
+    <pre><code>config system settings
+    set ngfw-mode policy-based
+end</code></pre>
+    <p class="code-note">NGFW mode VDOM səviyyəsində seçilir. Policy-based rejimdə "Security Policy" bölməsində application və URL kateqoriyasını birbaşa qaydaya yazırsınız ("Social Media-nı blokla" qaydası kimi).</p>
+</div>
+<div class="note-box">
+    <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#triangle-alert"></use></svg>
+    <p class="text-neutral-800">Rejimi dəyişmək mövcud konfiqurasiyaya təsir edir. Production-da dəyişməzdən əvvəl backup və plan lazımdır.</p>
+</div>
+        </section>
+
+        <section id="proxy" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#server"></use></svg> 3. Proxy Policy</h2>
+<p class="text-neutral-700 mb-6">Explicit web proxy, transparent proxy və ZTNA access proxy ssenarilərində firewall policy əvəzinə <strong>Proxy Policy</strong> (<code>config firewall proxy-policy</code>) istifadə olunur. Onlar HTTP/HTTPS səviyyəsində daha dərin meyarlara (URL, HTTP header, kateqoriya, istifadəçi) görə qərar verir.</p>
+<div class="feature-grid">
+    <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#globe"></use></svg><p class="text-neutral-700"><strong>Explicit proxy:</strong> brauzer proxy-yə birbaşa yönləndirilir (PAC/WPAD).</p></div>
+    <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#eye"></use></svg><p class="text-neutral-700"><strong>Transparent proxy:</strong> HTTP/HTTPS trafiki şəffaf şəkildə proxy-yə yönləndirilir.</p></div>
+    <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#fingerprint"></use></svg><p class="text-neutral-700"><strong>ZTNA:</strong> access proxy qaydaları cihaz və istifadəçi vəziyyətinə görə qərar verir.</p></div>
+</div>
+        </section>
+
+        <section id="choose" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#scale"></use></svg> 4. Hansını Seçməli?</h2>
+<div class="feature-grid">
+    <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#zap"></use></svg><p class="text-neutral-700"><strong>Çox sürət lazımdır, sadə profil:</strong> flow-based.</p></div>
+    <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#shield-check"></use></svg><p class="text-neutral-700"><strong>Dərin məzmun yoxlaması və ya proxy funksiyaları:</strong> proxy-based.</p></div>
+    <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#list-checks"></use></svg><p class="text-neutral-700"><strong>Application və URL qaydalarını policy sırasında yazmaq istəyirsiniz:</strong> policy-based NGFW mode.</p></div>
+</div>
+        </section>
+
+
+        <section class="section-card lesson-end" data-lesson="lessons/nse4-policy-modes.html">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#flag"></use></svg> Dərsi bitirdiniz?</h2>
+            <p class="lead">Dərsi oxumusunuzsa qeyd edin — irəliləyişiniz Ana Səhifədə görünür. Sonra 6 sualdan ibarət testlə özünüzü yoxlayın.</p>
+            <div class="lesson-end-actions">
+                <button type="button" class="done-btn" data-href="lessons/nse4-policy-modes.html" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-dot"></use></svg> <span>Oxudum</span></button>
+                <a class="btn-primary" href="../quiz.html?t=n16"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#notebook-pen"></use></svg> Mövzu testi</a>
+            </div>
+            <nav class="pager" aria-label="Dərslər arasında keçid"><a class="pager-link" href="nse4-services-schedules.html"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-left"></use></svg> <span><small>Əvvəlki dərs</small>Service, Schedule və Internet Service (ISDB)</span></a><a class="pager-link next" href="nse4-snat-ippool.html"><span><small>Növbəti dərs</small>SNAT və IP Pool Növləri</span> <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-right"></use></svg></a></nav>
+        </section>
+    </main>
+
+    <footer class="brand-footer">
+        <div class="brand-footer-inner">
+            <div class="brand-footer-top">
+                <div>
+                    <a href="../index.html" class="brand-footer-name"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#shield-check"></use></svg> Fortinet Dərsləri</a>
+                    <p class="brand-footer-tagline">Cavad Mikayil — IT Director, IT Instructor, Network Security Engineer · PCNSA · FCP · Security+ · 2xCCNA</p>
+                </div>
+                <nav class="brand-footer-links" aria-label="Footer keçidləri">
+                    <a href="../index.html">Ana Səhifə</a>
+                    <a href="../quiz.html">Quiz</a>
+                    <a href="../cli.html">CLI Arayışı</a>
+                    <a href="https://portal.cavadmikayil.com/" target="_blank" rel="noopener">Təlim Portalı</a>
+                </nav>
+            </div>
+            <div class="brand-footer-social-wrap">
+                <div class="brand-footer-social" aria-label="Sosial şəbəkələr">
+                    <a href="https://youtube.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="YouTube kanalı" aria-label="YouTube kanalı"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-youtube"></use></svg></a>
+                    <a href="https://az.linkedin.com/in/cavad-mikayil-0a8153212" target="_blank" rel="noopener noreferrer" title="LinkedIn" aria-label="LinkedIn"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-linkedin-in"></use></svg></a>
+                    <a href="https://instagram.com/cavadmikayil.com_" target="_blank" rel="noopener noreferrer" title="Instagram" aria-label="Instagram"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-instagram"></use></svg></a>
+                    <a href="https://t.me/cavadmikayil" target="_blank" rel="noopener noreferrer" title="Telegram" aria-label="Telegram"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-telegram"></use></svg></a>
+                    <a href="https://tiktok.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="TikTok" aria-label="TikTok"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-tiktok"></use></svg></a>
+                    <a href="https://cavadmikayil.com" target="_blank" rel="noopener noreferrer" title="Blog sayt" aria-label="Blog sayt"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#globe"></use></svg></a>
+                    <a href="mailto:info@cavadmikayil.com" title="Email" aria-label="Email"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#mail"></use></svg></a>
+                </div>
+            </div>
+            <p class="brand-footer-disclaimer">Fortinet, FortiGate, FortiManager, FortiAnalyzer və digər məhsul adları Fortinet, Inc. şirkətinin ticarət nişanlarıdır. Bu sayt müstəqil təhsil resursudur və Fortinet ilə rəsmi əlaqəsi yoxdur.</p>
+            <p class="brand-footer-copy">&copy; 2026 <strong>Cavad Mikayil</strong>. Bütün hüquqlar qorunur.</p>
+        </div>
+    </footer>
+
+    <script src="../assets/lesson.js"></script>
+    <script src="../assets/theme.js"></script>
+</body>
+</html>

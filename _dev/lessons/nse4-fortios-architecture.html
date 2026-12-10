@@ -1,0 +1,82 @@
+<!--PAGE title="FortiOS Arxitekturası: SPU, NP, CP və Proseslər" icon="cpu" nav="intro:Giriş|spu:SPU|offload:Offload|daemons:Proseslər|status:Sistem vəziyyəti"-->
+        <section id="intro" class="section-card">
+            <h2 class="section-title">{{i:cpu}} Giriş: FortiGate Sadəcə Linux Deyil</h2>
+<p class="lead">FortiGate-in sürəti iki şeydən gəlir: <strong>xüsusi aparat</strong> (SPU) və <strong>FortiOS-un optimallaşdırılmış proqram quruluşu</strong>. İmtahanda "trafik niyə NP ilə sürətlənmir?" və "hansı proses CPU-nu yeyir?" kimi suallar bu bilikdən gəlir.</p>
+        </section>
+
+        <section id="spu" class="section-card">
+            <h2 class="section-title">{{i:microscope}} 1. SPU: NP, CP və SoC</h2>
+<div class="table-wrap mb-6">
+    <table class="data-table">
+        <thead><tr><th>Komponent</th><th>Nə edir</th><th>Nümunə</th></tr></thead>
+        <tbody>
+            <tr><td><strong>CPU</strong></td><td>FortiOS prosesləri, IPS engine, proxy, idarəetmə</td><td>Bütün modellərdə</td></tr>
+            <tr><td><strong>NP (Network Processor)</strong></td><td>Firewall sessiyalarını, NAT-ı və IPsec şifrələməsini aparatda sürətləndirir</td><td>NP6, NP7 — orta və yuxarı modellər</td></tr>
+            <tr><td><strong>CP (Content Processor)</strong></td><td>Kriptoqrafiya, IPS imza uyğunluğu kimi ağır əməliyyatları aparatda görür</td><td>CP9</td></tr>
+            <tr><td><strong>SoC (System on Chip)</strong></td><td>CPU, NP və CP funksiyalarını bir çipdə birləşdirir</td><td>Kiçik modellər: SoC4</td></tr>
+        </tbody>
+    </table>
+</div>
+<div class="note-box">
+    {{i:triangle-alert}}
+    <p class="text-neutral-800">NP yalnız <strong>sürətləndirməyə uyğun</strong> sessiyaları aparatda emal edir. İlk paket CPU-dan keçib sessiya qurulur, sonrakı paketlər NP-də (offload) emal olunur. Dərin inspection (proxy, IPS, AV) tələb edən sessiyalar adətən CPU-da qalır.</p>
+</div>
+        </section>
+
+        <section id="offload" class="section-card">
+            <h2 class="section-title">{{i:zap}} 2. Offload Nə Vaxt Olur, Nə Vaxt Olmur</h2>
+<div class="feature-grid mb-6">
+    <div class="feature-item">{{i:circle-check}}<p class="text-neutral-700"><strong>Offload olur:</strong> security profile-sız (və ya yalnız offload-a icazə verən) sadə sessiyalar, NAT, IPsec trafiki.</p></div>
+    <div class="feature-item">{{i:ban}}<p class="text-neutral-700"><strong>Offload olmur:</strong> proxy-based inspection, bəzi traffic shaping ssenariləri, <code>auto-asic-offload disable</code> olan policy-lər.</p></div>
+    <div class="feature-item">{{i:scan-eye}}<p class="text-neutral-700"><strong>Yoxlama:</strong> <code>diagnose sys session list</code> çıxışında <code>npu info</code> sətrinə baxın — flag dəyərləri sessiyanın offload olunub-olunmadığını göstərir.</p></div>
+</div>
+<div class="code-block">
+    <pre><code>config firewall policy
+    edit 5
+        set auto-asic-offload enable
+    next
+end
+
+diagnose sys session filter dst 8.8.8.8
+diagnose sys session list</code></pre>
+    <p class="code-note"><code>auto-asic-offload</code> policy səviyyəsində NP offload-u açır/bağlayır. Troubleshooting zamanı (məsələn paketi sniffer ilə görmək üçün) offload-u müvəqqəti söndürmək lazım ola bilər.</p>
+</div>
+        </section>
+
+        <section id="daemons" class="section-card">
+            <h2 class="section-title">{{i:server}} 3. Əsas Proseslər (Daemon-lar)</h2>
+<div class="table-wrap">
+    <table class="data-table">
+        <thead><tr><th>Proses</th><th>Vəzifəsi</th></tr></thead>
+        <tbody>
+            <tr><td><code>ipsengine</code></td><td>IPS, application control və flow-based AV/web filter inspection</td></tr>
+            <tr><td><code>wad</code></td><td>Proxy-based inspection (web proxy, explicit proxy, ZTNA, proxy AV)</td></tr>
+            <tr><td><code>fnbamd</code></td><td>Autentifikasiya (LDAP, RADIUS, TACACS+ cavabları)</td></tr>
+            <tr><td><code>authd</code></td><td>Firewall autentifikasiyası, captive portal</td></tr>
+            <tr><td><code>miglogd</code></td><td>Log yazma və göndərmə</td></tr>
+            <tr><td><code>ike</code></td><td>IPsec IKE danışıqları</td></tr>
+            <tr><td><code>sslvpnd</code></td><td>SSL VPN</td></tr>
+            <tr><td><code>fgfmd</code></td><td>FortiManager ilə FGFM kanalı</td></tr>
+            <tr><td><code>forticron</code></td><td>Cədvəlli işlər</td></tr>
+        </tbody>
+    </table>
+</div>
+        </section>
+
+        <section id="status" class="section-card">
+            <h2 class="section-title">{{i:activity}} 4. Vəziyyəti Necə Oxumalı</h2>
+<div class="code-block">
+    <pre><code>get system status
+get system performance status
+diagnose sys top 2 15
+diagnose sys top-mem 15
+get hardware memory</code></pre>
+    <p class="code-note">Əvvəlcə <code>get system status</code> (model, versiya, serial, VDOM rejimi), sonra performans. <code>diagnose sys top</code> hansı prosesin CPU/yaddaş yediyini göstərir; çıxışdan çıxmaq üçün <code>q</code>.</p>
+</div>
+<div class="note-box">
+    {{i:lightbulb}}
+    <p class="text-neutral-800"><code>ipsengine</code> və ya <code>wad</code> proseslərinin CPU-nu yüksək tutması çox vaxt inspection yükünün göstəricisidir. Həll: profilləri optimallaşdırmaq, SSL deep inspection-u istisnalarla azaltmaq, uyğun model seçmək.</p>
+</div>
+        </section>
+
+<!--END-->

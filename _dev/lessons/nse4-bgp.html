@@ -1,0 +1,98 @@
+<!--PAGE title="BGP: eBGP, iBGP və Route Seçimi" icon="globe" nav="intro:Giriş|types:eBGP/iBGP|config:Konfiqurasiya|attrs:Atributlar|multihop:Multihop|verify:Yoxlama"-->
+        <section id="intro" class="section-card">
+            <h2 class="section-title">{{i:globe}} Giriş: İnternetin Protokolu</h2>
+<p class="lead"><strong>BGP</strong> autonom sistemlər (AS) arasında marşrutlaşdırma protokoludur. Filial şirkətləri adətən provayderlə <strong>eBGP</strong>, öz daxili router-ləri ilə isə <strong>iBGP</strong> istifadə edir. İmtahan üçün əsas konfiqurasiya və route seçim atributlarını bilmək kifayətdir.</p>
+        </section>
+
+        <section id="types" class="section-card">
+            <h2 class="section-title">{{i:git-fork}} 1. eBGP və iBGP</h2>
+<div class="table-wrap">
+    <table class="data-table">
+        <thead><tr><th></th><th>eBGP</th><th>iBGP</th></tr></thead>
+        <tbody>
+            <tr><td><strong>AS nömrəsi</strong></td><td>Fərqli</td><td>Eyni</td></tr>
+            <tr><td><strong>Defolt distance</strong></td><td>20</td><td>200</td></tr>
+            <tr><td><strong>TTL</strong></td><td>Defolt 1 (birbaşa qonşu); uzaq qonşu üçün multihop</td><td>Çox hop ola bilər</td></tr>
+            <tr><td><strong>Növbəti hop</strong></td><td>Adətən dəyişir</td><td>Dəyişmir (<code>next-hop-self</code> lazım ola bilər)</td></tr>
+        </tbody>
+    </table>
+</div>
+        </section>
+
+        <section id="config" class="section-card">
+            <h2 class="section-title">{{i:settings}} 2. Konfiqurasiya</h2>
+<div class="code-block">
+    <pre><code>config router bgp
+    set as 65001
+    set router-id 1.1.1.1
+    config neighbor
+        edit "203.0.113.1"
+            set remote-as 65002
+            set soft-reconfiguration enable
+            set route-map-out "TO-ISP"
+        next
+    end
+    config network
+        edit 1
+            set prefix 198.51.100.0 255.255.255.0
+        next
+    end
+end</code></pre>
+    <p class="code-note">BGP TCP 179 ilə qonşu qurur. <code>network</code> yalnız <strong>routing cədvəlində mövcud olan</strong> prefiksi elan edir (həmin prefikslə uyğun route/connected olmalıdır). <code>redistribute</code> ilə digər mənbələr də elan edilə bilər. Qonşu əlavə edəndən sonra yeni policy-ni tətbiq etmək üçün soft reset istifadə olunur.</p>
+</div>
+        </section>
+
+        <section id="attrs" class="section-card">
+            <h2 class="section-title">{{i:list-ordered}} 3. Route Seçimi (Qısa)</h2>
+<p class="text-neutral-700 mb-6">Eyni prefiks bir neçə qonşudan gələndə BGP aşağıdakı sıra ilə seçir (sadələşdirilmiş):</p>
+<ol class="steps max-w-3xl mx-auto">
+    <li><p class="text-neutral-700">Ən yüksək <strong>weight</strong> (yalnız lokal, router daxilində).</p></li>
+    <li><p class="text-neutral-700">Ən yüksək <strong>local preference</strong> (AS daxilində, iBGP).</p></li>
+    <li><p class="text-neutral-700">Ən qısa <strong>AS path</strong>.</p></li>
+    <li><p class="text-neutral-700">Ən aşağı <strong>origin</strong> (IGP &lt; EGP &lt; incomplete).</p></li>
+    <li><p class="text-neutral-700">Ən aşağı <strong>MED</strong> (qonşu AS-ə hansı yolla girmək istədiyinizi bildirir).</p></li>
+    <li><p class="text-neutral-700">eBGP iBGP-dən üstündür, sonra ən aşağı IGP metrik və ən aşağı router ID.</p></li>
+</ol>
+        </section>
+
+        <section id="multihop" class="section-card">
+            <h2 class="section-title">{{i:link}} 4. Multihop və Loopback</h2>
+<div class="code-block">
+    <pre><code>config router bgp
+    config neighbor
+        edit "10.255.255.2"
+            set remote-as 65002
+            set ebgp-enforce-multihop enable
+            set ebgp-multihop-ttl 3
+            set update-source "loopback0"
+        next
+    end
+end</code></pre>
+    <p class="code-note">eBGP qonşu birbaşa qoşulu deyilsə (məs. loopback-lar arasında) multihop TTL artırılır. <code>update-source</code> BGP bağlantısının mənbə interfeysini təyin edir.</p>
+</div>
+        </section>
+
+        <section id="verify" class="section-card">
+            <h2 class="section-title">{{i:search-check}} 5. Yoxlama</h2>
+<div class="table-wrap mb-6">
+    <table class="data-table">
+        <thead><tr><th>BGP vəziyyəti</th><th>Mənası</th></tr></thead>
+        <tbody>
+            <tr><td><strong>Idle</strong></td><td>Bağlantı cəhdi yoxdur / gözləmə</td></tr>
+            <tr><td><strong>Connect / Active</strong></td><td>TCP bağlantısı qurulmağa çalışır</td></tr>
+            <tr><td><strong>OpenSent / OpenConfirm</strong></td><td>BGP Open mesajları mübadiləsi</td></tr>
+            <tr><td><strong>Established</strong></td><td>Qonşuluq qurulub, route mübadiləsi gedir</td></tr>
+        </tbody>
+    </table>
+</div>
+<div class="code-block">
+    <pre><code>get router info bgp summary
+get router info bgp neighbors 203.0.113.1
+get router info bgp network
+get router info routing-table bgp
+execute router clear bgp all soft</code></pre>
+    <p class="code-note">Active vəziyyətində ilişməyin ən çox səbəbləri: yanlış IP/AS, TCP 179 bloklanması, multihop və ya update-source səhvi.</p>
+</div>
+        </section>
+
+<!--END-->

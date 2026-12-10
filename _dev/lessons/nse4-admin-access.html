@@ -1,0 +1,84 @@
+<!--PAGE title="Admin Hesabları, Profillər və İdarəetmə Girişi" icon="user-cog" nav="intro:Giriş|profiles:Profillər|accounts:Hesablar|remote:Uzaq autentifikasiya|access:İdarəetmə girişi"-->
+        <section id="intro" class="section-card">
+            <h2 class="section-title">{{i:user-cog}} Giriş: Kim, Nədən, Nəyə Qədər</h2>
+<p class="lead">Admin girişinin təhlükəsizliyi üç sualdan ibarətdir: <strong>kim</strong> daxil ola bilər (hesab, MFA), <strong>haradan</strong> (trusted host, interfeys <code>allowaccess</code>) və <strong>nə edə bilər</strong> (access profile).</p>
+        </section>
+
+        <section id="profiles" class="section-card">
+            <h2 class="section-title">{{i:shield-check}} 1. Access Profile</h2>
+<p class="text-neutral-700 mb-6">Profil funksiyalar qrupu üzrə <strong>None / Read / Read-Write</strong> hüququ verir: sistem, şəbəkə, firewall, VPN, log, security profile və s. <code>super_admin</code> profili tam hüquqludur və dəyişdirilə bilməz.</p>
+<div class="code-block">
+    <pre><code>config system accprofile
+    edit "NOC-READONLY"
+        set sysgrp read
+        set netgrp read
+        set fwgrp read
+        set loggrp read
+        set vpngrp read
+        set utmgrp read
+    next
+end</code></pre>
+    <p class="code-note">Köməkçi qrupa yalnız baxış, helpdesk-ə yalnız lazım olan bölmələr — <strong>ən az imtiyaz</strong> prinsipi.</p>
+</div>
+        </section>
+
+        <section id="accounts" class="section-card">
+            <h2 class="section-title">{{i:users}} 2. Hesab Yaratmaq və Məhdudlaşdırmaq</h2>
+<div class="code-block">
+    <pre><code>config system admin
+    edit "cavad.m"
+        set accprofile "super_admin"
+        set password &lt;güclü-parol&gt;
+        set trusthost1 10.0.99.0 255.255.255.0
+        set two-factor fortitoken
+        set email-to "cavad@example.az"
+    next
+end</code></pre>
+    <p class="code-note"><code>trusthost</code> təyin edəndə həmin adminin yalnız göstərilən şəbəkələrdən girişinə icazə verilir (10-a qədər). Öz IP-nizi siyahıdan çıxarsanız özünüzü bloklayarsınız.</p>
+</div>
+<div class="feature-grid">
+    <div class="feature-item">{{i:map-pin}}<p class="text-neutral-700"><strong>Trusted host:</strong> admin yalnız idarəetmə şəbəkəsindən daxil ola bilər.</p></div>
+    <div class="feature-item">{{i:key-round}}<p class="text-neutral-700"><strong>MFA:</strong> FortiToken, e-poçt/SMS OTP və ya xarici sistemin (RADIUS/SAML) MFA-sı.</p></div>
+    <div class="feature-item">{{i:lock}}<p class="text-neutral-700"><strong>Parol siyasəti:</strong> <code>config system password-policy</code> ilə minimum uzunluq, mürəkkəblik, müddət.</p></div>
+    <div class="feature-item">{{i:clock}}<p class="text-neutral-700"><strong>Idle timeout:</strong> <code>admintimeout</code> (dəqiqə) — unudulmuş sessiyalar bağlanır.</p></div>
+</div>
+        </section>
+
+        <section id="remote" class="section-card">
+            <h2 class="section-title">{{i:server}} 3. Uzaq Autentifikasiya (RADIUS, TACACS+, LDAP, SAML)</h2>
+<p class="text-neutral-700 mb-6">Hər admini FortiGate-də ayrıca yaratmaq əvəzinə mərkəzi sistemə istinad etmək olar. İki üsul var:</p>
+<div class="table-wrap mb-6">
+    <table class="data-table">
+        <thead><tr><th>Üsul</th><th>İşləmə qaydası</th></tr></thead>
+        <tbody>
+            <tr><td><strong>Hər hesab üçün remote admin</strong></td><td>FortiGate-də eyni adlı hesab yaradılır, <code>type</code> kimi remote server göstərilir; parol serverdə yoxlanılır</td></tr>
+            <tr><td><strong>Wildcard admin</strong></td><td><code>set wildcard enable</code> ilə serverdə təsdiqlənən <strong>istənilən</strong> istifadəçi daxil ola bilər; profil <code>remote-group</code> və ya server atributları ilə təyin olunur</td></tr>
+        </tbody>
+    </table>
+</div>
+<div class="note-box">
+    {{i:triangle-alert}}
+    <p class="text-neutral-800">Remote server əlçatmaz olanda girişi itirməmək üçün həmişə <strong>lokal ehtiyat admin</strong> hesabı saxlayın (parolu seyfdə).</p>
+</div>
+        </section>
+
+        <section id="access" class="section-card">
+            <h2 class="section-title">{{i:monitor-cog}} 4. İdarəetmə Portları və allowaccess</h2>
+<div class="code-block">
+    <pre><code>config system global
+    set admin-sport 8443
+    set admin-ssh-port 2222
+    set admin-lockout-threshold 3
+    set admin-lockout-duration 300
+end
+
+config system interface
+    edit "port2"
+        set allowaccess ping https ssh
+    next
+end</code></pre>
+    <p class="code-note">İdarəetmə yalnız <strong>ehtiyac olan interfeysdə</strong> açılır (<code>allowaccess</code>). WAN-da HTTPS/SSH açmayın; lazımdırsa VPN üzərindən girin və ya local-in policy ilə məhdudlaşdırın.</p>
+</div>
+        </section>
+
+<!--END-->

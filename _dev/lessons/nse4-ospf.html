@@ -1,0 +1,90 @@
+<!--PAGE title="OSPF: Konfiqurasiya, Area və Troubleshooting" icon="network" nav="intro:Giriş|concepts:Əsaslar|config:Konfiqurasiya|states:Qonşu vəziyyətləri|trouble:Troubleshooting"-->
+        <section id="intro" class="section-card">
+            <h2 class="section-title">{{i:network}} Giriş: Dinamik Routing</h2>
+<p class="lead"><strong>OSPF</strong> link-state IGP protokoludur: hər router şəbəkənin xəritəsini (LSDB) qurur və ən qısa yolu SPF alqoritmi ilə hesablayır. FortiGate OSPFv2 (IPv4) və OSPFv3 (IPv6) dəstəkləyir.</p>
+        </section>
+
+        <section id="concepts" class="section-card">
+            <h2 class="section-title">{{i:book-open}} 1. Əsas Anlayışlar</h2>
+<div class="table-wrap">
+    <table class="data-table">
+        <thead><tr><th>Anlayış</th><th>Mənası</th></tr></thead>
+        <tbody>
+            <tr><td><strong>Router ID</strong></td><td>Router-in unikal identifikatoru (IP formatında)</td></tr>
+            <tr><td><strong>Area</strong></td><td>Məntiqi bölmə; Area 0 (backbone) mərkəzdir və bütün area-lar ona qoşulmalıdır</td></tr>
+            <tr><td><strong>Hello / Dead</strong></td><td>Qonşu aşkarlama taymeri (broadcast üçün defolt 10 / 40 saniyə) — iki tərəfdə <strong>eyni</strong> olmalıdır</td></tr>
+            <tr><td><strong>DR / BDR</strong></td><td>Broadcast şəbəkədə Designated və Backup Designated Router — LSA mübadiləsini azaldır</td></tr>
+            <tr><td><strong>Cost</strong></td><td>Yolun metrikası (bant genişliyinə əsasən)</td></tr>
+        </tbody>
+    </table>
+</div>
+        </section>
+
+        <section id="config" class="section-card">
+            <h2 class="section-title">{{i:settings}} 2. Əsas Konfiqurasiya</h2>
+<div class="code-block">
+    <pre><code>config router ospf
+    set router-id 1.1.1.1
+    config area
+        edit 0.0.0.0
+        next
+    end
+    config network
+        edit 1
+            set prefix 10.0.10.0 255.255.255.0
+            set area 0.0.0.0
+        next
+    end
+    config ospf-interface
+        edit "lan-ospf"
+            set interface "port2"
+            set network-type broadcast
+            set authentication md5
+            config md5-keys
+                edit 1
+                    set key-string &lt;gizli-açar&gt;
+                next
+            end
+        next
+    end
+    config redistribute "connected"
+        set status enable
+    end
+end</code></pre>
+    <p class="code-note"><code>network</code> bəndi hansı interfeyslərdə OSPF-in aktiv olacağını IP-yə görə müəyyən edir. <code>ospf-interface</code> isə interfeysə xas parametrləri (autentifikasiya, hello, cost, network type) verir. <code>redistribute</code> digər mənbələrin route-larını OSPF-ə daxil edir.</p>
+</div>
+        </section>
+
+        <section id="states" class="section-card">
+            <h2 class="section-title">{{i:activity}} 3. Qonşuluq Vəziyyətləri</h2>
+<div class="table-wrap mb-6">
+    <table class="data-table">
+        <thead><tr><th>Vəziyyət</th><th>Mənası</th></tr></thead>
+        <tbody>
+            <tr><td><strong>Down / Init</strong></td><td>Qonşu görünmür / hello bir tərəfdən gəlir</td></tr>
+            <tr><td><strong>2-Way</strong></td><td>İki tərəf bir-birini görür (DR olmayan broadcast qonşularda normaldır)</td></tr>
+            <tr><td><strong>ExStart / Exchange / Loading</strong></td><td>Database mübadiləsi</td></tr>
+            <tr><td><strong>Full</strong></td><td>Tam sinxron — normal işləyən vəziyyət</td></tr>
+        </tbody>
+    </table>
+</div>
+<div class="code-block">
+    <pre><code>get router info ospf neighbor
+get router info ospf interface
+get router info ospf database brief
+get router info routing-table ospf</code></pre>
+</div>
+        </section>
+
+        <section id="trouble" class="section-card">
+            <h2 class="section-title">{{i:bug}} 4. Qonşuluq Niyə Qurulmur?</h2>
+<div class="feature-grid">
+    <div class="feature-item">{{i:timer}}<p class="text-neutral-700"><strong>Hello/Dead uyğunsuzluğu:</strong> iki tərəfdə eyni olmalıdır.</p></div>
+    <div class="feature-item">{{i:map-pin}}<p class="text-neutral-700"><strong>Area ID və subnet:</strong> eyni link-də eyni area və eyni subnet.</p></div>
+    <div class="feature-item">{{i:lock}}<p class="text-neutral-700"><strong>Autentifikasiya:</strong> növ və açar eyni olmalıdır.</p></div>
+    <div class="feature-item">{{i:ruler}}<p class="text-neutral-700"><strong>MTU:</strong> uyğunsuz MTU ExStart-da ilişməyə səbəb olur.</p></div>
+    <div class="feature-item">{{i:brick-wall}}<p class="text-neutral-700"><strong>Firewall:</strong> OSPF IP protokol 89-dur; interfeysdə trafikə icazə lazımdır (OSPF üçün policy tələb olunmur, amma local-in policy bloklaya bilər).</p></div>
+</div>
+        </section>
+
+<!--END-->

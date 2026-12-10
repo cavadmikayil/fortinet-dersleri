@@ -1,0 +1,74 @@
+<!--PAGE title="Route Lookup, RPF və Policy-based Routing" icon="signpost" nav="intro:Giriş|lookup:Lookup|rpf:RPF|pbr:PBR|debug:Yoxlama"-->
+        <section id="intro" class="section-card">
+            <h2 class="section-title">{{i:signpost}} Giriş: Hər İki İstiqamətdə Route Lazımdır</h2>
+<p class="lead">FortiGate yalnız təyinat üçün deyil, <strong>mənbə üçün də</strong> route yoxlayır (RPF). Bundan başqa, policy-based routing və SD-WAN qaydaları adi routing cədvəlindən <strong>əvvəl</strong> nəzərdən keçirilə bilər. Bu üç məqam imtahanda tez-tez çıxır.</p>
+        </section>
+
+        <section id="lookup" class="section-card">
+            <h2 class="section-title">{{i:list-ordered}} 1. Route Lookup Sırası</h2>
+<ol class="steps max-w-3xl mx-auto">
+    <li><p class="text-neutral-700"><strong>Policy route</strong> (<code>config router policy</code>) və <strong>SD-WAN rule-lar</strong> uyğun gəlirsə, qərar onlarla verilir.</p></li>
+    <li><p class="text-neutral-700">Əks halda <strong>routing cədvəli</strong>: longest prefix → distance → priority → ECMP.</p></li>
+    <li><p class="text-neutral-700">Route tapılmasa paket atılır: debug-da <code>no matching gateway for route</code>.</p></li>
+</ol>
+        </section>
+
+        <section id="rpf" class="section-card">
+            <h2 class="section-title">{{i:shield-check}} 2. Reverse Path Forwarding (RPF)</h2>
+<p class="text-neutral-700 mb-6">RPF <strong>spoofing-dən qorunmaq</strong> üçündür: FortiGate paketin <strong>mənbə IP-si</strong> üçün həmin paketin daxil olduğu interfeys üzərindən geri route olub-olmadığını yoxlayır. Yoxdursa paket atılır.</p>
+<div class="table-wrap mb-6">
+    <table class="data-table">
+        <thead><tr><th>Rejim</th><th>Yoxlama</th></tr></thead>
+        <tbody>
+            <tr><td><strong>Feasible path</strong> (defolt)</td><td>Mənbə IP-yə həmin interfeys üzərindən <strong>hər hansı</strong> mövcud route olması kifayətdir</td></tr>
+            <tr><td><strong>Strict</strong></td><td>Yalnız <strong>ən yaxşı (aktiv)</strong> route həmin interfeysdən keçirsə qəbul edilir</td></tr>
+        </tbody>
+    </table>
+</div>
+<div class="code-block">
+    <pre><code>config system settings
+    set strict-src-check enable
+    set asymroute enable
+end</code></pre>
+    <p class="code-note"><code>strict-src-check</code> sərt rejimi, <code>asymroute</code> isə asimmetrik trafikə icazə verir (RPF-i yumşaldır). Debug flow-da RPF xətası: <code>reverse path check fail, drop</code>.</p>
+</div>
+<div class="note-box">
+    {{i:triangle-alert}}
+    <p class="text-neutral-800">Çoxlu WAN, VPN və ya asimmetrik routing olan mühitlərdə RPF paketləri "səbəbsiz" ata bilər. Hər zaman əvvəlcə mənbə IP üçün düzgün route olub-olmadığını yoxlayın.</p>
+</div>
+        </section>
+
+        <section id="pbr" class="section-card">
+            <h2 class="section-title">{{i:route}} 3. Policy-based Routing (PBR)</h2>
+<p class="text-neutral-700 mb-6">PBR trafiki yalnız təyinat IP-yə deyil, <strong>mənbə, protokol, port, ISDB</strong> kimi meyarlara görə yönləndirir. Məsələn: istifadəçilər ISP1-dən, server ISP2-dən çıxsın.</p>
+<div class="code-block">
+    <pre><code>config router policy
+    edit 1
+        set input-device "lan"
+        set src "10.0.10.0/24"
+        set dst "0.0.0.0/0"
+        set output-device "wan1"
+        set gateway 203.0.113.1
+    next
+    edit 2
+        set input-device "dmz"
+        set src "10.0.20.20/32"
+        set output-device "wan2"
+        set gateway 198.51.100.1
+    next
+end</code></pre>
+    <p class="code-note">Policy route-lar yuxarıdan aşağı yoxlanılır; uyğun gələn tapılsa routing cədvəli nəzərə alınmır. <code>action deny</code> ilə trafiki bloklamaq və ya <code>stop-policy-route</code> ilə PBR-dan keçmək də mümkündür.</p>
+</div>
+        </section>
+
+        <section id="debug" class="section-card">
+            <h2 class="section-title">{{i:bug}} 4. Yoxlama</h2>
+<div class="code-block">
+    <pre><code>diagnose firewall proute list
+get router info routing-table details 10.0.10.5
+diagnose debug flow trace start 10</code></pre>
+    <p class="code-note"><code>diagnose firewall proute list</code> aktiv policy route-ları göstərir. Debug flow çıxışında <code>find a route: flag=... gw-... via ...</code> sətri seçilən route-u göstərir.</p>
+</div>
+        </section>
+
+<!--END-->

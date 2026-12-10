@@ -1,0 +1,70 @@
+<!--PAGE title="Service, Schedule və Internet Service (ISDB)" icon="clock" nav="intro:Giriş|services:Service|schedule:Schedule|isdb:ISDB|alg:ALG"-->
+        <section id="intro" class="section-card">
+            <h2 class="section-title">{{i:clock}} Giriş: Nə, Nə Vaxt, Hansı Port</h2>
+<p class="lead">Policy "kim kimə" ilə yanaşı "<strong>hansı protokolla</strong>" və "<strong>nə vaxt</strong>" suallarını da cavablandırmalıdır. Bunun üçün service və schedule obyektləri, müasir ssenarilərdə isə <strong>Internet Service Database</strong> istifadə olunur.</p>
+        </section>
+
+        <section id="services" class="section-card">
+            <h2 class="section-title">{{i:plug}} 1. Service Obyektləri</h2>
+<div class="feature-grid mb-6">
+    <div class="feature-item">{{i:check}}<p class="text-neutral-700"><strong>Predefined:</strong> HTTP, HTTPS, DNS, SSH, RDP, PING və s. — hazır gəlir.</p></div>
+    <div class="feature-item">{{i:pen-line}}<p class="text-neutral-700"><strong>Custom:</strong> TCP/UDP/SCTP port aralığı (təyinat və istəyə bağlı mənbə portu), IP protokol nömrəsi və ya ICMP.</p></div>
+    <div class="feature-item">{{i:folder-tree}}<p class="text-neutral-700"><strong>Service group:</strong> bir neçə service-i bir obyektdə birləşdirir (məs. "WEB-ADMIN" = HTTPS + SSH).</p></div>
+    <div class="feature-item">{{i:timer}}<p class="text-neutral-700"><strong>Session TTL:</strong> service-ə görə sessiyanın boş qalma müddətini dəyişmək olar.</p></div>
+</div>
+<div class="code-block">
+    <pre><code>config firewall service custom
+    edit "APP-8443"
+        set tcp-portrange 8443
+    next
+end
+
+config firewall service group
+    edit "WEB-ADMIN"
+        set member "HTTPS" "SSH"
+    next
+end</code></pre>
+</div>
+<div class="note-box">
+    {{i:triangle-alert}}
+    <p class="text-neutral-800">Policy-də <code>service ALL</code> rahatdır, amma təhlükəlidir. Mümkün qədər yalnız lazım olan portları açın.</p>
+</div>
+        </section>
+
+        <section id="schedule" class="section-card">
+            <h2 class="section-title">{{i:calendar-clock}} 2. Schedule Növləri</h2>
+<div class="table-wrap mb-6">
+    <table class="data-table">
+        <thead><tr><th>Növ</th><th>Nümunə</th></tr></thead>
+        <tbody>
+            <tr><td><strong>Recurring</strong></td><td>Həftənin günləri və saat aralığı (məs. Bazar ertəsi–Cümə 09:00–18:00)</td></tr>
+            <tr><td><strong>One-time</strong></td><td>Müəyyən başlama və bitmə tarixi (məs. layihə pəncərəsi)</td></tr>
+            <tr><td><strong>Schedule group</strong></td><td>Bir neçə schedule-un birləşməsi</td></tr>
+        </tbody>
+    </table>
+</div>
+<p class="text-neutral-700">Policy-də schedule bitəndən sonra <strong>yeni sessiyalar</strong> həmin qaydaya uyğun gəlmir. Mövcud sessiyaların nə vaxt bağlanması isə ayara və sessiya vəziyyətinə bağlıdır.</p>
+        </section>
+
+        <section id="isdb" class="section-card">
+            <h2 class="section-title">{{i:globe}} 3. Internet Service Database (ISDB)</h2>
+<p class="text-neutral-700 mb-6"><strong>ISDB</strong> FortiGuard tərəfindən yenilənən verilənlər bazasıdır: məşhur xidmətlərin (Microsoft 365, Google, Zoom, Adobe, CDN-lər və s.) IP ünvanları, portları və protokolları. Policy-də destination kimi "Microsoft-Office365" seçmək hər IP-ni əl ilə yazmaqdan qat-qat rahatdır.</p>
+<div class="feature-grid">
+    <div class="feature-item">{{i:refresh-cw}}<p class="text-neutral-700"><strong>Avtomatik yenilənir:</strong> xidmətin IP-ləri dəyişəndə siz heç nə etmirsiniz (FortiGuard abunəliyi/yeniləmələri işləməlidir).</p></div>
+    <div class="feature-item">{{i:route}}<p class="text-neutral-700"><strong>Çox yerdə işləyir:</strong> firewall policy, SD-WAN rule, PBR, traffic shaping.</p></div>
+    <div class="feature-item">{{i:settings}}<p class="text-neutral-700"><strong>Custom internet service:</strong> öz IP və port siyahınızı ISDB obyekti kimi yaratmaq mümkündür.</p></div>
+</div>
+        </section>
+
+        <section id="alg" class="section-card">
+            <h2 class="section-title">{{i:workflow}} 4. Session Helper və ALG</h2>
+<p class="text-neutral-700 mb-6">FTP, SIP, H.323, TFTP kimi bəzi protokollar əlavə portlar açır və paket daxilində IP ünvanı daşıyır. FortiGate bunlar üçün <strong>session helper/ALG</strong> istifadə edir: NAT-dan sonra paket daxilindəki ünvanı düzəldir, gözlənilən sessiyalar (expectation) üçün avtomatik icazə yaradır.</p>
+<div class="code-block">
+    <pre><code>config system session-helper
+    show
+end</code></pre>
+    <p class="code-note">Problemli SIP/FTP ssenarilərində (məs. səs birtərəfli gedir) helper-in aktivliyi və NAT yoxlanılır.</p>
+</div>
+        </section>
+
+<!--END-->

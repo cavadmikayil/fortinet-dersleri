@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>İnterfeyslər: Növlər, VLAN, LACP və Roles — Fortinet Dərsləri</title>
+    <meta name="description" content="Fiziki, VLAN, aggregate, redundant, software switch və loopback interfeyslər, addressing rejimləri, allowaccess və MTU.">
+    <link rel="canonical" href="https://cavadmikayil.github.io/fortinet-dersleri/lessons/nse4-interfaces-vlan.html">
+    <meta name="theme-color" content="#0a0a0a">
+    <meta name="author" content="Cavad Mikayil">
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="../assets/favicon-32.png" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Fortinet Dərsləri">
+    <meta property="og:locale" content="az_AZ">
+    <meta property="og:title" content="İnterfeyslər: Növlər, VLAN, LACP və Roles — Fortinet Dərsləri">
+    <meta property="og:description" content="Fiziki, VLAN, aggregate, redundant, software switch və loopback interfeyslər, addressing rejimləri, allowaccess və MTU.">
+    <meta property="og:url" content="https://cavadmikayil.github.io/fortinet-dersleri/lessons/nse4-interfaces-vlan.html">
+    <meta property="og:image" content="https://cavadmikayil.github.io/fortinet-dersleri/assets/og.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="../assets/fonts.css">
+    <link rel="stylesheet" href="../assets/theme.css">
+    <link rel="stylesheet" href="../assets/lesson.css">
+    <link rel="stylesheet" href="../assets/site.css">
+    <link rel="stylesheet" href="../assets/tailwind.css">
+</head>
+<body class="antialiased">
+
+    <header class="lesson-header" data-site-header>
+        <div class="lesson-header-inner">
+            <div class="lesson-head-title">
+                <a href="../index.html#nse4" class="lesson-back" title="Bütün dərslər"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-left"></use></svg></a>
+                <h1><svg class="icon text-amber-600" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#ethernet-port"></use></svg> İnterfeyslər: Növlər, VLAN, LACP və Roles</h1>
+                <span class="lesson-badge">NSE 4 · 10-ci dərs</span>
+            </div>
+            <nav class="lesson-nav" aria-label="Dərsin bölmələri">
+                <a href="#intro" class="nav-link">Giriş</a>
+                <a href="#types" class="nav-link">Növlər</a>
+                <a href="#vlan" class="nav-link">VLAN</a>
+                <a href="#lacp" class="nav-link">Aggregate</a>
+                <a href="#addr" class="nav-link">Ünvanlama</a>
+                <a href="#check" class="nav-link">Yoxlama</a>
+                <a href="../quiz.html?t=n10" class="nav-link nav-quiz"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#notebook-pen"></use></svg> Quiz</a>
+                <button class="theme-toggle-btn" aria-label="Tema dəyiş"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#moon"></use></svg></button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 sm:px-6 py-8 max-w-6xl">
+        <section id="intro" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#ethernet-port"></use></svg> Giriş: Hər Şey İnterfeysdən Başlayır</h2>
+<p class="lead">Policy, route, DHCP, VPN — hamısı interfeysə bağlıdır. Hansı interfeys növü hansı problemi həll edir və hansı parametrlər imtahanda çıxır — bu dərsin mövzusudur.</p>
+        </section>
+
+        <section id="types" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#layers"></use></svg> 1. İnterfeys Növləri</h2>
+<div class="table-wrap">
+    <table class="data-table">
+        <thead><tr><th>Növ</th><th>Nə üçün</th></tr></thead>
+        <tbody>
+            <tr><td><strong>Physical</strong></td><td>Real port (port1, wan1, internal)</td></tr>
+            <tr><td><strong>VLAN</strong></td><td>802.1Q sub-interface; bir fiziki portda bir neçə VLAN (<code>vlanid</code>)</td></tr>
+            <tr><td><strong>Aggregate (LACP)</strong></td><td>Bir neçə portu bir məntiqi linkdə birləşdirmək — bant genişliyi və ehtiyat</td></tr>
+            <tr><td><strong>Redundant</strong></td><td>Active-backup: yalnız bir port aktiv, digəri ehtiyat</td></tr>
+            <tr><td><strong>Software switch</strong></td><td>Bir neçə portu proqram səviyyəsində bir L2 seqmentdə birləşdirmək</td></tr>
+            <tr><td><strong>Loopback</strong></td><td>Həmişə "up" olan virtual interfeys — routing ID, idarəetmə, VPN endpoint</td></tr>
+            <tr><td><strong>Tunnel</strong></td><td>IPsec/GRE tunelləri üçün (VPN dərslərində)</td></tr>
+        </tbody>
+    </table>
+</div>
+        </section>
+
+        <section id="vlan" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#split"></use></svg> 2. VLAN Sub-interface</h2>
+<div class="code-block">
+    <pre><code>config system interface
+    edit "vlan20"
+        set vdom "root"
+        set interface "port2"
+        set vlanid 20
+        set ip 10.0.20.1 255.255.255.0
+        set allowaccess ping
+        set role lan
+    next
+end</code></pre>
+    <p class="code-note">Switch-də FortiGate-ə gedən port <strong>trunk</strong> olmalı və VLAN 20 tagged keçməlidir. Fiziki portun özündə native (untagged) trafik də ola bilər.</p>
+</div>
+        </section>
+
+        <section id="lacp" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#cable"></use></svg> 3. LACP Aggregate</h2>
+<div class="code-block">
+    <pre><code>config system interface
+    edit "agg1"
+        set type aggregate
+        set member "port3" "port4"
+        set lacp-mode active
+        set algorithm L4
+    next
+end</code></pre>
+    <p class="code-note">Qarşı tərəf (switch) də LACP üçün qurulmalıdır. <code>algorithm</code> trafiki üzvlər arasında necə bölmək olduğunu seçir (L2, L3, L4). Bir sessiya həmişə bir link üzərindən gedir.</p>
+</div>
+        </section>
+
+        <section id="addr" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#map-pin"></use></svg> 4. Ünvanlama Rejimləri və Parametrlər</h2>
+<div class="feature-grid">
+    <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#pen-line"></use></svg><p class="text-neutral-700"><strong>Manual / DHCP / PPPoE:</strong> statik IP, provayderdən DHCP və ya DSL üçün PPPoE.</p></div>
+    <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#layers-2"></use></svg><p class="text-neutral-700"><strong>Secondary IP:</strong> eyni interfeysdə əlavə IP-lər.</p></div>
+    <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#flag"></use></svg><p class="text-neutral-700"><strong>Role:</strong> LAN / WAN / DMZ / Undefined — GUI-də davranışı və defolt ayarları təsir edir (məs. WAN rolunda DHCP server qurmaq olmur).</p></div>
+    <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#ruler"></use></svg><p class="text-neutral-700"><strong>MTU:</strong> defolt 1500; tunel və ya PPPoE-də azaldılır (<code>set mtu-override enable</code>).</p></div>
+    <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#lock"></use></svg><p class="text-neutral-700"><strong>allowaccess:</strong> ping, https, ssh, snmp, fgfm, capwap, fabric, radius-acct və s. — yalnız ehtiyac olanı açın.</p></div>
+</div>
+        </section>
+
+        <section id="check" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#search-check"></use></svg> 5. Yoxlama</h2>
+<div class="code-block">
+    <pre><code>get system interface physical
+diagnose ip address list
+diagnose netlink interface list port2
+diagnose hardware deviceinfo nic port2</code></pre>
+    <p class="code-note">Link vəziyyəti, sürət/duplex və xəta sayğacları (CRC, drops) fiziki problemləri tapmağa kömək edir.</p>
+</div>
+        </section>
+
+
+        <section class="section-card lesson-end" data-lesson="lessons/nse4-interfaces-vlan.html">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#flag"></use></svg> Dərsi bitirdiniz?</h2>
+            <p class="lead">Dərsi oxumusunuzsa qeyd edin — irəliləyişiniz Ana Səhifədə görünür. Sonra 6 sualdan ibarət testlə özünüzü yoxlayın.</p>
+            <div class="lesson-end-actions">
+                <button type="button" class="done-btn" data-href="lessons/nse4-interfaces-vlan.html" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-dot"></use></svg> <span>Oxudum</span></button>
+                <a class="btn-primary" href="../quiz.html?t=n10"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#notebook-pen"></use></svg> Mövzu testi</a>
+            </div>
+            <nav class="pager" aria-label="Dərslər arasında keçid"><a class="pager-link" href="nse4-dhcp.html"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-left"></use></svg> <span><small>Əvvəlki dərs</small>DHCP: Server, Relay, Rezervasiya və Klient</span></a><a class="pager-link next" href="nse4-zones-vwp.html"><span><small>Növbəti dərs</small>Zonalar, Virtual Wire Pair və Transparent Mode</span> <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-right"></use></svg></a></nav>
+        </section>
+    </main>
+
+    <footer class="brand-footer">
+        <div class="brand-footer-inner">
+            <div class="brand-footer-top">
+                <div>
+                    <a href="../index.html" class="brand-footer-name"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#shield-check"></use></svg> Fortinet Dərsləri</a>
+                    <p class="brand-footer-tagline">Cavad Mikayil — IT Director, IT Instructor, Network Security Engineer · PCNSA · FCP · Security+ · 2xCCNA</p>
+                </div>
+                <nav class="brand-footer-links" aria-label="Footer keçidləri">
+                    <a href="../index.html">Ana Səhifə</a>
+                    <a href="../quiz.html">Quiz</a>
+                    <a href="../cli.html">CLI Arayışı</a>
+                    <a href="https://portal.cavadmikayil.com/" target="_blank" rel="noopener">Təlim Portalı</a>
+                </nav>
+            </div>
+            <div class="brand-footer-social-wrap">
+                <div class="brand-footer-social" aria-label="Sosial şəbəkələr">
+                    <a href="https://youtube.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="YouTube kanalı" aria-label="YouTube kanalı"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-youtube"></use></svg></a>
+                    <a href="https://az.linkedin.com/in/cavad-mikayil-0a8153212" target="_blank" rel="noopener noreferrer" title="LinkedIn" aria-label="LinkedIn"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-linkedin-in"></use></svg></a>
+                    <a href="https://instagram.com/cavadmikayil.com_" target="_blank" rel="noopener noreferrer" title="Instagram" aria-label="Instagram"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-instagram"></use></svg></a>
+                    <a href="https://t.me/cavadmikayil" target="_blank" rel="noopener noreferrer" title="Telegram" aria-label="Telegram"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-telegram"></use></svg></a>
+                    <a href="https://tiktok.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="TikTok" aria-label="TikTok"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-tiktok"></use></svg></a>
+                    <a href="https://cavadmikayil.com" target="_blank" rel="noopener noreferrer" title="Blog sayt" aria-label="Blog sayt"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#globe"></use></svg></a>
+                    <a href="mailto:info@cavadmikayil.com" title="Email" aria-label="Email"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#mail"></use></svg></a>
+                </div>
+            </div>
+            <p class="brand-footer-disclaimer">Fortinet, FortiGate, FortiManager, FortiAnalyzer və digər məhsul adları Fortinet, Inc. şirkətinin ticarət nişanlarıdır. Bu sayt müstəqil təhsil resursudur və Fortinet ilə rəsmi əlaqəsi yoxdur.</p>
+            <p class="brand-footer-copy">&copy; 2026 <strong>Cavad Mikayil</strong>. Bütün hüquqlar qorunur.</p>
+        </div>
+    </footer>
+
+    <script src="../assets/lesson.js"></script>
+    <script src="../assets/theme.js"></script>
+</body>
+</html>

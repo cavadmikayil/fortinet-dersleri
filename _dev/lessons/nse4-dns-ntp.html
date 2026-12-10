@@ -1,0 +1,82 @@
+<!--PAGE title="DNS, NTP və Vaxt" icon="clock" nav="intro:Giriş|dns:DNS|dnsserver:DNS server|ntp:NTP|why:Vaxtın əhəmiyyəti"-->
+        <section id="intro" class="section-card">
+            <h2 class="section-title">{{i:clock}} Giriş: Kiçik Xidmətlər, Böyük Nəticələr</h2>
+<p class="lead">DNS və NTP səhv olanda FortiGate "qəribə" problemlər göstərir: FortiGuard qoşulmur, FQDN obyektləri işləmir, sertifikatlar etibarsız görünür, MFA kodları qəbul olunmur. Bu dərs ikisini düzgün qurmağı öyrədir.</p>
+        </section>
+
+        <section id="dns" class="section-card">
+            <h2 class="section-title">{{i:globe}} 1. Sistem DNS-i</h2>
+<div class="code-block">
+    <pre><code>config system dns
+    set primary 96.45.45.45
+    set secondary 96.45.46.46
+    set protocol dot
+    set server-hostname "globalsdns.fortinet.net"
+end
+
+execute ping fortiguard.com</code></pre>
+    <p class="code-note">Defolt olaraq FortiGuard DNS serverləri istifadə olunur. <code>protocol</code> ilə şifrəsiz (cleartext), DoT və ya DoH seçmək olar. Daxili AD DNS lazımdırsa onu göstərin və ya DNS server rejimindən istifadə edin.</p>
+</div>
+<div class="note-box">
+    {{i:lightbulb}}
+    <p class="text-neutral-800">FortiGate-in <strong>özünün</strong> DNS-i (sistem) istifadəçilərin DNS-indən ayrıdır: FQDN obyektləri, FortiGuard sorğuları və URL həlli sistem DNS-indən istifadə edir.</p>
+</div>
+        </section>
+
+        <section id="dnsserver" class="section-card">
+            <h2 class="section-title">{{i:server}} 2. FortiGate DNS Server Kimi</h2>
+<div class="table-wrap mb-6">
+    <table class="data-table">
+        <thead><tr><th>Rejim</th><th>Davranış</th></tr></thead>
+        <tbody>
+            <tr><td><strong>Recursive</strong></td><td>Lokal DNS verilənlər bazasında olmayanı yuxarı serverlərdən soruşub cavab verir</td></tr>
+            <tr><td><strong>Non-recursive</strong></td><td>Yalnız öz verilənlər bazasındakı zonaları cavablandırır</td></tr>
+            <tr><td><strong>Forward only</strong></td><td>Hər şeyi sistem DNS-inə yönləndirir</td></tr>
+        </tbody>
+    </table>
+</div>
+<div class="code-block">
+    <pre><code>config system dns-server
+    edit "port2"
+        set mode recursive
+    next
+end</code></pre>
+    <p class="code-note">Kiçik filialda DHCP ilə DNS kimi FortiGate-in daxili IP-sini vermək, lokal zonalar üçün isə DNS database yaratmaq mümkündür.</p>
+</div>
+        </section>
+
+        <section id="ntp" class="section-card">
+            <h2 class="section-title">{{i:timer}} 3. NTP</h2>
+<div class="code-block">
+    <pre><code>config system ntp
+    set ntpsync enable
+    set type custom
+    set syncinterval 60
+    config ntpserver
+        edit 1
+            set server "pool.ntp.org"
+        next
+    end
+end
+
+config system global
+    set timezone "Asia/Baku"
+end
+
+diagnose sys ntp status</code></pre>
+    <p class="code-note"><code>type fortiguard</code> FortiGuard-in NTP serverlərini, <code>custom</code> isə sizin göstərdiyiniz serverləri istifadə edir. FortiGate həm də klientlər üçün NTP server ola bilər (<code>server-mode enable</code>).</p>
+</div>
+        </section>
+
+        <section id="why" class="section-card">
+            <h2 class="section-title">{{i:alarm-clock}} 4. Vaxt Niyə Kritikdir</h2>
+<div class="feature-grid">
+    <div class="feature-item">{{i:file-key}}<p class="text-neutral-700"><strong>Sertifikatlar:</strong> vaxt səhvdirsə sertifikat "hələ etibarlı deyil" və ya "bitib" görünür (VPN, SSL inspection, HTTPS).</p></div>
+    <div class="feature-item">{{i:key-round}}<p class="text-neutral-700"><strong>FortiToken OTP:</strong> kod vaxta əsaslanır; cihaz vaxtı sürüşübsə kod qəbul olunmur.</p></div>
+    <div class="feature-item">{{i:user-check}}<p class="text-neutral-700"><strong>Kerberos / FSSO:</strong> vaxt fərqi tolerantlığı aşanda autentifikasiya uğursuz olur.</p></div>
+    <div class="feature-item">{{i:scroll-text}}<p class="text-neutral-700"><strong>Loglar:</strong> müxtəlif sistemlərin loglarını müqayisə etmək üçün hamısı eyni vaxta sinxron olmalıdır.</p></div>
+    <div class="feature-item">{{i:copy}}<p class="text-neutral-700"><strong>HA:</strong> cluster üzvlərinin vaxtı uyğun olmalıdır.</p></div>
+</div>
+        </section>
+
+<!--END-->

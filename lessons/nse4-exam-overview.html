@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>NSE 4 / FCP: İmtahan Xəritəsi və Hazırlıq Planı — Fortinet Dərsləri</title>
+    <meta name="description" content="NSE 4-dən FCP-yə keçid, FortiGate Administrator imtahanının bölmələri, mövzuların bu kursdakı dərslərlə uyğunluğu və 8 həftəlik plan.">
+    <link rel="canonical" href="https://cavadmikayil.github.io/fortinet-dersleri/lessons/nse4-exam-overview.html">
+    <meta name="theme-color" content="#0a0a0a">
+    <meta name="author" content="Cavad Mikayil">
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="../assets/favicon-32.png" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Fortinet Dərsləri">
+    <meta property="og:locale" content="az_AZ">
+    <meta property="og:title" content="NSE 4 / FCP: İmtahan Xəritəsi və Hazırlıq Planı — Fortinet Dərsləri">
+    <meta property="og:description" content="NSE 4-dən FCP-yə keçid, FortiGate Administrator imtahanının bölmələri, mövzuların bu kursdakı dərslərlə uyğunluğu və 8 həftəlik plan.">
+    <meta property="og:url" content="https://cavadmikayil.github.io/fortinet-dersleri/lessons/nse4-exam-overview.html">
+    <meta property="og:image" content="https://cavadmikayil.github.io/fortinet-dersleri/assets/og.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="../assets/fonts.css">
+    <link rel="stylesheet" href="../assets/theme.css">
+    <link rel="stylesheet" href="../assets/lesson.css">
+    <link rel="stylesheet" href="../assets/site.css">
+    <link rel="stylesheet" href="../assets/tailwind.css">
+</head>
+<body class="antialiased">
+
+    <header class="lesson-header" data-site-header>
+        <div class="lesson-header-inner">
+            <div class="lesson-head-title">
+                <a href="../index.html#nse4" class="lesson-back" title="Bütün dərslər"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-left"></use></svg></a>
+                <h1><svg class="icon text-amber-600" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#map"></use></svg> NSE 4 / FCP: İmtahan Xəritəsi və Hazırlıq Planı</h1>
+                <span class="lesson-badge">NSE 4 · 1-ci dərs</span>
+            </div>
+            <nav class="lesson-nav" aria-label="Dərsin bölmələri">
+                <a href="#intro" class="nav-link">Giriş</a>
+                <a href="#areas" class="nav-link">İmtahan bölmələri</a>
+                <a href="#skills" class="nav-link">Bacarıqlar</a>
+                <a href="#plan" class="nav-link">8 həftəlik plan</a>
+                <a href="#resources" class="nav-link">Mənbələr</a>
+                <a href="../quiz.html?t=n01" class="nav-link nav-quiz"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#notebook-pen"></use></svg> Quiz</a>
+                <button class="theme-toggle-btn" aria-label="Tema dəyiş"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#moon"></use></svg></button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 sm:px-6 py-8 max-w-6xl">
+        <section id="intro" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#award"></use></svg> Giriş: NSE 4 İndi FCP-dir</h2>
+<p class="lead"><strong>NSE 4</strong> Fortinet sertifikat proqramının ən məşhur səviyyəsi idi. Yeni proqramda o, <strong>FCP — Fortinet Certified Professional</strong> (Network Security track) adlanır. Əsas imtahan <strong>FCP – FortiGate Administrator</strong>-dır: FortiGate-i quraşdıran, idarə edən və problemlərini həll edən mühəndisin biliyini yoxlayır.</p>
+<div class="card-grid mb-6">
+    <div class="info-card accent"><h3><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#target"></use></svg> Hədəf</h3><p class="text-neutral-700">FortiGate-i sıfırdan production-a çıxarmaq: policy, NAT, routing, VPN, profile-lar, HA.</p></div>
+    <div class="info-card"><h3><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#terminal"></use></svg> CLI və GUI</h3><p class="text-neutral-700">İmtahanda GUI səhifələri ilə yanaşı CLI çıxışları və debug nəticələri də göstərilir.</p></div>
+    <div class="info-card dark"><h3><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#flask-conical"></use></svg> Lab</h3><p>Mövzuları yalnız oxumaq kifayət etmir — hər dərsin lab nümunəsini FortiGate VM-də təkrarlayın.</p></div>
+</div>
+<div class="note-box">
+    <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#lightbulb"></use></svg>
+    <p class="text-neutral-800">İmtahanın dəqiq sual sayı, müddəti, keçid balı və FortiOS versiyası zamanla dəyişir. Qeydiyyatdan əvvəl <code>training.fortinet.com</code> və Pearson VUE səhifəsindəki rəsmi imtahan təsvirini yoxlayın. Bu kurs FortiOS 7.4 mövzularına əsaslanır.</p>
+</div>
+        </section>
+
+        <section id="areas" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#list-checks"></use></svg> 1. İmtahan Bölmələri</h2>
+<p class="text-neutral-700 mb-6">Rəsmi "exam objectives" sənədi mövzuları bölmələrə ayırır. Təxmini xəritə və bu kursda hansı dərslərin onu əhatə etdiyi:</p>
+<div class="table-wrap">
+    <table class="data-table">
+        <thead><tr><th>Bölmə</th><th>Əsas mövzular</th><th>Bu kursdakı dərslər</th></tr></thead>
+        <tbody>
+            <tr><td><strong>Deployment və sistem</strong></td><td>Platforma, admin, backup, firmware, lisenziya, interfeys, VDOM, HA</td><td>Dərs 1–12, 50–51</td></tr>
+            <tr><td><strong>Firewall və autentifikasiya</strong></td><td>Policy, obyektlər, NAT, sessiya, LDAP, RADIUS, FSSO, MFA</td><td>Dərs 13–22, 30–34</td></tr>
+            <tr><td><strong>Content inspection</strong></td><td>Inspection rejimləri, AV, web/DNS filter, app control, IPS, SSL inspection</td><td>Dərs 35–43</td></tr>
+            <tr><td><strong>Routing</strong></td><td>Static, PBR, OSPF, BGP, SD-WAN, link monitor</td><td>Dərs 23–29</td></tr>
+            <tr><td><strong>VPN</strong></td><td>IPsec, ADVPN, dial-up, SSL VPN, ZTNA</td><td>Dərs 44–49</td></tr>
+            <tr><td><strong>Əməliyyat və troubleshooting</strong></td><td>Log, automation, debug flow, sniffer, performans</td><td>Dərs 52–56</td></tr>
+        </tbody>
+    </table>
+</div>
+        </section>
+
+        <section id="skills" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brain"></use></svg> 2. Nə Yoxlanılır: Bilik, Yoxsa Bacarıq?</h2>
+<div class="feature-grid">
+    <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#eye"></use></svg><p class="text-neutral-700"><strong>Oxu və şərh et:</strong> GUI ekranı, policy cədvəli, <code>diagnose debug flow</code> çıxışı verilir — nəyin səhv olduğunu tapmalısınız.</p></div>
+    <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#route"></use></svg><p class="text-neutral-700"><strong>Ssenari:</strong> "Filialdan HQ-yə VPN qalxıb, amma ping yoxdur — hansı addım?" tipli suallar.</p></div>
+    <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#scale"></use></svg><p class="text-neutral-700"><strong>Fərqləri bilmək:</strong> flow və proxy inspection, policy NAT və central NAT, active-passive və active-active.</p></div>
+    <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#terminal"></use></svg><p class="text-neutral-700"><strong>Əmrlər:</strong> hansı <code>get</code>, <code>show</code>, <code>diagnose</code> əmri hansı məlumatı verir.</p></div>
+</div>
+        </section>
+
+        <section id="plan" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#calendar-check"></use></svg> 3. 8 Həftəlik Hazırlıq Planı</h2>
+<div class="table-wrap mb-6">
+    <table class="data-table">
+        <thead><tr><th>Həftə</th><th>Mövzu</th><th>Lab</th></tr></thead>
+        <tbody>
+            <tr><td>1</td><td>Platforma, admin, backup, firmware, interfeys, DHCP</td><td>FortiGate VM qur, VLAN və DHCP</td></tr>
+            <tr><td>2</td><td>Policy, obyektlər, NAT, sessiya</td><td>İnternetə çıxış, VIP ilə port forwarding</td></tr>
+            <tr><td>3</td><td>Routing və SD-WAN</td><td>İki WAN, SLA və rule-lar</td></tr>
+            <tr><td>4</td><td>Autentifikasiya</td><td>LDAP və FSSO, captive portal</td></tr>
+            <tr><td>5</td><td>Security profiles və SSL inspection</td><td>Web filter, AV, deep inspection</td></tr>
+            <tr><td>6</td><td>VPN</td><td>Site-to-site, dial-up, ADVPN</td></tr>
+            <tr><td>7</td><td>HA, log, automation, troubleshooting</td><td>HA cluster, debug flow</td></tr>
+            <tr><td>8</td><td>Təkrar və quizlər</td><td>Zəif mövzuları yenidən lab-da işləyin</td></tr>
+        </tbody>
+    </table>
+</div>
+<div class="note-box">
+    <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#lightbulb"></use></svg>
+    <p class="text-neutral-800">Hər dərsin sonundakı quiz-i həftənin sonunda <strong>yenidən</strong> həll edin. Səhv cavabın izahını oxumaq yeni mövzu oxumaqdan çox vaxt daha faydalıdır.</p>
+</div>
+        </section>
+
+        <section id="resources" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#library"></use></svg> 4. Rəsmi Mənbələr</h2>
+<div class="feature-grid">
+    <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#book-open"></use></svg><p class="text-neutral-700"><strong>FortiOS Administration Guide:</strong> <code>docs.fortinet.com</code> — hər funksiyanın ən dəqiq mənbəyi.</p></div>
+    <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#graduation-cap"></use></svg><p class="text-neutral-700"><strong>FCP – FortiGate Administrator kursu:</strong> <code>training.fortinet.com</code>-da self-paced versiya mövcuddur.</p></div>
+    <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#terminal"></use></svg><p class="text-neutral-700"><strong>CLI Reference və Cookbook:</strong> konkret ssenarilər üçün addım-addım nümunələr.</p></div>
+    <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#flask-conical"></use></svg><p class="text-neutral-700"><strong>FortiGate VM trial:</strong> öz lab-ınız üçün lisenziyasız məhdud rejim.</p></div>
+</div>
+        </section>
+
+
+        <section class="section-card lesson-end" data-lesson="lessons/nse4-exam-overview.html">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#flag"></use></svg> Dərsi bitirdiniz?</h2>
+            <p class="lead">Dərsi oxumusunuzsa qeyd edin — irəliləyişiniz Ana Səhifədə görünür. Sonra 6 sualdan ibarət testlə özünüzü yoxlayın.</p>
+            <div class="lesson-end-actions">
+                <button type="button" class="done-btn" data-href="lessons/nse4-exam-overview.html" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-dot"></use></svg> <span>Oxudum</span></button>
+                <a class="btn-primary" href="../quiz.html?t=n01"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#notebook-pen"></use></svg> Mövzu testi</a>
+            </div>
+            <nav class="pager" aria-label="Dərslər arasında keçid"><a class="pager-link" href="fortigate-hardening.html"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-left"></use></svg> <span><small>Əvvəlki dərs</small>Best Practices və Hardening</span></a><a class="pager-link next" href="nse4-fortios-architecture.html"><span><small>Növbəti dərs</small>FortiOS Arxitekturası: SPU, NP, CP və Proseslər</span> <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-right"></use></svg></a></nav>
+        </section>
+    </main>
+
+    <footer class="brand-footer">
+        <div class="brand-footer-inner">
+            <div class="brand-footer-top">
+                <div>
+                    <a href="../index.html" class="brand-footer-name"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#shield-check"></use></svg> Fortinet Dərsləri</a>
+                    <p class="brand-footer-tagline">Cavad Mikayil — IT Director, IT Instructor, Network Security Engineer · PCNSA · FCP · Security+ · 2xCCNA</p>
+                </div>
+                <nav class="brand-footer-links" aria-label="Footer keçidləri">
+                    <a href="../index.html">Ana Səhifə</a>
+                    <a href="../quiz.html">Quiz</a>
+                    <a href="../cli.html">CLI Arayışı</a>
+                    <a href="https://portal.cavadmikayil.com/" target="_blank" rel="noopener">Təlim Portalı</a>
+                </nav>
+            </div>
+            <div class="brand-footer-social-wrap">
+                <div class="brand-footer-social" aria-label="Sosial şəbəkələr">
+                    <a href="https://youtube.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="YouTube kanalı" aria-label="YouTube kanalı"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-youtube"></use></svg></a>
+                    <a href="https://az.linkedin.com/in/cavad-mikayil-0a8153212" target="_blank" rel="noopener noreferrer" title="LinkedIn" aria-label="LinkedIn"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-linkedin-in"></use></svg></a>
+                    <a href="https://instagram.com/cavadmikayil.com_" target="_blank" rel="noopener noreferrer" title="Instagram" aria-label="Instagram"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-instagram"></use></svg></a>
+                    <a href="https://t.me/cavadmikayil" target="_blank" rel="noopener noreferrer" title="Telegram" aria-label="Telegram"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-telegram"></use></svg></a>
+                    <a href="https://tiktok.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="TikTok" aria-label="TikTok"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-tiktok"></use></svg></a>
+                    <a href="https://cavadmikayil.com" target="_blank" rel="noopener noreferrer" title="Blog sayt" aria-label="Blog sayt"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#globe"></use></svg></a>
+                    <a href="mailto:info@cavadmikayil.com" title="Email" aria-label="Email"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#mail"></use></svg></a>
+                </div>
+            </div>
+            <p class="brand-footer-disclaimer">Fortinet, FortiGate, FortiManager, FortiAnalyzer və digər məhsul adları Fortinet, Inc. şirkətinin ticarət nişanlarıdır. Bu sayt müstəqil təhsil resursudur və Fortinet ilə rəsmi əlaqəsi yoxdur.</p>
+            <p class="brand-footer-copy">&copy; 2026 <strong>Cavad Mikayil</strong>. Bütün hüquqlar qorunur.</p>
+        </div>
+    </footer>
+
+    <script src="../assets/lesson.js"></script>
+    <script src="../assets/theme.js"></script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!--PAGE title="Sessiya Cədvəli, Timeout və Asimmetrik Trafik" icon="list-video" nav="intro:Giriş|list:Sessiya siyahısı|clear:Təmizləmək|timeout:Timeout|asym:Asimmetrik"-->
+        <section id="intro" class="section-card">
+            <h2 class="section-title">{{i:list-video}} Giriş: FortiGate Stateful Firewall-dur</h2>
+<p class="lead">FortiGate hər qəbul edilmiş sessiyanı <strong>sessiya cədvəlində</strong> saxlayır. Cavab paketləri bu qeydə görə avtomatik buraxılır. Troubleshooting-də sessiya cədvəli ən faydalı alətlərdən biridir.</p>
+        </section>
+
+        <section id="list" class="section-card">
+            <h2 class="section-title">{{i:search}} 1. Sessiyaya Baxmaq</h2>
+<div class="code-block">
+    <pre><code>diagnose sys session filter clear
+diagnose sys session filter src 10.0.10.5
+diagnose sys session filter dport 443
+diagnose sys session list
+
+diagnose sys session stat</code></pre>
+    <p class="code-note"><strong>Əvvəlcə filtr qoyun</strong>, sonra <code>list</code> işlədin — filtrsiz cədvəl çox böyükdür. <code>diagnose sys session stat</code> ümumi sessiya sayını və statistikanı verir.</p>
+</div>
+<div class="table-wrap">
+    <table class="data-table">
+        <thead><tr><th>Sahə</th><th>Mənası</th></tr></thead>
+        <tbody>
+            <tr><td><code>proto=6</code></td><td>IP protokol nömrəsi (6 = TCP, 17 = UDP, 1 = ICMP)</td></tr>
+            <tr><td><code>proto_state=01</code></td><td>TCP vəziyyəti (01 adətən qurulmuş/established)</td></tr>
+            <tr><td><code>expire=</code></td><td>Sessiyanın bitməsinə qalan saniyə</td></tr>
+            <tr><td><code>policy_id=</code></td><td>Sessiyanı buraxan firewall policy</td></tr>
+            <tr><td><code>act=snat</code> / <code>act=dnat</code></td><td>Tətbiq olunan NAT və NAT-dan sonrakı ünvan</td></tr>
+            <tr><td><code>dev=2-&gt;3</code></td><td>Daxil və çıxış interfeysinin index-i</td></tr>
+        </tbody>
+    </table>
+</div>
+        </section>
+
+        <section id="clear" class="section-card">
+            <h2 class="section-title">{{i:trash-2}} 2. Sessiyanı Təmizləmək</h2>
+<p class="text-neutral-700 mb-6">Policy və ya route dəyişəndən sonra köhnə sessiyalar köhnə qaydaya görə işləməyə davam edə bilər. Yoxlamaq üçün müvafiq sessiyaları təmizləmək olar:</p>
+<div class="code-block">
+    <pre><code>diagnose sys session filter src 10.0.10.5
+diagnose sys session clear</code></pre>
+    <p class="code-note">Diqqət: filtr qoymadan <code>clear</code> <strong>bütün</strong> sessiyaları silər və istifadəçilərin bağlantılarını kəsər.</p>
+</div>
+        </section>
+
+        <section id="timeout" class="section-card">
+            <h2 class="section-title">{{i:timer}} 3. Sessiya Timeout-ları</h2>
+<div class="table-wrap mb-6">
+    <table class="data-table">
+        <thead><tr><th>Parametr</th><th>Təxmini defolt</th><th>Qeyd</th></tr></thead>
+        <tbody>
+            <tr><td>TCP established (<code>session-ttl</code>)</td><td>3600 s (1 saat)</td><td>Boş qalan qurulmuş TCP sessiya</td></tr>
+            <tr><td>TCP half-open</td><td>10 s</td><td>SYN gəlib, əl sıxma tamamlanmayıb</td></tr>
+            <tr><td>TCP time-wait</td><td>1 s</td><td>Bağlanmadan sonra</td></tr>
+            <tr><td>UDP idle</td><td>60 s</td><td>UDP üçün</td></tr>
+        </tbody>
+    </table>
+</div>
+<div class="code-block">
+    <pre><code>config system session-ttl
+    set default 3600
+    config port
+        edit 3389
+            set protocol 6
+            set timeout 28800
+            set start-port 3389
+            set end-port 3389
+        next
+    end
+end</code></pre>
+    <p class="code-note">Dəyərlər versiya və modelə görə dəyişə bilər. Uzun boş qalan sessiyalar (RDP, DB) üçün port-based timeout verə bilərsiniz; çox böyük dəyər sessiya cədvəlini doldura bilər.</p>
+</div>
+        </section>
+
+        <section id="asym" class="section-card">
+            <h2 class="section-title">{{i:arrow-left-right}} 4. Asimmetrik Trafik və Anti-replay</h2>
+<p class="text-neutral-700 mb-6">İki WAN və ya iki firewall ssenarisində gedən və qayıdan paketlər fərqli yolla gələ bilər. FortiGate stateful olduğu üçün cavab paketini tanımadığı sessiyaya aid saymır və ata bilər.</p>
+<div class="feature-grid">
+    <div class="feature-item">{{i:route}}<p class="text-neutral-700"><strong>Düzəliş:</strong> routing-i simmetrik etmək (ən yaxşı həll), SD-WAN/PBR ilə eyni çıxış, HA cluster-də session-pickup.</p></div>
+    <div class="feature-item">{{i:shield-alert}}<p class="text-neutral-700"><strong>Anti-replay:</strong> <code>config system global → set anti-replay strict</code> TCP ardıcıllıq nömrələrini sərt yoxlayır; asimmetrik ssenarilərdə <code>loose</code> və ya <code>disable</code> müvəqqəti test üçün istifadə olunur, amma təhlükəsizliyi azaldır.</p></div>
+</div>
+        </section>
+
+<!--END-->
