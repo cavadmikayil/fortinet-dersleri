@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>Lisenziya, FortiCare və FortiGuard Xidmətləri — Fortinet Dərsləri</title>
+    <meta name="description" content="FortiCare qeydiyyatı, FortiGuard abunəlikləri və paketləri, yeniləmə mexanizmi, ratinq serverlərinə çıxış və yoxlama əmrləri.">
+    <link rel="canonical" href="https://cavadmikayil.github.io/fortinet-dersleri/lessons/nse4-licensing-fortiguard.html">
+    <meta name="theme-color" content="#0a0a0a">
+    <meta name="author" content="Cavad Mikayil">
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="../assets/favicon-32.png" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Fortinet Dərsləri">
+    <meta property="og:locale" content="az_AZ">
+    <meta property="og:title" content="Lisenziya, FortiCare və FortiGuard Xidmətləri — Fortinet Dərsləri">
+    <meta property="og:description" content="FortiCare qeydiyyatı, FortiGuard abunəlikləri və paketləri, yeniləmə mexanizmi, ratinq serverlərinə çıxış və yoxlama əmrləri.">
+    <meta property="og:url" content="https://cavadmikayil.github.io/fortinet-dersleri/lessons/nse4-licensing-fortiguard.html">
+    <meta property="og:image" content="https://cavadmikayil.github.io/fortinet-dersleri/assets/og.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="../assets/fonts.css">
+    <link rel="stylesheet" href="../assets/theme.css">
+    <link rel="stylesheet" href="../assets/lesson.css">
+    <link rel="stylesheet" href="../assets/site.css">
+    <link rel="stylesheet" href="../assets/tailwind.css">
+</head>
+<body class="antialiased">
+
+    <header class="lesson-header" data-site-header>
+        <div class="lesson-header-inner">
+            <div class="lesson-head-title">
+                <a href="../index.html#nse4" class="lesson-back" title="Bütün dərslər"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-left"></use></svg></a>
+                <h1><svg class="icon text-amber-600" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#badge-check"></use></svg> Lisenziya, FortiCare və FortiGuard Xidmətləri</h1>
+                <span class="lesson-badge">NSE 4 · 7-ci dərs</span>
+            </div>
+            <nav class="lesson-nav" aria-label="Dərsin bölmələri">
+                <a href="#intro" class="nav-link">Giriş</a>
+                <a href="#forticare" class="nav-link">FortiCare</a>
+                <a href="#bundles" class="nav-link">Paketlər</a>
+                <a href="#update" class="nav-link">Yeniləmə</a>
+                <a href="#check" class="nav-link">Yoxlama</a>
+                <a href="../quiz.html?t=n07" class="nav-link nav-quiz"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#notebook-pen"></use></svg> Quiz</a>
+                <button class="theme-toggle-btn" aria-label="Tema dəyiş"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#moon"></use></svg></button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 sm:px-6 py-8 max-w-6xl">
+        <section id="intro" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#badge-check"></use></svg> Giriş: Aparat Bir Hissədir</h2>
+<p class="lead">FortiGate-in təhlükəsizlik gücü <strong>FortiGuard</strong> abunəliklərindən gəlir: AV, IPS, web filter imzaları və reputasiya məlumatları. Abunəlik bitəndə cihaz işləməyə davam edir, amma <strong>imzalar yenilənmir</strong> və bəzi filter-lər işləməyi dayandırır.</p>
+        </section>
+
+        <section id="forticare" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#headset"></use></svg> 1. FortiCare Nədir</h2>
+<div class="feature-grid">
+    <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#id-card"></use></svg><p class="text-neutral-700"><strong>Qeydiyyat:</strong> cihaz serial nömrəsi ilə FortiCare hesabına qeydiyyatdan keçir (support.fortinet.com).</p></div>
+    <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#life-buoy"></use></svg><p class="text-neutral-700"><strong>Dəstək:</strong> texniki dəstək (TAC), RMA (aparat dəyişdirilməsi) və firmware yükləmə hüququ.</p></div>
+    <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#calendar-clock"></use></svg><p class="text-neutral-700"><strong>Müqavilə müddəti:</strong> hardware zəmanəti və abunəliklərin bitmə tarixləri.</p></div>
+</div>
+        </section>
+
+        <section id="bundles" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#boxes"></use></svg> 2. FortiGuard Paketləri</h2>
+<div class="table-wrap mb-6">
+    <table class="data-table">
+        <thead><tr><th>Paket</th><th>Əhatə (təxmini)</th></tr></thead>
+        <tbody>
+            <tr><td><strong>Hardware + FortiCare</strong></td><td>Aparat və dəstək; təhlükəsizlik xidmətləri yoxdur</td></tr>
+            <tr><td><strong>ATP (Advanced Threat Protection)</strong></td><td>IPS, AV və application control imzaları</td></tr>
+            <tr><td><strong>UTP (Unified Threat Protection)</strong></td><td>ATP + web filter, DNS filter, spam filter</td></tr>
+            <tr><td><strong>Enterprise Protection</strong></td><td>UTP + əlavə xidmətlər (məs. OT/IoT, sandbox, FortiAnalyzer Cloud)</td></tr>
+        </tbody>
+    </table>
+</div>
+<div class="note-box">
+    <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#lightbulb"></use></svg>
+    <p class="text-neutral-800">Paketlərin dəqiq tərkibi zamanla dəyişir. Sifarişdən əvvəl rəsmi məhsul sənədinə baxın.</p>
+</div>
+        </section>
+
+        <section id="update" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#refresh-cw"></use></svg> 3. Yeniləmə Mexanizmi</h2>
+<div class="code-block">
+    <pre><code>config system autoupdate schedule
+    set status enable
+    set frequency automatic
+end
+
+execute update-now
+diagnose autoupdate status
+diagnose autoupdate versions</code></pre>
+    <p class="code-note">Cihaz FortiGuard Distribution Network (FDS) serverlərindən imza və engine yeniləmələrini avtomatik alır. <code>update-now</code> dərhal yeniləməyə məcbur edir.</p>
+</div>
+<div class="feature-grid">
+    <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#globe"></use></svg><p class="text-neutral-700"><strong>Çıxış:</strong> cihaz FortiGuard serverlərinə (HTTPS) və ratinq sorğuları üçün UDP 53/8888 və ya HTTPS 443-ə çıxa bilməlidir.</p></div>
+    <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#server"></use></svg><p class="text-neutral-700"><strong>Lokal FDS:</strong> FortiManager yeniləmələri özü yükləyib filiallardakı FortiGate-lərə paylaya bilər (internet çıxışı olmayan mühitlər üçün).</p></div>
+    <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#clock"></use></svg><p class="text-neutral-700"><strong>Vaxt və DNS:</strong> NTP və DNS işləməsə FortiGuard bağlantısı alınmır.</p></div>
+</div>
+        </section>
+
+        <section id="check" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#search-check"></use></svg> 4. Statusu Yoxlamaq</h2>
+<div class="code-block">
+    <pre><code>get system status
+diagnose debug rating
+diagnose autoupdate status</code></pre>
+    <p class="code-note">GUI-də: System → FortiGuard (lisenziya statusu, son yeniləmə, ratinq serveri). <code>diagnose debug rating</code> ratinq serverlərinin siyahısını və statusunu göstərir.</p>
+</div>
+<div class="table-wrap">
+    <table class="data-table">
+        <thead><tr><th>Problem</th><th>Yoxlayın</th></tr></thead>
+        <tbody>
+            <tr><td>Web filter işləmir, "Unrated"</td><td>FortiGuard lisenziyası, ratinq serverlərinə çıxış, DNS, vaxt</td></tr>
+            <tr><td>İmzalar köhnədir</td><td>Abunəliyin müddəti, <code>update-now</code>, firewall-un özünün FDS-ə çıxışı</td></tr>
+            <tr><td>Lisenziya "expired" görünür</td><td>FortiCare-də müqavilənin cihaza bağlı olması, internet və vaxt</td></tr>
+        </tbody>
+    </table>
+</div>
+        </section>
+
+
+        <section class="section-card lesson-end" data-lesson="lessons/nse4-licensing-fortiguard.html">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#flag"></use></svg> Dərsi bitirdiniz?</h2>
+            <p class="lead">Dərsi oxumusunuzsa qeyd edin — irəliləyişiniz Ana Səhifədə görünür. Sonra 6 sualdan ibarət testlə özünüzü yoxlayın.</p>
+            <div class="lesson-end-actions">
+                <button type="button" class="done-btn" data-href="lessons/nse4-licensing-fortiguard.html" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-dot"></use></svg> <span>Oxudum</span></button>
+                <a class="btn-primary" href="../quiz.html?t=n07"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#notebook-pen"></use></svg> Mövzu testi</a>
+            </div>
+            <nav class="pager" aria-label="Dərslər arasında keçid"><a class="pager-link" href="nse4-firmware-upgrade.html"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-left"></use></svg> <span><small>Əvvəlki dərs</small>Firmware Yeniləmə: Upgrade Path və Bərpa</span></a><a class="pager-link next" href="nse4-dns-ntp.html"><span><small>Növbəti dərs</small>DNS, NTP və Vaxt</span> <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-right"></use></svg></a></nav>
+        </section>
+    </main>
+
+    <footer class="brand-footer">
+        <div class="brand-footer-inner">
+            <div class="brand-footer-top">
+                <div>
+                    <a href="../index.html" class="brand-footer-name"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#shield-check"></use></svg> Fortinet Dərsləri</a>
+                    <p class="brand-footer-tagline">Cavad Mikayil — IT Director, IT Instructor, Network Security Engineer · PCNSA · FCP · Security+ · 2xCCNA</p>
+                </div>
+                <nav class="brand-footer-links" aria-label="Footer keçidləri">
+                    <a href="../index.html">Ana Səhifə</a>
+                    <a href="../quiz.html">Quiz</a>
+                    <a href="../cli.html">CLI Arayışı</a>
+                    <a href="https://portal.cavadmikayil.com/" target="_blank" rel="noopener">Təlim Portalı</a>
+                </nav>
+            </div>
+            <div class="brand-footer-social-wrap">
+                <div class="brand-footer-social" aria-label="Sosial şəbəkələr">
+                    <a href="https://youtube.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="YouTube kanalı" aria-label="YouTube kanalı"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-youtube"></use></svg></a>
+                    <a href="https://az.linkedin.com/in/cavad-mikayil-0a8153212" target="_blank" rel="noopener noreferrer" title="LinkedIn" aria-label="LinkedIn"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-linkedin-in"></use></svg></a>
+                    <a href="https://instagram.com/cavadmikayil.com_" target="_blank" rel="noopener noreferrer" title="Instagram" aria-label="Instagram"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-instagram"></use></svg></a>
+                    <a href="https://t.me/cavadmikayil" target="_blank" rel="noopener noreferrer" title="Telegram" aria-label="Telegram"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-telegram"></use></svg></a>
+                    <a href="https://tiktok.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="TikTok" aria-label="TikTok"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-tiktok"></use></svg></a>
+                    <a href="https://cavadmikayil.com" target="_blank" rel="noopener noreferrer" title="Blog sayt" aria-label="Blog sayt"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#globe"></use></svg></a>
+                    <a href="mailto:info@cavadmikayil.com" title="Email" aria-label="Email"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#mail"></use></svg></a>
+                </div>
+            </div>
+            <p class="brand-footer-disclaimer">Fortinet, FortiGate, FortiManager, FortiAnalyzer və digər məhsul adları Fortinet, Inc. şirkətinin ticarət nişanlarıdır. Bu sayt müstəqil təhsil resursudur və Fortinet ilə rəsmi əlaqəsi yoxdur.</p>
+            <p class="brand-footer-copy">&copy; 2026 <strong>Cavad Mikayil</strong>. Bütün hüquqlar qorunur.</p>
+        </div>
+    </footer>
+
+    <script src="../assets/lesson.js"></script>
+    <script src="../assets/theme.js"></script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!--PAGE title="SNAT və IP Pool Növləri" icon="arrow-right-left" nav="intro:Giriş|basic:Əsas|pools:IP Pool növləri|limits:Məhdudiyyətlər|check:Yoxlama"-->
+        <section id="intro" class="section-card">
+            <h2 class="section-title">{{i:arrow-right-left}} Giriş: Daxili Ünvanlar Xarici Ünvana Çevrilir</h2>
+<p class="lead">Daxili şəbəkənin özəl IP ünvanları internetdə marşrutlaşmır. <strong>Source NAT (SNAT)</strong> mənbə IP-ni xarici IP ilə əvəz edir. Policy-də "NAT" aktivdirsə, FortiGate bunu avtomatik edir.</p>
+        </section>
+
+        <section id="basic" class="section-card">
+            <h2 class="section-title">{{i:check}} 1. Policy NAT: İki Seçim</h2>
+<div class="table-wrap mb-6">
+    <table class="data-table">
+        <thead><tr><th>Seçim</th><th>Davranış</th></tr></thead>
+        <tbody>
+            <tr><td><strong>Use Outgoing Interface Address</strong></td><td>Mənbə IP çıxış interfeysinin IP-sinə çevrilir (PAT: portlar da dəyişir) — ən çox istifadə olunan</td></tr>
+            <tr><td><strong>Use Dynamic IP Pool</strong></td><td>Mənbə IP seçilmiş IP Pool-dan götürülür</td></tr>
+        </tbody>
+    </table>
+</div>
+<div class="code-block">
+    <pre><code>config firewall policy
+    edit 3
+        set nat enable
+        set ippool enable
+        set poolname "POOL-INTERNET"
+    next
+end</code></pre>
+</div>
+        </section>
+
+        <section id="pools" class="section-card">
+            <h2 class="section-title">{{i:boxes}} 2. IP Pool Növləri</h2>
+<div class="table-wrap mb-6">
+    <table class="data-table">
+        <thead><tr><th>Növ</th><th>Davranış</th><th>Nə vaxt</th></tr></thead>
+        <tbody>
+            <tr><td><strong>Overload</strong></td><td>Çox daxili IP → bir və ya bir neçə xarici IP; portlar dəyişdirilir</td><td>Standart internet çıxışı</td></tr>
+            <tr><td><strong>One-to-One</strong></td><td>Hər daxili IP üçün sabit bir xarici IP; port dəyişmir</td><td>Server-in xarici IP ilə çıxması, IP-ə görə icazə verən partnyor</td></tr>
+            <tr><td><strong>Fixed Port Range</strong></td><td>Daxili IP aralığı xarici IP + port aralığına uyğunlaşdırılır; proqnozlaşdırıla bilən</td><td>Audit, log ilə izləmə</td></tr>
+            <tr><td><strong>Port Block Allocation</strong></td><td>Hər istifadəçiyə port bloku ayrılır; yalnız blok ayrılanda log yazılır</td><td>Böyük şəbəkələr (CGN), log həcmini azaltmaq</td></tr>
+        </tbody>
+    </table>
+</div>
+<div class="code-block">
+    <pre><code>config firewall ippool
+    edit "POOL-INTERNET"
+        set type overload
+        set startip 203.0.113.20
+        set endip 203.0.113.22
+        set arp-reply enable
+    next
+end
+
+diagnose firewall ippool-all list</code></pre>
+    <p class="code-note"><code>arp-reply enable</code> FortiGate-in pool IP-ləri üçün ARP-a cavab verməsini təmin edir (pool IP-ləri interfeysin öz IP-si olmayanda vacibdir).</p>
+</div>
+        </section>
+
+        <section id="limits" class="section-card">
+            <h2 class="section-title">{{i:triangle-alert}} 3. Diqqət Ediləcək Məqamlar</h2>
+<div class="feature-grid">
+    <div class="feature-item">{{i:hash}}<p class="text-neutral-700"><strong>Port tükənməsi:</strong> Overload-da bir xarici IP üçün təxminən 64 min port var; çox bağlantılı istifadəçilər üçün bir neçə IP-li pool lazım ola bilər.</p></div>
+    <div class="feature-item">{{i:ban}}<p class="text-neutral-700"><strong>One-to-One:</strong> pool IP-ləri tükənərsə yeni daxili hostlar çıxa bilmir.</p></div>
+    <div class="feature-item">{{i:network}}<p class="text-neutral-700"><strong>ARP:</strong> pool IP-ləri interfeysin IP şəbəkəsindəndirsə <code>arp-reply</code> vacibdir; fərqli şəbəkədəndirsə provayderdən route lazımdır.</p></div>
+</div>
+        </section>
+
+        <section id="check" class="section-card">
+            <h2 class="section-title">{{i:search-check}} 4. Yoxlama</h2>
+<div class="code-block">
+    <pre><code>diagnose sys session filter src 10.0.10.5
+diagnose sys session list</code></pre>
+    <p class="code-note">Sessiyada <code>act=snat</code> sətri və mötərizədə NAT-dan sonrakı IP:port görünür: <code>10.0.10.5:51234-&gt;8.8.8.8:53(203.0.113.20:62100)</code>.</p>
+</div>
+        </section>
+
+<!--END-->

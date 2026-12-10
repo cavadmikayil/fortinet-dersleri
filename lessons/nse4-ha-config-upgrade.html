@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>HA Konfiqurasiyası, Yoxlama və Cluster Yeniləməsi — Fortinet Dərsləri</title>
+    <meta name="description" content="HA konfiqurasiyası, session pickup, reserved management interface, yoxlama əmrləri, firmware yeniləməsi və split-brain.">
+    <link rel="canonical" href="https://cavadmikayil.github.io/fortinet-dersleri/lessons/nse4-ha-config-upgrade.html">
+    <meta name="theme-color" content="#0a0a0a">
+    <meta name="author" content="Cavad Mikayil">
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="../assets/favicon-32.png" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Fortinet Dərsləri">
+    <meta property="og:locale" content="az_AZ">
+    <meta property="og:title" content="HA Konfiqurasiyası, Yoxlama və Cluster Yeniləməsi — Fortinet Dərsləri">
+    <meta property="og:description" content="HA konfiqurasiyası, session pickup, reserved management interface, yoxlama əmrləri, firmware yeniləməsi və split-brain.">
+    <meta property="og:url" content="https://cavadmikayil.github.io/fortinet-dersleri/lessons/nse4-ha-config-upgrade.html">
+    <meta property="og:image" content="https://cavadmikayil.github.io/fortinet-dersleri/assets/og.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="../assets/fonts.css">
+    <link rel="stylesheet" href="../assets/theme.css">
+    <link rel="stylesheet" href="../assets/lesson.css">
+    <link rel="stylesheet" href="../assets/site.css">
+    <link rel="stylesheet" href="../assets/tailwind.css">
+</head>
+<body class="antialiased">
+
+    <header class="lesson-header" data-site-header>
+        <div class="lesson-header-inner">
+            <div class="lesson-head-title">
+                <a href="../index.html#nse4" class="lesson-back" title="Bütün dərslər"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-left"></use></svg></a>
+                <h1><svg class="icon text-amber-600" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#rotate-ccw"></use></svg> HA Konfiqurasiyası, Yoxlama və Cluster Yeniləməsi</h1>
+                <span class="lesson-badge">NSE 4 · 51-ci dərs</span>
+            </div>
+            <nav class="lesson-nav" aria-label="Dərsin bölmələri">
+                <a href="#intro" class="nav-link">Giriş</a>
+                <a href="#config" class="nav-link">Konfiqurasiya</a>
+                <a href="#pickup" class="nav-link">Session pickup</a>
+                <a href="#verify" class="nav-link">Yoxlama</a>
+                <a href="#upgrade" class="nav-link">Yeniləmə</a>
+                <a href="#problems" class="nav-link">Problemlər</a>
+                <a href="../quiz.html?t=n51" class="nav-link nav-quiz"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#notebook-pen"></use></svg> Quiz</a>
+                <button class="theme-toggle-btn" aria-label="Tema dəyiş"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#moon"></use></svg></button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 sm:px-6 py-8 max-w-6xl">
+        <section id="intro" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#rotate-ccw"></use></svg> Giriş: Konfiqurasiyadan Test Failover-ə</h2>
+<p class="lead">HA qurmaq konfiqurasiya sətirlərindən çoxdur: düzgün heartbeat dizaynı, session pickup, idarəetmə interfeysi və <strong>failover testi</strong> lazımdır. Cluster-i test etmədən production-a vermək riskli.</p>
+        </section>
+
+        <section id="config" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#settings"></use></svg> 1. Primary Konfiqurasiyası</h2>
+<div class="code-block">
+    <pre><code>config system ha
+    set group-name "FGT-HA"
+    set mode a-p
+    set password &lt;HA-parol&gt;
+    set hbdev "port9" 100 "port10" 50
+    set session-pickup enable
+    set priority 200
+    set override disable
+    set monitor "port1" "port2"
+    set ha-mgmt-status enable
+    config ha-mgmt-interfaces
+        edit 1
+            set interface "mgmt"
+            set gateway 10.0.99.1
+        next
+    end
+end</code></pre>
+    <p class="code-note">Secondary-də <code>priority</code> daha aşağı (məs. 100), qalan ayarlar eynidir. <code>hbdev</code> heartbeat interfeysləri və onların priority-sidir (yüksək olan əsas kanaldır). <code>monitor</code> izlənən interfeyslərdir — biri düşəndə failover baş verə bilər. <code>ha-mgmt-interfaces</code> hər cihaza ayrıca idarəetmə IP-si verir.</p>
+</div>
+        </section>
+
+        <section id="pickup" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#refresh-cw"></use></svg> 2. Session Pickup</h2>
+<p class="text-neutral-700"><code>session-pickup enable</code> ilə sessiya cədvəli secondary-yə sinxronlaşdırılır. Failover zamanı mövcud <strong>TCP</strong> sessiyalar çox vaxt qopmadan davam edir. Dərin proxy/UTM yoxlamasından keçən sessiyalar isə adətən yenidən qurulmalı olur.</p>
+        </section>
+
+        <section id="verify" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#search-check"></use></svg> 3. Yoxlama Əmrləri</h2>
+<div class="code-block">
+    <pre><code>get system ha status
+diagnose sys ha checksum cluster
+diagnose sys ha history read
+execute ha manage 1 admin
+execute ha failover set 1</code></pre>
+    <p class="code-note"><code>get system ha status</code> rolları (primary/secondary), uptime və sinxronizasiya vəziyyətini göstərir. <code>checksum cluster</code> konfiqurasiya fərqlərini tapır. <code>execute ha manage</code> secondary cihaza keçid verir. <code>ha failover set</code> test üçün failover-i məcbur edir (diqqətlə!).</p>
+</div>
+        </section>
+
+        <section id="upgrade" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#upload"></use></svg> 4. Cluster Firmware Yeniləməsi</h2>
+<ol class="steps max-w-3xl mx-auto mb-6">
+    <li><p class="text-neutral-700">Primary cihazda firmware yeniləməsini başladın (GUI və ya CLI).</p></li>
+    <li><p class="text-neutral-700">Primary image-i secondary-lərə ötürür; <strong>secondary əvvəl yenilənir</strong> və yenidən başlayır.</p></li>
+    <li><p class="text-neutral-700">Secondary geri qayıdandan sonra failover baş verir və köhnə primary yenilənir.</p></li>
+    <li><p class="text-neutral-700">Yeniləmə bitəndə cluster eyni versiyadadır; rollar yoxlanılır.</p></li>
+</ol>
+<div class="note-box">
+    <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#lightbulb"></use></svg>
+    <p class="text-neutral-800">Bu üsul <strong>uninterruptible upgrade</strong> adlanır (defolt aktivdir). Yeniləmədən əvvəl hər iki cihazın sinxron və sağlam olduğunu, console girişi olduğunu və backup alındığını yoxlayın.</p>
+</div>
+        </section>
+
+        <section id="problems" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#bug"></use></svg> 5. Tipik Problemlər</h2>
+<div class="table-wrap">
+    <table class="data-table">
+        <thead><tr><th>Problem</th><th>Səbəb / həll</th></tr></thead>
+        <tbody>
+            <tr><td>Secondary cluster-ə qoşulmur</td><td>Group-name, password, group-id, mode və ya heartbeat interfeysi uyğun deyil; firmware fərqli</td></tr>
+            <tr><td>Cluster "out of sync"</td><td><code>diagnose sys ha checksum cluster</code> ilə fərqi tapın; <code>execute ha synchronize start</code> ilə sinxronlaşdırın</td></tr>
+            <tr><td><strong>Split-brain</strong> (iki primary)</td><td>Heartbeat kəsilib — IP toqquşması yaranır. Heartbeat-i təkrarlayın (ən azı iki kanal) və təcrid olunmuş kabellə qurun</td></tr>
+            <tr><td>Failover tez-tez baş verir</td><td>Monitor interfeys qeyri-sabitdir, heartbeat gecikir, ping server problemi</td></tr>
+        </tbody>
+    </table>
+</div>
+        </section>
+
+
+        <section class="section-card lesson-end" data-lesson="lessons/nse4-ha-config-upgrade.html">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#flag"></use></svg> Dərsi bitirdiniz?</h2>
+            <p class="lead">Dərsi oxumusunuzsa qeyd edin — irəliləyişiniz Ana Səhifədə görünür. Sonra 6 sualdan ibarət testlə özünüzü yoxlayın.</p>
+            <div class="lesson-end-actions">
+                <button type="button" class="done-btn" data-href="lessons/nse4-ha-config-upgrade.html" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-dot"></use></svg> <span>Oxudum</span></button>
+                <a class="btn-primary" href="../quiz.html?t=n51"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#notebook-pen"></use></svg> Mövzu testi</a>
+            </div>
+            <nav class="pager" aria-label="Dərslər arasında keçid"><a class="pager-link" href="nse4-ha-concepts.html"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-left"></use></svg> <span><small>Əvvəlki dərs</small>HA (FGCP): Anlayışlar, Rollar və Primary Seçimi</span></a><a class="pager-link next" href="nse4-logging-reports.html"><span><small>Növbəti dərs</small>Logging: Növlər, Severity, Destination və Filtrlər</span> <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-right"></use></svg></a></nav>
+        </section>
+    </main>
+
+    <footer class="brand-footer">
+        <div class="brand-footer-inner">
+            <div class="brand-footer-top">
+                <div>
+                    <a href="../index.html" class="brand-footer-name"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#shield-check"></use></svg> Fortinet Dərsləri</a>
+                    <p class="brand-footer-tagline">Cavad Mikayil — IT Director, IT Instructor, Network Security Engineer · PCNSA · FCP · Security+ · 2xCCNA</p>
+                </div>
+                <nav class="brand-footer-links" aria-label="Footer keçidləri">
+                    <a href="../index.html">Ana Səhifə</a>
+                    <a href="../quiz.html">Quiz</a>
+                    <a href="../cli.html">CLI Arayışı</a>
+                    <a href="https://portal.cavadmikayil.com/" target="_blank" rel="noopener">Təlim Portalı</a>
+                </nav>
+            </div>
+            <div class="brand-footer-social-wrap">
+                <div class="brand-footer-social" aria-label="Sosial şəbəkələr">
+                    <a href="https://youtube.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="YouTube kanalı" aria-label="YouTube kanalı"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-youtube"></use></svg></a>
+                    <a href="https://az.linkedin.com/in/cavad-mikayil-0a8153212" target="_blank" rel="noopener noreferrer" title="LinkedIn" aria-label="LinkedIn"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-linkedin-in"></use></svg></a>
+                    <a href="https://instagram.com/cavadmikayil.com_" target="_blank" rel="noopener noreferrer" title="Instagram" aria-label="Instagram"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-instagram"></use></svg></a>
+                    <a href="https://t.me/cavadmikayil" target="_blank" rel="noopener noreferrer" title="Telegram" aria-label="Telegram"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-telegram"></use></svg></a>
+                    <a href="https://tiktok.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="TikTok" aria-label="TikTok"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-tiktok"></use></svg></a>
+                    <a href="https://cavadmikayil.com" target="_blank" rel="noopener noreferrer" title="Blog sayt" aria-label="Blog sayt"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#globe"></use></svg></a>
+                    <a href="mailto:info@cavadmikayil.com" title="Email" aria-label="Email"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#mail"></use></svg></a>
+                </div>
+            </div>
+            <p class="brand-footer-disclaimer">Fortinet, FortiGate, FortiManager, FortiAnalyzer və digər məhsul adları Fortinet, Inc. şirkətinin ticarət nişanlarıdır. Bu sayt müstəqil təhsil resursudur və Fortinet ilə rəsmi əlaqəsi yoxdur.</p>
+            <p class="brand-footer-copy">&copy; 2026 <strong>Cavad Mikayil</strong>. Bütün hüquqlar qorunur.</p>
+        </div>
+    </footer>
+
+    <script src="../assets/lesson.js"></script>
+    <script src="../assets/theme.js"></script>
+</body>
+</html>

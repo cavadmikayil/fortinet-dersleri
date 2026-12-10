@@ -1,0 +1,75 @@
+<!--PAGE title="Application Control: Tətbiq Aşkarlama və İdarəetmə" icon="app-window" nav="intro:Giriş|profile:Profil|actions:Action-lar|ssl:SSL inspection|logs:Log"-->
+        <section id="intro" class="section-card">
+            <h2 class="section-title">{{i:app-window}} Giriş: Port 443 Hər Şeydir</h2>
+<p class="lead">Bu gün çox tətbiq (Facebook, TikTok, TeamViewer, torrent) eyni 80/443 portundan keçir. Port əsaslı qayda onları ayırd edə bilmir. <strong>Application control</strong> trafikin davranış imzalarına görə <strong>tətbiqi</strong> tanıyır və idarə edir.</p>
+        </section>
+
+        <section id="profile" class="section-card">
+            <h2 class="section-title">{{i:sliders-horizontal}} 1. Application Control Profili</h2>
+<div class="table-wrap mb-6">
+    <table class="data-table">
+        <thead><tr><th>Meyar</th><th>Nümunə</th></tr></thead>
+        <tbody>
+            <tr><td><strong>Category</strong></td><td>Social.Media, P2P, Proxy, Remote.Access, Video/Audio, Game</td></tr>
+            <tr><td><strong>Application</strong></td><td>Facebook, TeamViewer, BitTorrent (fərdi imza)</td></tr>
+            <tr><td><strong>Filter</strong></td><td>Risk, davranış, popularlıq, texnologiya, vendor</td></tr>
+        </tbody>
+    </table>
+</div>
+<div class="code-block">
+    <pre><code>config application list
+    edit "APP-STD"
+        config entries
+            edit 1
+                set category 2
+                set action block
+            next
+            edit 2
+                set application 41468
+                set action pass
+            next
+        end
+        set other-application-action pass
+        set unknown-application-action pass
+    next
+end</code></pre>
+    <p class="code-note">Qaydalar yuxarıdan aşağı işləyir. Əvvəlki qayda kateqoriyanı bloklayır, sonrakı isə (yuxarıda yerləşdirilməli!) konkret tətbiqə <strong>istisna</strong> verir. Sıra vacibdir — istisna qaydası ümumi blokdan <strong>əvvəl</strong> olmalıdır.</p>
+</div>
+        </section>
+
+        <section id="actions" class="section-card">
+            <h2 class="section-title">{{i:list-checks}} 2. Action-lar</h2>
+<div class="table-wrap">
+    <table class="data-table">
+        <thead><tr><th>Action</th><th>Davranış</th></tr></thead>
+        <tbody>
+            <tr><td><strong>Allow / Pass</strong></td><td>İcazə verilir</td></tr>
+            <tr><td><strong>Monitor</strong></td><td>İcazə verilir və loglanır</td></tr>
+            <tr><td><strong>Block</strong></td><td>Bloklanır</td></tr>
+            <tr><td><strong>Reset</strong></td><td>Sessiyanı sıfırlayır (TCP RST)</td></tr>
+            <tr><td><strong>Quarantine</strong></td><td>Mənbə IP müvəqqəti karantinə alınır (bəzi imkanlarda)</td></tr>
+        </tbody>
+    </table>
+</div>
+        </section>
+
+        <section id="ssl" class="section-card">
+            <h2 class="section-title">{{i:lock}} 3. SSL Inspection ilə Əlaqə</h2>
+<div class="feature-grid">
+    <div class="feature-item">{{i:lock}}<p class="text-neutral-700"><strong>Şifrəli trafik:</strong> bir çox tətbiq HTTPS ilə gəlir; <strong>deep inspection</strong> olmadan yalnız bir hissəsi (SNI əsasında) tanınır.</p></div>
+    <div class="feature-item">{{i:network}}<p class="text-neutral-700"><strong>QUIC/HTTP3:</strong> UDP 443 üzərində işləyir və yoxlanıla bilməyə bilər — brauzerin TCP-yə qayıtması üçün QUIC-i bloklayın.</p></div>
+    <div class="feature-item">{{i:refresh-cw}}<p class="text-neutral-700"><strong>İmza yeniləməsi:</strong> tətbiq imzaları FortiGuard ilə yenilənir; abunəlik bitibsə yeni tətbiqlər tanınmaz.</p></div>
+</div>
+        </section>
+
+        <section id="logs" class="section-card">
+            <h2 class="section-title">{{i:scroll-text}} 4. Log və Yoxlama</h2>
+<p class="text-neutral-700 mb-6">Loglarda hansı tətbiqin tapıldığı, mənbə istifadəçi/IP və action görünür. Sessiya siyahısında <code>app=</code> sahəsi tanınan tətbiqin ID-sini göstərir.</p>
+<div class="code-block">
+    <pre><code>diagnose sys session filter src 10.0.10.5
+diagnose sys session list</code></pre>
+    <p class="code-note">Çıxışda <code>app_list=</code> və <code>app=</code> sahələrinə baxın. Tətbiq tanınmırsa "Unknown" kimi qalır — SSL inspection və imza yeniləməsini yoxlayın.</p>
+</div>
+        </section>
+
+<!--END-->

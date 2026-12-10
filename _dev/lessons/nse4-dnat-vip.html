@@ -1,0 +1,88 @@
+<!--PAGE title="DNAT: Virtual IP və Port Forwarding" icon="arrow-down-to-line" nav="intro:Giriş|types:VIP növləri|config:Konfiqurasiya|details:Detallar|hairpin:Hairpin|troubleshoot:Troubleshooting"-->
+        <section id="intro" class="section-card">
+            <h2 class="section-title">{{i:arrow-down-to-line}} Giriş: İnternetdən Daxili Servisə</h2>
+<p class="lead">Daxili serveri (web, RDP, mail) internetdən əlçatan etmək üçün <strong>Virtual IP (VIP)</strong> istifadə olunur: xarici IP/port daxili IP/port-a çevrilir. Bu, <strong>destination NAT (DNAT)</strong>-dır.</p>
+        </section>
+
+        <section id="types" class="section-card">
+            <h2 class="section-title">{{i:layers}} 1. VIP Növləri</h2>
+<div class="table-wrap">
+    <table class="data-table">
+        <thead><tr><th>Növ</th><th>Nə edir</th></tr></thead>
+        <tbody>
+            <tr><td><strong>Static NAT</strong></td><td>Xarici IP-ni daxili IP-yə bir-bir uyğunlaşdırır (bütün portlar)</td></tr>
+            <tr><td><strong>Port forwarding</strong></td><td>Xarici IP:port → daxili IP:port (bir xarici IP-də bir neçə servis)</td></tr>
+            <tr><td><strong>Load balance</strong></td><td>Bir VIP arxasında bir neçə real server (virtual server)</td></tr>
+            <tr><td><strong>FQDN</strong></td><td>Daxili ünvan statik IP əvəzinə domen adı ilə göstərilir</td></tr>
+            <tr><td><strong>Access proxy</strong></td><td>ZTNA üçün</td></tr>
+        </tbody>
+    </table>
+</div>
+        </section>
+
+        <section id="config" class="section-card">
+            <h2 class="section-title">{{i:settings}} 2. Port Forwarding Nümunəsi</h2>
+<div class="code-block">
+    <pre><code>config firewall vip
+    edit "VIP-WEB-443"
+        set extintf "wan1"
+        set extip 203.0.113.10
+        set extport 443
+        set mappedip "10.0.10.20"
+        set mappedport 443
+        set portforward enable
+        set protocol tcp
+    next
+end
+
+config firewall policy
+    edit 20
+        set srcintf "wan1"
+        set dstintf "dmz"
+        set srcaddr "all"
+        set dstaddr "VIP-WEB-443"
+        set action accept
+        set schedule "always"
+        set service "HTTPS"
+        set nat disable
+    next
+end</code></pre>
+    <p class="code-note">VIP <strong>özü trafiki buraxmır</strong> — ona uyğun firewall policy lazımdır. Destination olaraq <strong>VIP obyekti</strong> seçilir, service uyğun port olmalıdır, NAT adətən söndürülür (DNAT artıq edilib).</p>
+</div>
+        </section>
+
+        <section id="details" class="section-card">
+            <h2 class="section-title">{{i:microscope}} 3. Vacib Detallar</h2>
+<div class="feature-grid">
+    <div class="feature-item">{{i:network}}<p class="text-neutral-700"><strong>arp-reply:</strong> VIP xarici IP üçün FortiGate ARP sorğularına cavab verir (defolt aktivdir).</p></div>
+    <div class="feature-item">{{i:filter}}<p class="text-neutral-700"><strong>src-filter:</strong> VIP-ə yalnız müəyyən mənbələrdən gələn trafikə icazə vermək.</p></div>
+    <div class="feature-item">{{i:arrow-left-right}}<p class="text-neutral-700"><strong>nat-source-vip:</strong> server internetə çıxanda mənbə IP olaraq VIP-in xarici IP-sini istifadə etmək (1:1 simmetriya).</p></div>
+    <div class="feature-item">{{i:triangle-alert}}<p class="text-neutral-700"><strong>Port toqquşması:</strong> <code>extip</code> interfeys IP-si ilə eynidirsə və <code>extport</code> 443-dürsə, admin HTTPS portu ilə toqquşa bilər — admin portunu dəyişin.</p></div>
+</div>
+        </section>
+
+        <section id="hairpin" class="section-card">
+            <h2 class="section-title">{{i:refresh-cw}} 4. Hairpin (Daxildən Xarici IP-yə)</h2>
+<p class="text-neutral-700 mb-6">Daxili istifadəçi serverə onun <strong>xarici IP-si/adı</strong> ilə müraciət edəndə trafik LAN-dan çıxıb yenə LAN-a qayıtmalıdır. Bunun üçün həmin VIP-ə uyğun LAN → LAN policy yaradılır və adətən <strong>NAT aktiv</strong> edilir ki, server cavabı FortiGate-dən keçsin.</p>
+<div class="note-box">
+    {{i:lightbulb}}
+    <p class="text-neutral-800">Alternativ: daxili DNS-də server adını daxili IP-yə yönləndirmək (split DNS) — hairpin-ə ehtiyacı aradan qaldırır və daha sadədir.</p>
+</div>
+        </section>
+
+        <section id="troubleshoot" class="section-card">
+            <h2 class="section-title">{{i:bug}} 5. Niyə İşləmir?</h2>
+<div class="table-wrap">
+    <table class="data-table">
+        <thead><tr><th>Əlamət</th><th>Yoxlayın</th></tr></thead>
+        <tbody>
+            <tr><td>Xaricdən qoşulmaq olmur</td><td>VIP policy-si varmı? dstaddr = VIP obyektidirmi? Service düzgündürmü?</td></tr>
+            <tr><td><code>diagnose debug flow</code>-da "no matching gateway/route"</td><td>Real server IP-si üçün route və çıxış interfeysi</td></tr>
+            <tr><td>Server cavab vermir</td><td>Serverin default gateway-i FortiGate-dirmi (əks yolda asimmetriya yoxdur)</td></tr>
+            <tr><td>Qoşulma ISP tərəfdən bloklanır</td><td>Provayder portu (25, 445) bloklaya bilər</td></tr>
+        </tbody>
+    </table>
+</div>
+        </section>
+
+<!--END-->

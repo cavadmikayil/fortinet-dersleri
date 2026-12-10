@@ -1,0 +1,104 @@
+<!--PAGE title="Security Fabric, Automation Stitch və Threat Feed" icon="workflow" nav="intro:Giriş|setup:Quraşdırma|connectors:Connector-lar|stitch:Automation|rating:Security Rating"-->
+        <section id="intro" class="section-card">
+            <h2 class="section-title">{{i:workflow}} Giriş: Cihazlar Bir-biri ilə Danışır</h2>
+<p class="lead"><strong>Security Fabric</strong> FortiGate və digər Fortinet məhsullarını (FortiAnalyzer, FortiSwitch, FortiAP, FortiClient EMS və s.) bir sistemə birləşdirir: ortaq topologiya, log, təhdid məlumatı və avtomatik cavab. FortiGate Fabric-in mərkəzində <strong>root</strong> rolundadır.</p>
+        </section>
+
+        <section id="setup" class="section-card">
+            <h2 class="section-title">{{i:settings}} 1. Fabric Qurmaq</h2>
+<div class="code-block">
+    <pre><code># Root FortiGate
+config system csf
+    set status enable
+    set group-name "FABRIC-HQ"
+    set group-password &lt;parol&gt;
+end
+
+# Downstream FortiGate
+config system csf
+    set status enable
+    set upstream "10.0.0.1"
+end
+
+config system interface
+    edit "port2"
+        set allowaccess ping https fabric
+    next
+end</code></pre>
+    <p class="code-note">Downstream cihaz root-a qoşulur və root-da <strong>authorize</strong> edilir. Əlaqə üçün interfeysdə <code>fabric</code> access açıq olmalıdır (Fabric xidməti TCP 8013 istifadə edir).</p>
+</div>
+        </section>
+
+        <section id="connectors" class="section-card">
+            <h2 class="section-title">{{i:plug}} 2. Fabric Connector-ları</h2>
+<div class="table-wrap mb-6">
+    <table class="data-table">
+        <thead><tr><th>Növ</th><th>Nə üçün</th></tr></thead>
+        <tbody>
+            <tr><td><strong>SDN connector</strong></td><td>AWS, Azure, GCP, VMware, Nutanix — dinamik address obyektləri</td></tr>
+            <tr><td><strong>FortiClient EMS</strong></td><td>Endpoint məlumatı və ZTNA tag-ları</td></tr>
+            <tr><td><strong>Threat feed</strong></td><td>Xarici IP/domen/hash siyahıları (policy-də avtomatik yenilənən obyekt)</td></tr>
+            <tr><td><strong>FortiAnalyzer / FortiManager</strong></td><td>Mərkəzi log və idarəetmə</td></tr>
+        </tbody>
+    </table>
+</div>
+<div class="code-block">
+    <pre><code>config system external-resource
+    edit "BLOCK-IPS"
+        set type address
+        set resource "https://feeds.example.az/bad-ips.txt"
+        set refresh-rate 5
+    next
+end</code></pre>
+    <p class="code-note">Threat feed-dəki IP-lər FortiGate-də dinamik address obyekti kimi görünür və firewall policy-də bloklamaq üçün istifadə olunur. <code>refresh-rate</code> dəqiqə ilədir.</p>
+</div>
+        </section>
+
+        <section id="stitch" class="section-card">
+            <h2 class="section-title">{{i:zap}} 3. Automation Stitch</h2>
+<p class="text-neutral-700 mb-6"><strong>Automation stitch</strong> = <strong>trigger</strong> (hadisə) + <strong>action</strong> (cavab). Məsələn: admin girişi uğursuz olanda e-poçt göndər, HA failover olanda Slack-ə yaz, yoluxmuş host aşkarlananda onu karantinə al.</p>
+<div class="table-wrap mb-6">
+    <table class="data-table">
+        <thead><tr><th>Trigger nümunələri</th><th>Action nümunələri</th></tr></thead>
+        <tbody>
+            <tr><td>Event log (logid / ad), konfiqurasiya dəyişikliyi</td><td>E-poçt, bildiriş (Slack/Teams)</td></tr>
+            <tr><td>HA failover, conserve mode, lisenziyanın bitməsi</td><td>CLI skript icrası</td></tr>
+            <tr><td>Compromised host (IOC), FortiAnalyzer event handler</td><td>Webhook (HTTP POST)</td></tr>
+            <tr><td>Cədvəl (schedule), daxil olan webhook</td><td>IP-ni ban etmək, FortiClient/switch karantini</td></tr>
+        </tbody>
+    </table>
+</div>
+<div class="code-block">
+    <pre><code>config system automation-trigger
+    edit "HA-FAILOVER"
+        set event-type ha-failover
+    next
+end
+
+config system automation-action
+    edit "NOTIFY-IT"
+        set action-type email
+        set email-to "it@example.az"
+    next
+end
+
+config system automation-stitch
+    edit "ALERT-HA"
+        set trigger "HA-FAILOVER"
+        config actions
+            edit 1
+                set action "NOTIFY-IT"
+            next
+        end
+    next
+end</code></pre>
+    <p class="code-note">E-poçt üçün SMTP server (Email Service) qurulmalıdır.</p>
+</div>
+        </section>
+
+        <section id="rating" class="section-card">
+            <h2 class="section-title">{{i:gauge}} 4. Security Rating</h2>
+<p class="text-neutral-700">Security Fabric → <strong>Security Rating</strong> konfiqurasiyanı best practice-lərə qarşı yoxlayır və bal verir (firewall policy, VPN, FortiGuard, admin təhlükəsizliyi və s.). Tövsiyələri tətbiq etdikcə bal artır; hər tövsiyə üçün səbəb və düzəliş addımı göstərilir.</p>
+        </section>
+
+<!--END-->

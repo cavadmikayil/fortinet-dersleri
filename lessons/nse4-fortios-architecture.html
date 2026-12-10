@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>FortiOS Arxitekturası: SPU, NP, CP və Proseslər — Fortinet Dərsləri</title>
+    <meta name="description" content="FortiOS-un daxili quruluşu, NP və CP prosessorları, offload nə vaxt işləyir, əsas daemon-lar və sistem vəziyyətini oxumaq.">
+    <link rel="canonical" href="https://cavadmikayil.github.io/fortinet-dersleri/lessons/nse4-fortios-architecture.html">
+    <meta name="theme-color" content="#0a0a0a">
+    <meta name="author" content="Cavad Mikayil">
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="../assets/favicon-32.png" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Fortinet Dərsləri">
+    <meta property="og:locale" content="az_AZ">
+    <meta property="og:title" content="FortiOS Arxitekturası: SPU, NP, CP və Proseslər — Fortinet Dərsləri">
+    <meta property="og:description" content="FortiOS-un daxili quruluşu, NP və CP prosessorları, offload nə vaxt işləyir, əsas daemon-lar və sistem vəziyyətini oxumaq.">
+    <meta property="og:url" content="https://cavadmikayil.github.io/fortinet-dersleri/lessons/nse4-fortios-architecture.html">
+    <meta property="og:image" content="https://cavadmikayil.github.io/fortinet-dersleri/assets/og.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="../assets/fonts.css">
+    <link rel="stylesheet" href="../assets/theme.css">
+    <link rel="stylesheet" href="../assets/lesson.css">
+    <link rel="stylesheet" href="../assets/site.css">
+    <link rel="stylesheet" href="../assets/tailwind.css">
+</head>
+<body class="antialiased">
+
+    <header class="lesson-header" data-site-header>
+        <div class="lesson-header-inner">
+            <div class="lesson-head-title">
+                <a href="../index.html#nse4" class="lesson-back" title="Bütün dərslər"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-left"></use></svg></a>
+                <h1><svg class="icon text-amber-600" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#cpu"></use></svg> FortiOS Arxitekturası: SPU, NP, CP və Proseslər</h1>
+                <span class="lesson-badge">NSE 4 · 2-ci dərs</span>
+            </div>
+            <nav class="lesson-nav" aria-label="Dərsin bölmələri">
+                <a href="#intro" class="nav-link">Giriş</a>
+                <a href="#spu" class="nav-link">SPU</a>
+                <a href="#offload" class="nav-link">Offload</a>
+                <a href="#daemons" class="nav-link">Proseslər</a>
+                <a href="#status" class="nav-link">Sistem vəziyyəti</a>
+                <a href="../quiz.html?t=n02" class="nav-link nav-quiz"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#notebook-pen"></use></svg> Quiz</a>
+                <button class="theme-toggle-btn" aria-label="Tema dəyiş"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#moon"></use></svg></button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 sm:px-6 py-8 max-w-6xl">
+        <section id="intro" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#cpu"></use></svg> Giriş: FortiGate Sadəcə Linux Deyil</h2>
+<p class="lead">FortiGate-in sürəti iki şeydən gəlir: <strong>xüsusi aparat</strong> (SPU) və <strong>FortiOS-un optimallaşdırılmış proqram quruluşu</strong>. İmtahanda "trafik niyə NP ilə sürətlənmir?" və "hansı proses CPU-nu yeyir?" kimi suallar bu bilikdən gəlir.</p>
+        </section>
+
+        <section id="spu" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#microscope"></use></svg> 1. SPU: NP, CP və SoC</h2>
+<div class="table-wrap mb-6">
+    <table class="data-table">
+        <thead><tr><th>Komponent</th><th>Nə edir</th><th>Nümunə</th></tr></thead>
+        <tbody>
+            <tr><td><strong>CPU</strong></td><td>FortiOS prosesləri, IPS engine, proxy, idarəetmə</td><td>Bütün modellərdə</td></tr>
+            <tr><td><strong>NP (Network Processor)</strong></td><td>Firewall sessiyalarını, NAT-ı və IPsec şifrələməsini aparatda sürətləndirir</td><td>NP6, NP7 — orta və yuxarı modellər</td></tr>
+            <tr><td><strong>CP (Content Processor)</strong></td><td>Kriptoqrafiya, IPS imza uyğunluğu kimi ağır əməliyyatları aparatda görür</td><td>CP9</td></tr>
+            <tr><td><strong>SoC (System on Chip)</strong></td><td>CPU, NP və CP funksiyalarını bir çipdə birləşdirir</td><td>Kiçik modellər: SoC4</td></tr>
+        </tbody>
+    </table>
+</div>
+<div class="note-box">
+    <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#triangle-alert"></use></svg>
+    <p class="text-neutral-800">NP yalnız <strong>sürətləndirməyə uyğun</strong> sessiyaları aparatda emal edir. İlk paket CPU-dan keçib sessiya qurulur, sonrakı paketlər NP-də (offload) emal olunur. Dərin inspection (proxy, IPS, AV) tələb edən sessiyalar adətən CPU-da qalır.</p>
+</div>
+        </section>
+
+        <section id="offload" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#zap"></use></svg> 2. Offload Nə Vaxt Olur, Nə Vaxt Olmur</h2>
+<div class="feature-grid mb-6">
+    <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-check"></use></svg><p class="text-neutral-700"><strong>Offload olur:</strong> security profile-sız (və ya yalnız offload-a icazə verən) sadə sessiyalar, NAT, IPsec trafiki.</p></div>
+    <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#ban"></use></svg><p class="text-neutral-700"><strong>Offload olmur:</strong> proxy-based inspection, bəzi traffic shaping ssenariləri, <code>auto-asic-offload disable</code> olan policy-lər.</p></div>
+    <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#scan-eye"></use></svg><p class="text-neutral-700"><strong>Yoxlama:</strong> <code>diagnose sys session list</code> çıxışında <code>npu info</code> sətrinə baxın — flag dəyərləri sessiyanın offload olunub-olunmadığını göstərir.</p></div>
+</div>
+<div class="code-block">
+    <pre><code>config firewall policy
+    edit 5
+        set auto-asic-offload enable
+    next
+end
+
+diagnose sys session filter dst 8.8.8.8
+diagnose sys session list</code></pre>
+    <p class="code-note"><code>auto-asic-offload</code> policy səviyyəsində NP offload-u açır/bağlayır. Troubleshooting zamanı (məsələn paketi sniffer ilə görmək üçün) offload-u müvəqqəti söndürmək lazım ola bilər.</p>
+</div>
+        </section>
+
+        <section id="daemons" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#server"></use></svg> 3. Əsas Proseslər (Daemon-lar)</h2>
+<div class="table-wrap">
+    <table class="data-table">
+        <thead><tr><th>Proses</th><th>Vəzifəsi</th></tr></thead>
+        <tbody>
+            <tr><td><code>ipsengine</code></td><td>IPS, application control və flow-based AV/web filter inspection</td></tr>
+            <tr><td><code>wad</code></td><td>Proxy-based inspection (web proxy, explicit proxy, ZTNA, proxy AV)</td></tr>
+            <tr><td><code>fnbamd</code></td><td>Autentifikasiya (LDAP, RADIUS, TACACS+ cavabları)</td></tr>
+            <tr><td><code>authd</code></td><td>Firewall autentifikasiyası, captive portal</td></tr>
+            <tr><td><code>miglogd</code></td><td>Log yazma və göndərmə</td></tr>
+            <tr><td><code>ike</code></td><td>IPsec IKE danışıqları</td></tr>
+            <tr><td><code>sslvpnd</code></td><td>SSL VPN</td></tr>
+            <tr><td><code>fgfmd</code></td><td>FortiManager ilə FGFM kanalı</td></tr>
+            <tr><td><code>forticron</code></td><td>Cədvəlli işlər</td></tr>
+        </tbody>
+    </table>
+</div>
+        </section>
+
+        <section id="status" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#activity"></use></svg> 4. Vəziyyəti Necə Oxumalı</h2>
+<div class="code-block">
+    <pre><code>get system status
+get system performance status
+diagnose sys top 2 15
+diagnose sys top-mem 15
+get hardware memory</code></pre>
+    <p class="code-note">Əvvəlcə <code>get system status</code> (model, versiya, serial, VDOM rejimi), sonra performans. <code>diagnose sys top</code> hansı prosesin CPU/yaddaş yediyini göstərir; çıxışdan çıxmaq üçün <code>q</code>.</p>
+</div>
+<div class="note-box">
+    <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#lightbulb"></use></svg>
+    <p class="text-neutral-800"><code>ipsengine</code> və ya <code>wad</code> proseslərinin CPU-nu yüksək tutması çox vaxt inspection yükünün göstəricisidir. Həll: profilləri optimallaşdırmaq, SSL deep inspection-u istisnalarla azaltmaq, uyğun model seçmək.</p>
+</div>
+        </section>
+
+
+        <section class="section-card lesson-end" data-lesson="lessons/nse4-fortios-architecture.html">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#flag"></use></svg> Dərsi bitirdiniz?</h2>
+            <p class="lead">Dərsi oxumusunuzsa qeyd edin — irəliləyişiniz Ana Səhifədə görünür. Sonra 6 sualdan ibarət testlə özünüzü yoxlayın.</p>
+            <div class="lesson-end-actions">
+                <button type="button" class="done-btn" data-href="lessons/nse4-fortios-architecture.html" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-dot"></use></svg> <span>Oxudum</span></button>
+                <a class="btn-primary" href="../quiz.html?t=n02"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#notebook-pen"></use></svg> Mövzu testi</a>
+            </div>
+            <nav class="pager" aria-label="Dərslər arasında keçid"><a class="pager-link" href="nse4-exam-overview.html"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-left"></use></svg> <span><small>Əvvəlki dərs</small>NSE 4 / FCP: İmtahan Xəritəsi və Hazırlıq Planı</span></a><a class="pager-link next" href="nse4-packet-flow.html"><span><small>Növbəti dərs</small>Paket Axını: Ingress-dən Egress-ə</span> <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-right"></use></svg></a></nav>
+        </section>
+    </main>
+
+    <footer class="brand-footer">
+        <div class="brand-footer-inner">
+            <div class="brand-footer-top">
+                <div>
+                    <a href="../index.html" class="brand-footer-name"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#shield-check"></use></svg> Fortinet Dərsləri</a>
+                    <p class="brand-footer-tagline">Cavad Mikayil — IT Director, IT Instructor, Network Security Engineer · PCNSA · FCP · Security+ · 2xCCNA</p>
+                </div>
+                <nav class="brand-footer-links" aria-label="Footer keçidləri">
+                    <a href="../index.html">Ana Səhifə</a>
+                    <a href="../quiz.html">Quiz</a>
+                    <a href="../cli.html">CLI Arayışı</a>
+                    <a href="https://portal.cavadmikayil.com/" target="_blank" rel="noopener">Təlim Portalı</a>
+                </nav>
+            </div>
+            <div class="brand-footer-social-wrap">
+                <div class="brand-footer-social" aria-label="Sosial şəbəkələr">
+                    <a href="https://youtube.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="YouTube kanalı" aria-label="YouTube kanalı"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-youtube"></use></svg></a>
+                    <a href="https://az.linkedin.com/in/cavad-mikayil-0a8153212" target="_blank" rel="noopener noreferrer" title="LinkedIn" aria-label="LinkedIn"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-linkedin-in"></use></svg></a>
+                    <a href="https://instagram.com/cavadmikayil.com_" target="_blank" rel="noopener noreferrer" title="Instagram" aria-label="Instagram"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-instagram"></use></svg></a>
+                    <a href="https://t.me/cavadmikayil" target="_blank" rel="noopener noreferrer" title="Telegram" aria-label="Telegram"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-telegram"></use></svg></a>
+                    <a href="https://tiktok.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="TikTok" aria-label="TikTok"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-tiktok"></use></svg></a>
+                    <a href="https://cavadmikayil.com" target="_blank" rel="noopener noreferrer" title="Blog sayt" aria-label="Blog sayt"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#globe"></use></svg></a>
+                    <a href="mailto:info@cavadmikayil.com" title="Email" aria-label="Email"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#mail"></use></svg></a>
+                </div>
+            </div>
+            <p class="brand-footer-disclaimer">Fortinet, FortiGate, FortiManager, FortiAnalyzer və digər məhsul adları Fortinet, Inc. şirkətinin ticarət nişanlarıdır. Bu sayt müstəqil təhsil resursudur və Fortinet ilə rəsmi əlaqəsi yoxdur.</p>
+            <p class="brand-footer-copy">&copy; 2026 <strong>Cavad Mikayil</strong>. Bütün hüquqlar qorunur.</p>
+        </div>
+    </footer>
+
+    <script src="../assets/lesson.js"></script>
+    <script src="../assets/theme.js"></script>
+</body>
+</html>

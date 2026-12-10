@@ -1,0 +1,77 @@
+<!--PAGE title="RADIUS və TACACS+: Server, Atributlar və Admin Girişi" icon="key-round" nav="intro:Giriş|radius:RADIUS|tacacs:TACACS+|compare:Müqayisə|admin:Admin girişi"-->
+        <section id="intro" class="section-card">
+            <h2 class="section-title">{{i:key-round}} Giriş: Mərkəzi Autentifikasiya Serverləri</h2>
+<p class="lead"><strong>RADIUS</strong> və <strong>TACACS+</strong> AAA (autentifikasiya, avtorizasiya, uçot) protokollarıdır. FortiGate onların klienti kimi VPN istifadəçilərini, Wi-Fi/802.1X cihazlarını və adminləri mərkəzi serverə yoxlatdıra bilər. Məsələn FortiAuthenticator, NPS və ya ClearPass.</p>
+        </section>
+
+        <section id="radius" class="section-card">
+            <h2 class="section-title">{{i:server}} 1. RADIUS Konfiqurasiyası</h2>
+<div class="code-block">
+    <pre><code>config user radius
+    edit "NPS"
+        set server "10.0.0.45"
+        set secret &lt;shared-secret&gt;
+        set auth-type ms_chap_v2
+        set nas-ip 10.0.0.1
+        set timeout 5
+    next
+end
+
+diagnose test authserver radius NPS ms_chap_v2 istifadeci parol</code></pre>
+    <p class="code-note">Defolt portlar: <strong>UDP 1812</strong> (autentifikasiya) və <strong>1813</strong> (uçot). <code>secret</code> hər iki tərəfdə eyni olmalıdır. <code>auth-type</code> (pap, chap, ms_chap_v2) server tərəfindəki metodla uyğun gəlməlidir. <code>nas-ip</code> serverin FortiGate-i tanıdığı IP-dir.</p>
+</div>
+<div class="feature-grid">
+    <div class="feature-item">{{i:tag}}<p class="text-neutral-700"><strong>Qrup atributu:</strong> server cavabda <strong>Fortinet-Group-Name</strong> (Fortinet VSA) göndərə bilər; FortiGate qrupu bu dəyərə görə <code>match</code> edir.</p></div>
+    <div class="feature-item">{{i:refresh-cw}}<p class="text-neutral-700"><strong>Secondary server:</strong> əsas server cavab verməsə ehtiyat serverə keçmək.</p></div>
+    <div class="feature-item">{{i:scroll-text}}<p class="text-neutral-700"><strong>Accounting:</strong> RADIUS accounting ilə istifadəçi giriş/çıxışlarının uçotu (RSSO ssenarilərində).</p></div>
+</div>
+        </section>
+
+        <section id="tacacs" class="section-card">
+            <h2 class="section-title">{{i:terminal}} 2. TACACS+</h2>
+<div class="code-block">
+    <pre><code>config user tacacs+
+    edit "TAC"
+        set server "10.0.0.46"
+        set key &lt;açar&gt;
+        set authorization enable
+    next
+end</code></pre>
+    <p class="code-note">TACACS+ <strong>TCP 49</strong> istifadə edir və əsasən <strong>admin girişi və komanda avtorizasiyası</strong> üçündür.</p>
+</div>
+        </section>
+
+        <section id="compare" class="section-card">
+            <h2 class="section-title">{{i:scale}} 3. RADIUS və TACACS+ Fərqi</h2>
+<div class="table-wrap">
+    <table class="data-table">
+        <thead><tr><th></th><th>RADIUS</th><th>TACACS+</th></tr></thead>
+        <tbody>
+            <tr><td><strong>Nəqliyyat</strong></td><td>UDP (1812/1813)</td><td>TCP (49)</td></tr>
+            <tr><td><strong>Şifrələmə</strong></td><td>Yalnız parol şifrələnir</td><td>Bütün paket gövdəsi şifrələnir</td></tr>
+            <tr><td><strong>AAA</strong></td><td>Autentifikasiya və avtorizasiya birləşik</td><td>Autentifikasiya, avtorizasiya və uçot ayrıdır</td></tr>
+            <tr><td><strong>Tipik istifadə</strong></td><td>VPN, Wi-Fi, 802.1X, şəbəkə girişi</td><td>Şəbəkə cihazlarının admin girişi</td></tr>
+        </tbody>
+    </table>
+</div>
+        </section>
+
+        <section id="admin" class="section-card">
+            <h2 class="section-title">{{i:user-cog}} 4. Admin Girişi Üçün İstifadə</h2>
+<div class="code-block">
+    <pre><code>config system admin
+    edit "cavad.m"
+        set remote-auth enable
+        set accprofile "NOC-READONLY"
+        set remote-group "ADMINS-RADIUS"
+    next
+end</code></pre>
+    <p class="code-note">Admin hesabı FortiGate-də yaradılır, amma parol uzaq serverdə yoxlanılır. Server əlçatmaz olduqda girişi itirməmək üçün <strong>lokal ehtiyat admin</strong> saxlayın.</p>
+</div>
+<div class="note-box">
+    {{i:lightbulb}}
+    <p class="text-neutral-800">Parol yoxlaması uğursuzdursa əvvəlcə <code>diagnose test authserver</code> ilə serveri, sonra shared secret və <code>nas-ip</code>-ni yoxlayın. Ən çox səbəb səhv shared secret və ya serverin FortiGate-i client kimi tanımamasıdır.</p>
+</div>
+        </section>
+
+<!--END-->

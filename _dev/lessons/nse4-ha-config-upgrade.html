@@ -1,0 +1,77 @@
+<!--PAGE title="HA Konfiqurasiyası, Yoxlama və Cluster Yeniləməsi" icon="rotate-ccw" nav="intro:Giriş|config:Konfiqurasiya|pickup:Session pickup|verify:Yoxlama|upgrade:Yeniləmə|problems:Problemlər"-->
+        <section id="intro" class="section-card">
+            <h2 class="section-title">{{i:rotate-ccw}} Giriş: Konfiqurasiyadan Test Failover-ə</h2>
+<p class="lead">HA qurmaq konfiqurasiya sətirlərindən çoxdur: düzgün heartbeat dizaynı, session pickup, idarəetmə interfeysi və <strong>failover testi</strong> lazımdır. Cluster-i test etmədən production-a vermək riskli.</p>
+        </section>
+
+        <section id="config" class="section-card">
+            <h2 class="section-title">{{i:settings}} 1. Primary Konfiqurasiyası</h2>
+<div class="code-block">
+    <pre><code>config system ha
+    set group-name "FGT-HA"
+    set mode a-p
+    set password &lt;HA-parol&gt;
+    set hbdev "port9" 100 "port10" 50
+    set session-pickup enable
+    set priority 200
+    set override disable
+    set monitor "port1" "port2"
+    set ha-mgmt-status enable
+    config ha-mgmt-interfaces
+        edit 1
+            set interface "mgmt"
+            set gateway 10.0.99.1
+        next
+    end
+end</code></pre>
+    <p class="code-note">Secondary-də <code>priority</code> daha aşağı (məs. 100), qalan ayarlar eynidir. <code>hbdev</code> heartbeat interfeysləri və onların priority-sidir (yüksək olan əsas kanaldır). <code>monitor</code> izlənən interfeyslərdir — biri düşəndə failover baş verə bilər. <code>ha-mgmt-interfaces</code> hər cihaza ayrıca idarəetmə IP-si verir.</p>
+</div>
+        </section>
+
+        <section id="pickup" class="section-card">
+            <h2 class="section-title">{{i:refresh-cw}} 2. Session Pickup</h2>
+<p class="text-neutral-700"><code>session-pickup enable</code> ilə sessiya cədvəli secondary-yə sinxronlaşdırılır. Failover zamanı mövcud <strong>TCP</strong> sessiyalar çox vaxt qopmadan davam edir. Dərin proxy/UTM yoxlamasından keçən sessiyalar isə adətən yenidən qurulmalı olur.</p>
+        </section>
+
+        <section id="verify" class="section-card">
+            <h2 class="section-title">{{i:search-check}} 3. Yoxlama Əmrləri</h2>
+<div class="code-block">
+    <pre><code>get system ha status
+diagnose sys ha checksum cluster
+diagnose sys ha history read
+execute ha manage 1 admin
+execute ha failover set 1</code></pre>
+    <p class="code-note"><code>get system ha status</code> rolları (primary/secondary), uptime və sinxronizasiya vəziyyətini göstərir. <code>checksum cluster</code> konfiqurasiya fərqlərini tapır. <code>execute ha manage</code> secondary cihaza keçid verir. <code>ha failover set</code> test üçün failover-i məcbur edir (diqqətlə!).</p>
+</div>
+        </section>
+
+        <section id="upgrade" class="section-card">
+            <h2 class="section-title">{{i:upload}} 4. Cluster Firmware Yeniləməsi</h2>
+<ol class="steps max-w-3xl mx-auto mb-6">
+    <li><p class="text-neutral-700">Primary cihazda firmware yeniləməsini başladın (GUI və ya CLI).</p></li>
+    <li><p class="text-neutral-700">Primary image-i secondary-lərə ötürür; <strong>secondary əvvəl yenilənir</strong> və yenidən başlayır.</p></li>
+    <li><p class="text-neutral-700">Secondary geri qayıdandan sonra failover baş verir və köhnə primary yenilənir.</p></li>
+    <li><p class="text-neutral-700">Yeniləmə bitəndə cluster eyni versiyadadır; rollar yoxlanılır.</p></li>
+</ol>
+<div class="note-box">
+    {{i:lightbulb}}
+    <p class="text-neutral-800">Bu üsul <strong>uninterruptible upgrade</strong> adlanır (defolt aktivdir). Yeniləmədən əvvəl hər iki cihazın sinxron və sağlam olduğunu, console girişi olduğunu və backup alındığını yoxlayın.</p>
+</div>
+        </section>
+
+        <section id="problems" class="section-card">
+            <h2 class="section-title">{{i:bug}} 5. Tipik Problemlər</h2>
+<div class="table-wrap">
+    <table class="data-table">
+        <thead><tr><th>Problem</th><th>Səbəb / həll</th></tr></thead>
+        <tbody>
+            <tr><td>Secondary cluster-ə qoşulmur</td><td>Group-name, password, group-id, mode və ya heartbeat interfeysi uyğun deyil; firmware fərqli</td></tr>
+            <tr><td>Cluster "out of sync"</td><td><code>diagnose sys ha checksum cluster</code> ilə fərqi tapın; <code>execute ha synchronize start</code> ilə sinxronlaşdırın</td></tr>
+            <tr><td><strong>Split-brain</strong> (iki primary)</td><td>Heartbeat kəsilib — IP toqquşması yaranır. Heartbeat-i təkrarlayın (ən azı iki kanal) və təcrid olunmuş kabellə qurun</td></tr>
+            <tr><td>Failover tez-tez baş verir</td><td>Monitor interfeys qeyri-sabitdir, heartbeat gecikir, ping server problemi</td></tr>
+        </tbody>
+    </table>
+</div>
+        </section>
+
+<!--END-->

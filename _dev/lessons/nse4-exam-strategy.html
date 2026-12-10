@@ -1,0 +1,91 @@
+<!--PAGE title="İmtahan Strategiyası, Cədvəl-Şablonlar və Yekun Təkrar" icon="target" nav="intro:Giriş|method:Metod|ports:Portlar|distance:Distance|cheatsheet:Əmrlər|review:Yekun təkrar"-->
+        <section id="intro" class="section-card">
+            <h2 class="section-title">{{i:target}} Giriş: Biliklə Yanaşı Metod</h2>
+<p class="lead">Mövzuları yaxşı bilmək vacibdir, amma imtahanı <strong>vaxt idarəsi</strong> və <strong>sual oxuma metodu</strong> də təyin edir. Bu dərs son həftəyə hazırlıq üçün qısa şablonlar və yekun təkrar verir.</p>
+        </section>
+
+        <section id="method" class="section-card">
+            <h2 class="section-title">{{i:brain}} 1. Sual Oxuma Metodu</h2>
+<ol class="steps max-w-3xl mx-auto mb-6">
+    <li><p class="text-neutral-700">Əvvəl <strong>sualın nə soruşduğunu</strong> oxuyun ("nə baş verir?", "niyə?", "nə etmək lazımdır?").</p></li>
+    <li><p class="text-neutral-700">Çıxış/screenshot varsa <strong>hansı hissənin vacib olduğunu</strong> tapın (policy ID, route, flag, vəziyyət).</p></li>
+    <li><p class="text-neutral-700">Yanlış variantları <strong>ələmək</strong>: tələblərə uyğun gəlməyənləri silin.</p></li>
+    <li><p class="text-neutral-700">Əmin deyilsinizsə <strong>işarələyin</strong> və sonra qayıdın — vaxtı bir suala xərcləməyin.</p></li>
+    <li><p class="text-neutral-700">Son 10 dəqiqəni işarələnmiş suallara ayırın.</p></li>
+</ol>
+<div class="note-box">
+    {{i:lightbulb}}
+    <p class="text-neutral-800">Sualda "<strong>ən yaxşı</strong>", "<strong>ilk növbədə</strong>" kimi sözlərə diqqət: bir neçə variant texniki olaraq doğru ola bilər, amma yalnız biri verilmiş ssenariyə <strong>ən uyğundur</strong>.</p>
+</div>
+        </section>
+
+        <section id="ports" class="section-card">
+            <h2 class="section-title">{{i:hash}} 2. Port və Protokol Cədvəli</h2>
+<div class="table-wrap">
+    <table class="data-table">
+        <thead><tr><th>Xidmət</th><th>Port / protokol</th></tr></thead>
+        <tbody>
+            <tr><td>IKE / NAT-T / ESP</td><td>UDP 500 / UDP 4500 / IP protokol 50</td></tr>
+            <tr><td>BGP / OSPF</td><td>TCP 179 / IP protokol 89</td></tr>
+            <tr><td>LDAP / LDAPS</td><td>TCP 389 / 636</td></tr>
+            <tr><td>RADIUS / TACACS+</td><td>UDP 1812 (1813 uçot) / TCP 49</td></tr>
+            <tr><td>FSSO</td><td>TCP 8000 (FortiGate→CA), UDP 8002 (DC agent→CA)</td></tr>
+            <tr><td>FGFM (FortiManager)</td><td>TCP 541</td></tr>
+            <tr><td>OFTP (FortiAnalyzer logları)</td><td>TCP 514</td></tr>
+            <tr><td>Security Fabric</td><td>TCP 8013</td></tr>
+            <tr><td>FortiClient EMS telemetriya</td><td>TCP 8013</td></tr>
+            <tr><td>CAPWAP (FortiAP)</td><td>UDP 5246 / 5247</td></tr>
+        </tbody>
+    </table>
+</div>
+        </section>
+
+        <section id="distance" class="section-card">
+            <h2 class="section-title">{{i:ruler}} 3. Defolt Administrative Distance</h2>
+<div class="table-wrap">
+    <table class="data-table">
+        <thead><tr><th>Mənbə</th><th>Distance</th></tr></thead>
+        <tbody>
+            <tr><td>Connected</td><td>0</td></tr>
+            <tr><td>Static</td><td>10</td></tr>
+            <tr><td>eBGP</td><td>20</td></tr>
+            <tr><td>OSPF</td><td>110</td></tr>
+            <tr><td>RIP</td><td>120</td></tr>
+            <tr><td>iBGP</td><td>200</td></tr>
+        </tbody>
+    </table>
+</div>
+        </section>
+
+        <section id="cheatsheet" class="section-card">
+            <h2 class="section-title">{{i:terminal}} 4. Ən Vacib Əmrlər</h2>
+<div class="table-wrap">
+    <table class="data-table">
+        <thead><tr><th>Məqsəd</th><th>Əmr</th></tr></thead>
+        <tbody>
+            <tr><td>Sistem və versiya</td><td><code>get system status</code></td></tr>
+            <tr><td>Performans</td><td><code>get system performance status</code>, <code>diagnose sys top</code></td></tr>
+            <tr><td>Routing cədvəli</td><td><code>get router info routing-table all</code></td></tr>
+            <tr><td>Sessiya</td><td><code>diagnose sys session filter ...</code>, <code>diagnose sys session list</code></td></tr>
+            <tr><td>Paket axını</td><td><code>diagnose debug flow ...</code></td></tr>
+            <tr><td>Paket tutmaq</td><td><code>diagnose sniffer packet ...</code></td></tr>
+            <tr><td>VPN</td><td><code>diagnose vpn ike gateway list</code>, <code>diagnose vpn tunnel list</code></td></tr>
+            <tr><td>HA</td><td><code>get system ha status</code>, <code>diagnose sys ha checksum cluster</code></td></tr>
+            <tr><td>SD-WAN</td><td><code>diagnose sys sdwan member</code>, <code>diagnose sys sdwan health-check</code></td></tr>
+            <tr><td>Autentifikasiya</td><td><code>diagnose test authserver ...</code>, <code>diagnose firewall auth list</code></td></tr>
+        </tbody>
+    </table>
+</div>
+        </section>
+
+        <section id="review" class="section-card">
+            <h2 class="section-title">{{i:check}} 5. Yekun Təkrar Planı</h2>
+<div class="feature-grid">
+    <div class="feature-item">{{i:rotate-ccw}}<p class="text-neutral-700"><strong>Hər mövzunun quiz-ini</strong> yenidən həll edin; səhv cavabların izahını oxuyun.</p></div>
+    <div class="feature-item">{{i:flask-conical}}<p class="text-neutral-700"><strong>Lab:</strong> zəif mövzuları (adətən routing, VPN, SSL inspection) yenidən qurun.</p></div>
+    <div class="feature-item">{{i:bug}}<p class="text-neutral-700"><strong>Debug:</strong> policy və route səhvlərini qəsdən yaradıb debug flow ilə tapın.</p></div>
+    <div class="feature-item">{{i:clock}}<p class="text-neutral-700"><strong>Yuxu və vaxt:</strong> imtahan günü tələsməyin; texniki yoxlamanı əvvəlcədən edin (Pearson VUE sistemi, şəxsiyyət vəsiqəsi).</p></div>
+</div>
+        </section>
+
+<!--END-->

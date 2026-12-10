@@ -1,0 +1,69 @@
+<!--PAGE title="Firmware Yeniləmə: Upgrade Path və Bərpa" icon="upload" nav="intro:Giriş|version:Versiya|path:Upgrade path|do:Yeniləmə|partitions:Partition"-->
+        <section id="intro" class="section-card">
+            <h2 class="section-title">{{i:upload}} Giriş: Yeniləmə Planlı Əməliyyatdır</h2>
+<p class="lead">FortiOS yeniləməsi yeni funksiya və təhlükəsizlik düzəlişləri gətirir, amma səhv versiya sırası və ya hazırlıqsızlıq konfiqurasiya itkisinə səbəb ola bilər. İmtahan və real iş üçün <strong>upgrade path</strong>-i və bərpa yollarını bilmək vacibdir.</p>
+        </section>
+
+        <section id="version" class="section-card">
+            <h2 class="section-title">{{i:git-branch}} 1. Versiya Seçimi</h2>
+<div class="feature-grid mb-6">
+    <div class="feature-item">{{i:badge-check}}<p class="text-neutral-700"><strong>Fortinet Recommended:</strong> GUI-də firmware səhifəsində tövsiyə olunan stabil versiya işarələnir.</p></div>
+    <div class="feature-item">{{i:git-branch}}<p class="text-neutral-700"><strong>Major / Minor / Patch:</strong> məsələn 7.4.x — 7.4 major.minor, x patch. Eyni major.minor daxilində patch yeniləməsi ən təhlükəsizdir.</p></div>
+    <div class="feature-item">{{i:shield-alert}}<p class="text-neutral-700"><strong>PSIRT:</strong> kritik zəiflik varsa yeniləmə planını gözləməyin, qiymətləndirin.</p></div>
+</div>
+<div class="note-box">
+    {{i:lightbulb}}
+    <p class="text-neutral-800">Həmişə ən yeni versiyanı yükləmək düzgün deyil: yeni major buraxılışlarda ilk patch-lərdə xətalar ola bilər. Production üçün tövsiyə olunan və yetkin versiyanı seçin.</p>
+</div>
+        </section>
+
+        <section id="path" class="section-card">
+            <h2 class="section-title">{{i:signpost}} 2. Upgrade Path</h2>
+<p class="text-neutral-700 mb-6">Bəzi versiyalardan hədəf versiyaya <strong>birbaşa</strong> keçmək olmur; aralıq versiyalardan keçmək lazımdır. Fortinet-in sənəd saytındakı <strong>Upgrade Path Tool</strong> cari və hədəf versiyaya görə dəqiq sıranı verir.</p>
+<div class="code-block no-copy">
+    <pre><code>Nümunə (təsviri):  7.0.x  →  7.2.x  →  7.4.x
+Hər addımdan sonra cihazın açılması və konfiqurasiyanın qəbul olunması yoxlanılır.</code></pre>
+</div>
+<div class="note-box">
+    {{i:triangle-alert}}
+    <p class="text-neutral-800">Path-ı atlamaq konfiqurasiya sahələrinin düzgün çevrilməməsinə, bəzən də funksiyanın itməsinə səbəb ola bilər.</p>
+</div>
+        </section>
+
+        <section id="do" class="section-card">
+            <h2 class="section-title">{{i:refresh-cw}} 3. Yeniləmə Addımları</h2>
+<ol class="steps max-w-3xl mx-auto">
+    <li><p class="text-neutral-700">Konfiqurasiyanın <strong>backup</strong>-ını alın və release notes-u oxuyun (məlum problemlər, dəyişən funksiyalar).</p></li>
+    <li><p class="text-neutral-700">Console girişini hazır tutun; xidmət pəncərəsi təyin edin.</p></li>
+    <li><p class="text-neutral-700">GUI: System → Firmware və ya CLI: <code>execute restore image tftp &lt;fayl&gt; &lt;server&gt;</code>.</p></li>
+    <li><p class="text-neutral-700">Cihaz yeni image-i yazıb yenidən başlayır; sonra <code>get system status</code> ilə versiyanı yoxlayın.</p></li>
+    <li><p class="text-neutral-700">Əsas funksiyaları test edin: internet, VPN tunelləri, HA statusu, FortiGuard.</p></li>
+</ol>
+        </section>
+
+        <section id="partitions" class="section-card">
+            <h2 class="section-title">{{i:hard-drive}} 4. Dual Partition və Bərpa</h2>
+<p class="text-neutral-700 mb-6">FortiGate-lərdə iki firmware partition-ı var: yeni image yazılanda köhnə versiya ehtiyat partition-da qalır.</p>
+<div class="code-block">
+    <pre><code>diagnose sys flash list
+execute set-next-reboot secondary</code></pre>
+    <p class="code-note">Yeniləmə uğursuz olarsa ehtiyat partition-dan açmaq mümkündür.</p>
+</div>
+<div class="table-wrap mb-6">
+    <table class="data-table">
+        <thead><tr><th>BIOS menyu (console, açılışda istənilən düymə)</th><th>Nə edir</th></tr></thead>
+        <tbody>
+            <tr><td><code>R</code></td><td>TFTP parametrlərini (IP, server, fayl adı) nəzərdən keçirmək/dəyişmək</td></tr>
+            <tr><td><code>T</code></td><td>TFTP ilə firmware yükləmək</td></tr>
+            <tr><td><code>F</code></td><td>Boot cihazını formatlamaq</td></tr>
+            <tr><td><code>B</code></td><td>Ehtiyat firmware ilə açmaq</td></tr>
+        </tbody>
+    </table>
+</div>
+<div class="note-box">
+    {{i:triangle-alert}}
+    <p class="text-neutral-800"><strong>Downgrade</strong> konfiqurasiyanın uyğun olmamasına və ya sıfırlanmasına səbəb ola bilər. Mümkündürsə downgrade-dən əvvəl uyğun versiyanın backup-ı ilə birlikdə plan qurun.</p>
+</div>
+        </section>
+
+<!--END-->

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>Route Lookup, RPF və Policy-based Routing — Fortinet Dərsləri</title>
+    <meta name="description" content="Route lookup sırası, reverse path forwarding yoxlaması, asymroute və policy route.">
+    <link rel="canonical" href="https://cavadmikayil.github.io/fortinet-dersleri/lessons/nse4-route-lookup-rpf.html">
+    <meta name="theme-color" content="#0a0a0a">
+    <meta name="author" content="Cavad Mikayil">
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="../assets/favicon-32.png" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Fortinet Dərsləri">
+    <meta property="og:locale" content="az_AZ">
+    <meta property="og:title" content="Route Lookup, RPF və Policy-based Routing — Fortinet Dərsləri">
+    <meta property="og:description" content="Route lookup sırası, reverse path forwarding yoxlaması, asymroute və policy route.">
+    <meta property="og:url" content="https://cavadmikayil.github.io/fortinet-dersleri/lessons/nse4-route-lookup-rpf.html">
+    <meta property="og:image" content="https://cavadmikayil.github.io/fortinet-dersleri/assets/og.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="../assets/fonts.css">
+    <link rel="stylesheet" href="../assets/theme.css">
+    <link rel="stylesheet" href="../assets/lesson.css">
+    <link rel="stylesheet" href="../assets/site.css">
+    <link rel="stylesheet" href="../assets/tailwind.css">
+</head>
+<body class="antialiased">
+
+    <header class="lesson-header" data-site-header>
+        <div class="lesson-header-inner">
+            <div class="lesson-head-title">
+                <a href="../index.html#nse4" class="lesson-back" title="Bütün dərslər"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-left"></use></svg></a>
+                <h1><svg class="icon text-amber-600" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#signpost"></use></svg> Route Lookup, RPF və Policy-based Routing</h1>
+                <span class="lesson-badge">NSE 4 · 24-ci dərs</span>
+            </div>
+            <nav class="lesson-nav" aria-label="Dərsin bölmələri">
+                <a href="#intro" class="nav-link">Giriş</a>
+                <a href="#lookup" class="nav-link">Lookup</a>
+                <a href="#rpf" class="nav-link">RPF</a>
+                <a href="#pbr" class="nav-link">PBR</a>
+                <a href="#debug" class="nav-link">Yoxlama</a>
+                <a href="#videos" class="nav-link">Video</a>
+                <a href="../quiz.html?t=n24" class="nav-link nav-quiz"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#notebook-pen"></use></svg> Quiz</a>
+                <button class="theme-toggle-btn" aria-label="Tema dəyiş"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#moon"></use></svg></button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 sm:px-6 py-8 max-w-6xl">
+        <section id="intro" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#signpost"></use></svg> Giriş: Hər İki İstiqamətdə Route Lazımdır</h2>
+<p class="lead">FortiGate yalnız təyinat üçün deyil, <strong>mənbə üçün də</strong> route yoxlayır (RPF). Bundan başqa, policy-based routing və SD-WAN qaydaları adi routing cədvəlindən <strong>əvvəl</strong> nəzərdən keçirilə bilər. Bu üç məqam imtahanda tez-tez çıxır.</p>
+        </section>
+
+        <section id="lookup" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#list-ordered"></use></svg> 1. Route Lookup Sırası</h2>
+<ol class="steps max-w-3xl mx-auto">
+    <li><p class="text-neutral-700"><strong>Policy route</strong> (<code>config router policy</code>) və <strong>SD-WAN rule-lar</strong> uyğun gəlirsə, qərar onlarla verilir.</p></li>
+    <li><p class="text-neutral-700">Əks halda <strong>routing cədvəli</strong>: longest prefix → distance → priority → ECMP.</p></li>
+    <li><p class="text-neutral-700">Route tapılmasa paket atılır: debug-da <code>no matching gateway for route</code>.</p></li>
+</ol>
+        </section>
+
+        <section id="rpf" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#shield-check"></use></svg> 2. Reverse Path Forwarding (RPF)</h2>
+<p class="text-neutral-700 mb-6">RPF <strong>spoofing-dən qorunmaq</strong> üçündür: FortiGate paketin <strong>mənbə IP-si</strong> üçün həmin paketin daxil olduğu interfeys üzərindən geri route olub-olmadığını yoxlayır. Yoxdursa paket atılır.</p>
+<div class="table-wrap mb-6">
+    <table class="data-table">
+        <thead><tr><th>Rejim</th><th>Yoxlama</th></tr></thead>
+        <tbody>
+            <tr><td><strong>Feasible path</strong> (defolt)</td><td>Mənbə IP-yə həmin interfeys üzərindən <strong>hər hansı</strong> mövcud route olması kifayətdir</td></tr>
+            <tr><td><strong>Strict</strong></td><td>Yalnız <strong>ən yaxşı (aktiv)</strong> route həmin interfeysdən keçirsə qəbul edilir</td></tr>
+        </tbody>
+    </table>
+</div>
+<div class="code-block">
+    <pre><code>config system settings
+    set strict-src-check enable
+    set asymroute enable
+end</code></pre>
+    <p class="code-note"><code>strict-src-check</code> sərt rejimi, <code>asymroute</code> isə asimmetrik trafikə icazə verir (RPF-i yumşaldır). Debug flow-da RPF xətası: <code>reverse path check fail, drop</code>.</p>
+</div>
+<div class="note-box">
+    <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#triangle-alert"></use></svg>
+    <p class="text-neutral-800">Çoxlu WAN, VPN və ya asimmetrik routing olan mühitlərdə RPF paketləri "səbəbsiz" ata bilər. Hər zaman əvvəlcə mənbə IP üçün düzgün route olub-olmadığını yoxlayın.</p>
+</div>
+        </section>
+
+        <section id="pbr" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#route"></use></svg> 3. Policy-based Routing (PBR)</h2>
+<p class="text-neutral-700 mb-6">PBR trafiki yalnız təyinat IP-yə deyil, <strong>mənbə, protokol, port, ISDB</strong> kimi meyarlara görə yönləndirir. Məsələn: istifadəçilər ISP1-dən, server ISP2-dən çıxsın.</p>
+<div class="code-block">
+    <pre><code>config router policy
+    edit 1
+        set input-device "lan"
+        set src "10.0.10.0/24"
+        set dst "0.0.0.0/0"
+        set output-device "wan1"
+        set gateway 203.0.113.1
+    next
+    edit 2
+        set input-device "dmz"
+        set src "10.0.20.20/32"
+        set output-device "wan2"
+        set gateway 198.51.100.1
+    next
+end</code></pre>
+    <p class="code-note">Policy route-lar yuxarıdan aşağı yoxlanılır; uyğun gələn tapılsa routing cədvəli nəzərə alınmır. <code>action deny</code> ilə trafiki bloklamaq və ya <code>stop-policy-route</code> ilə PBR-dan keçmək də mümkündür.</p>
+</div>
+        </section>
+
+        <section id="debug" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#bug"></use></svg> 4. Yoxlama</h2>
+<div class="code-block">
+    <pre><code>diagnose firewall proute list
+get router info routing-table details 10.0.10.5
+diagnose debug flow trace start 10</code></pre>
+    <p class="code-note"><code>diagnose firewall proute list</code> aktiv policy route-ları göstərir. Debug flow çıxışında <code>find a route: flag=... gw-... via ...</code> sətri seçilən route-u göstərir.</p>
+</div>
+        </section>
+
+        <section id="videos" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-youtube"></use></svg> Video Dərslər</h2>
+            <p class="lead">Mövzunu praktikada görmək üçün müəllifin YouTube kanalındakı video dərslər (yeni pəncərədə açılır).</p>
+            <div class="video-list">
+                <a class="video-link" href="https://www.youtube.com/watch?v=AfU2pWPjg7c" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-play"></use></svg><span>Fortigate Firewall 25 - Policy Based Routing ilə Userləri ISP1, serveri ISP2 ilə internetə çıxart</span><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#external-link"></use></svg></a>
+            </div>
+        </section>
+
+        <section class="section-card lesson-end" data-lesson="lessons/nse4-route-lookup-rpf.html">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#flag"></use></svg> Dərsi bitirdiniz?</h2>
+            <p class="lead">Dərsi oxumusunuzsa qeyd edin — irəliləyişiniz Ana Səhifədə görünür. Sonra 6 sualdan ibarət testlə özünüzü yoxlayın.</p>
+            <div class="lesson-end-actions">
+                <button type="button" class="done-btn" data-href="lessons/nse4-route-lookup-rpf.html" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-dot"></use></svg> <span>Oxudum</span></button>
+                <a class="btn-primary" href="../quiz.html?t=n24"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#notebook-pen"></use></svg> Mövzu testi</a>
+            </div>
+            <nav class="pager" aria-label="Dərslər arasında keçid"><a class="pager-link" href="nse4-static-routing.html"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-left"></use></svg> <span><small>Əvvəlki dərs</small>Static Routing, ECMP və Floating Route</span></a><a class="pager-link next" href="nse4-ospf.html"><span><small>Növbəti dərs</small>OSPF: Konfiqurasiya, Area və Troubleshooting</span> <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-right"></use></svg></a></nav>
+        </section>
+    </main>
+
+    <footer class="brand-footer">
+        <div class="brand-footer-inner">
+            <div class="brand-footer-top">
+                <div>
+                    <a href="../index.html" class="brand-footer-name"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#shield-check"></use></svg> Fortinet Dərsləri</a>
+                    <p class="brand-footer-tagline">Cavad Mikayil — IT Director, IT Instructor, Network Security Engineer · PCNSA · FCP · Security+ · 2xCCNA</p>
+                </div>
+                <nav class="brand-footer-links" aria-label="Footer keçidləri">
+                    <a href="../index.html">Ana Səhifə</a>
+                    <a href="../quiz.html">Quiz</a>
+                    <a href="../cli.html">CLI Arayışı</a>
+                    <a href="https://portal.cavadmikayil.com/" target="_blank" rel="noopener">Təlim Portalı</a>
+                </nav>
+            </div>
+            <div class="brand-footer-social-wrap">
+                <div class="brand-footer-social" aria-label="Sosial şəbəkələr">
+                    <a href="https://youtube.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="YouTube kanalı" aria-label="YouTube kanalı"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-youtube"></use></svg></a>
+                    <a href="https://az.linkedin.com/in/cavad-mikayil-0a8153212" target="_blank" rel="noopener noreferrer" title="LinkedIn" aria-label="LinkedIn"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-linkedin-in"></use></svg></a>
+                    <a href="https://instagram.com/cavadmikayil.com_" target="_blank" rel="noopener noreferrer" title="Instagram" aria-label="Instagram"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-instagram"></use></svg></a>
+                    <a href="https://t.me/cavadmikayil" target="_blank" rel="noopener noreferrer" title="Telegram" aria-label="Telegram"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-telegram"></use></svg></a>
+                    <a href="https://tiktok.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="TikTok" aria-label="TikTok"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-tiktok"></use></svg></a>
+                    <a href="https://cavadmikayil.com" target="_blank" rel="noopener noreferrer" title="Blog sayt" aria-label="Blog sayt"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#globe"></use></svg></a>
+                    <a href="mailto:info@cavadmikayil.com" title="Email" aria-label="Email"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#mail"></use></svg></a>
+                </div>
+            </div>
+            <p class="brand-footer-disclaimer">Fortinet, FortiGate, FortiManager, FortiAnalyzer və digər məhsul adları Fortinet, Inc. şirkətinin ticarət nişanlarıdır. Bu sayt müstəqil təhsil resursudur və Fortinet ilə rəsmi əlaqəsi yoxdur.</p>
+            <p class="brand-footer-copy">&copy; 2026 <strong>Cavad Mikayil</strong>. Bütün hüquqlar qorunur.</p>
+        </div>
+    </footer>
+
+    <script src="../assets/lesson.js"></script>
+    <script src="../assets/theme.js"></script>
+</body>
+</html>

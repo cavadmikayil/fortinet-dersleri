@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>DHCP: Server, Relay, Rezervasiya və Klient — Fortinet Dərsləri</title>
+    <meta name="description" content="DHCP server qurmaq, ip-range və options, reserved address, relay, WAN-da DHCP klient və lease idarəetməsi.">
+    <link rel="canonical" href="https://cavadmikayil.github.io/fortinet-dersleri/lessons/nse4-dhcp.html">
+    <meta name="theme-color" content="#0a0a0a">
+    <meta name="author" content="Cavad Mikayil">
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="../assets/favicon-32.png" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Fortinet Dərsləri">
+    <meta property="og:locale" content="az_AZ">
+    <meta property="og:title" content="DHCP: Server, Relay, Rezervasiya və Klient — Fortinet Dərsləri">
+    <meta property="og:description" content="DHCP server qurmaq, ip-range və options, reserved address, relay, WAN-da DHCP klient və lease idarəetməsi.">
+    <meta property="og:url" content="https://cavadmikayil.github.io/fortinet-dersleri/lessons/nse4-dhcp.html">
+    <meta property="og:image" content="https://cavadmikayil.github.io/fortinet-dersleri/assets/og.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="../assets/fonts.css">
+    <link rel="stylesheet" href="../assets/theme.css">
+    <link rel="stylesheet" href="../assets/lesson.css">
+    <link rel="stylesheet" href="../assets/site.css">
+    <link rel="stylesheet" href="../assets/tailwind.css">
+</head>
+<body class="antialiased">
+
+    <header class="lesson-header" data-site-header>
+        <div class="lesson-header-inner">
+            <div class="lesson-head-title">
+                <a href="../index.html#nse4" class="lesson-back" title="Bütün dərslər"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-left"></use></svg></a>
+                <h1><svg class="icon text-amber-600" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#network"></use></svg> DHCP: Server, Relay, Rezervasiya və Klient</h1>
+                <span class="lesson-badge">NSE 4 · 9-ci dərs</span>
+            </div>
+            <nav class="lesson-nav" aria-label="Dərsin bölmələri">
+                <a href="#intro" class="nav-link">Giriş</a>
+                <a href="#server" class="nav-link">Server</a>
+                <a href="#reserve" class="nav-link">Rezervasiya</a>
+                <a href="#relay" class="nav-link">Relay</a>
+                <a href="#client" class="nav-link">Klient</a>
+                <a href="#videos" class="nav-link">Video</a>
+                <a href="../quiz.html?t=n09" class="nav-link nav-quiz"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#notebook-pen"></use></svg> Quiz</a>
+                <button class="theme-toggle-btn" aria-label="Tema dəyiş"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#moon"></use></svg></button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 sm:px-6 py-8 max-w-6xl">
+        <section id="intro" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#network"></use></svg> Giriş: Üç Rol, Bir Mövzu</h2>
+<p class="lead">FortiGate DHCP-də üç rolda ola bilər: <strong>server</strong> (LAN klientlərinə IP verir), <strong>relay</strong> (sorğunu başqa serverə ötürür) və <strong>klient</strong> (WAN IP-ni provayderdən alır). İmtahan hər üçünü soruşur.</p>
+        </section>
+
+        <section id="server" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#server"></use></svg> 1. DHCP Server</h2>
+<div class="code-block">
+    <pre><code>config system dhcp server
+    edit 1
+        set interface "port2"
+        set default-gateway 10.0.10.1
+        set netmask 255.255.255.0
+        set dns-service default
+        set lease-time 86400
+        config ip-range
+            edit 1
+                set start-ip 10.0.10.100
+                set end-ip 10.0.10.200
+            next
+        end
+    next
+end</code></pre>
+    <p class="code-note">Server işləməsi üçün interfeysin həmin şəbəkədə <strong>öz IP-si</strong> olmalıdır. <code>lease-time</code> saniyə ilədir (defolt 7 gün). <code>dns-service default</code> FortiGate-in sistem DNS-ini klientlərə verir.</p>
+</div>
+<div class="feature-grid">
+    <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#ban"></use></svg><p class="text-neutral-700"><strong>Exclude range:</strong> ip-range daxilində statik cihazlar üçün ünvanları çıxarmaq.</p></div>
+    <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#settings"></use></svg><p class="text-neutral-700"><strong>Options:</strong> əlavə DHCP option-lar (məs. option 42 — NTP, option 66 — TFTP üçün IP telefonlar).</p></div>
+    <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#list-restart"></use></svg><p class="text-neutral-700"><strong>Lease siyahısı:</strong> <code>execute dhcp lease-list</code>; lazım olsa <code>execute dhcp lease-clear all</code>.</p></div>
+</div>
+        </section>
+
+        <section id="reserve" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#pin"></use></svg> 2. Reserved Address</h2>
+<p class="text-neutral-700 mb-6">Printer, server və ya kamera kimi cihazlara həmişə eyni IP vermək üçün MAC ünvanına görə rezervasiya edilir:</p>
+<div class="code-block">
+    <pre><code>config system dhcp server
+    edit 1
+        config reserved-address
+            edit 1
+                set ip 10.0.10.50
+                set mac 00:11:22:33:44:55
+                set description "Printer"
+            next
+        end
+    next
+end</code></pre>
+    <p class="code-note">Rezerv edilən IP ip-range-dən kənarda da ola bilər.</p>
+</div>
+        </section>
+
+        <section id="relay" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#share-2"></use></svg> 3. DHCP Relay</h2>
+<p class="text-neutral-700 mb-6">DHCP serveri mərkəzdədir (məs. Windows Server), klientlər isə FortiGate-in arxasındakı VLAN-lardadır. Broadcast sorğusu şəbəkə sərhədini keçmir, ona görə FortiGate sorğunu serverə <strong>unicast</strong> göndərir.</p>
+<div class="code-block">
+    <pre><code>config system interface
+    edit "vlan20"
+        set dhcp-relay-service enable
+        set dhcp-relay-ip "10.0.0.10"
+    next
+end</code></pre>
+    <p class="code-note">Eyni interfeysdə həm server, həm relay işlədilmir. Relay üçün DHCP serverdə həmin VLAN şəbəkəsinə uyğun scope yaradılmalıdır.</p>
+</div>
+        </section>
+
+        <section id="client" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#globe"></use></svg> 4. DHCP Klient (WAN)</h2>
+<div class="code-block">
+    <pre><code>config system interface
+    edit "wan1"
+        set mode dhcp
+        set defaultgw enable
+        set distance 5
+    next
+end
+
+get system interface physical</code></pre>
+    <p class="code-note"><code>mode dhcp</code> WAN IP-sini provayderdən alır; <code>defaultgw enable</code> provayderin verdiyi gateway-i default route kimi qoyur (distance defoltu 5). Alınan IP və gateway <code>get system interface physical</code> və ya interfeys səhifəsində görünür.</p>
+</div>
+        </section>
+
+        <section id="videos" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-youtube"></use></svg> Video Dərslər</h2>
+            <p class="lead">Mövzunu praktikada görmək üçün müəllifin YouTube kanalındakı video dərslər (yeni pəncərədə açılır).</p>
+            <div class="video-list">
+                <a class="video-link" href="https://www.youtube.com/watch?v=laMtMbqM1Io" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-play"></use></svg><span>Fortigate Firewall 4 - DHCP Server qurulması, DHCP Reservation</span><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#external-link"></use></svg></a>
+            </div>
+        </section>
+
+        <section class="section-card lesson-end" data-lesson="lessons/nse4-dhcp.html">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#flag"></use></svg> Dərsi bitirdiniz?</h2>
+            <p class="lead">Dərsi oxumusunuzsa qeyd edin — irəliləyişiniz Ana Səhifədə görünür. Sonra 6 sualdan ibarət testlə özünüzü yoxlayın.</p>
+            <div class="lesson-end-actions">
+                <button type="button" class="done-btn" data-href="lessons/nse4-dhcp.html" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-dot"></use></svg> <span>Oxudum</span></button>
+                <a class="btn-primary" href="../quiz.html?t=n09"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#notebook-pen"></use></svg> Mövzu testi</a>
+            </div>
+            <nav class="pager" aria-label="Dərslər arasında keçid"><a class="pager-link" href="nse4-dns-ntp.html"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-left"></use></svg> <span><small>Əvvəlki dərs</small>DNS, NTP və Vaxt</span></a><a class="pager-link next" href="nse4-interfaces-vlan.html"><span><small>Növbəti dərs</small>İnterfeyslər: Növlər, VLAN, LACP və Roles</span> <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-right"></use></svg></a></nav>
+        </section>
+    </main>
+
+    <footer class="brand-footer">
+        <div class="brand-footer-inner">
+            <div class="brand-footer-top">
+                <div>
+                    <a href="../index.html" class="brand-footer-name"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#shield-check"></use></svg> Fortinet Dərsləri</a>
+                    <p class="brand-footer-tagline">Cavad Mikayil — IT Director, IT Instructor, Network Security Engineer · PCNSA · FCP · Security+ · 2xCCNA</p>
+                </div>
+                <nav class="brand-footer-links" aria-label="Footer keçidləri">
+                    <a href="../index.html">Ana Səhifə</a>
+                    <a href="../quiz.html">Quiz</a>
+                    <a href="../cli.html">CLI Arayışı</a>
+                    <a href="https://portal.cavadmikayil.com/" target="_blank" rel="noopener">Təlim Portalı</a>
+                </nav>
+            </div>
+            <div class="brand-footer-social-wrap">
+                <div class="brand-footer-social" aria-label="Sosial şəbəkələr">
+                    <a href="https://youtube.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="YouTube kanalı" aria-label="YouTube kanalı"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-youtube"></use></svg></a>
+                    <a href="https://az.linkedin.com/in/cavad-mikayil-0a8153212" target="_blank" rel="noopener noreferrer" title="LinkedIn" aria-label="LinkedIn"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-linkedin-in"></use></svg></a>
+                    <a href="https://instagram.com/cavadmikayil.com_" target="_blank" rel="noopener noreferrer" title="Instagram" aria-label="Instagram"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-instagram"></use></svg></a>
+                    <a href="https://t.me/cavadmikayil" target="_blank" rel="noopener noreferrer" title="Telegram" aria-label="Telegram"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-telegram"></use></svg></a>
+                    <a href="https://tiktok.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="TikTok" aria-label="TikTok"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-tiktok"></use></svg></a>
+                    <a href="https://cavadmikayil.com" target="_blank" rel="noopener noreferrer" title="Blog sayt" aria-label="Blog sayt"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#globe"></use></svg></a>
+                    <a href="mailto:info@cavadmikayil.com" title="Email" aria-label="Email"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#mail"></use></svg></a>
+                </div>
+            </div>
+            <p class="brand-footer-disclaimer">Fortinet, FortiGate, FortiManager, FortiAnalyzer və digər məhsul adları Fortinet, Inc. şirkətinin ticarət nişanlarıdır. Bu sayt müstəqil təhsil resursudur və Fortinet ilə rəsmi əlaqəsi yoxdur.</p>
+            <p class="brand-footer-copy">&copy; 2026 <strong>Cavad Mikayil</strong>. Bütün hüquqlar qorunur.</p>
+        </div>
+    </footer>
+
+    <script src="../assets/lesson.js"></script>
+    <script src="../assets/theme.js"></script>
+</body>
+</html>

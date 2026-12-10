@@ -1,0 +1,70 @@
+<!--PAGE title="File Filter, DLP və Email Filter" icon="file-lock" nav="intro:Giriş|filefilter:File filter|compare:Müqayisə|dlp:DLP|email:Email filter"-->
+        <section id="intro" class="section-card">
+            <h2 class="section-title">{{i:file-lock}} Giriş: Məzmunun Növünə və Mənasına Görə Qoruma</h2>
+<p class="lead">Antivirus faylın <strong>zərərli olub-olmadığına</strong> baxır. <strong>File filter</strong> faylın <strong>növünə</strong>, <strong>DLP</strong> isə faylın/mətnin <strong>tərkibindəki həssas məlumata</strong> baxır. Üçü bir-birini tamamlayır.</p>
+        </section>
+
+        <section id="filefilter" class="section-card">
+            <h2 class="section-title">{{i:file-x}} 1. File Filter</h2>
+<div class="code-block">
+    <pre><code>config file-filter profile
+    edit "FF-STD"
+        config rules
+            edit "BLOCK-EXE"
+                set protocol http ftp smtp
+                set action block
+                set direction incoming
+                set file-type "exe" "msi" "bat"
+            next
+        end
+    next
+end</code></pre>
+    <p class="code-note">File filter faylı <strong>uzantısına görə yox, məzmununə (file signature) görə</strong> tanıyır — <code>virus.txt</code> adlı exe faylı da tutulur. İstiqamət (incoming/outgoing/any) və protokol göstərilə bilər. Şifrəli arxivləri də ayrıca idarə etmək mümkündür.</p>
+</div>
+        </section>
+
+        <section id="compare" class="section-card">
+            <h2 class="section-title">{{i:scale}} 2. AV, File Filter və DLP</h2>
+<div class="table-wrap">
+    <table class="data-table">
+        <thead><tr><th></th><th>Antivirus</th><th>File filter</th><th>DLP</th></tr></thead>
+        <tbody>
+            <tr><td><strong>Nəyə baxır</strong></td><td>Zərərli məzmun (imza/davranış)</td><td>Fayl növü və ölçü</td><td>Həssas məlumat (kart nömrəsi, FIN, sənəd)</td></tr>
+            <tr><td><strong>Nümunə</strong></td><td>EICAR, trojan</td><td>.exe yükləməsini blokla</td><td>Müştəri siyahısını email ilə xaricə göndərmə</td></tr>
+        </tbody>
+    </table>
+</div>
+        </section>
+
+        <section id="dlp" class="section-card">
+            <h2 class="section-title">{{i:shield-check}} 3. DLP (Data Loss Prevention)</h2>
+<div class="feature-grid mb-6">
+    <div class="feature-item">{{i:regex}}<p class="text-neutral-700"><strong>Data pattern:</strong> regex və ya hazır nümunələr (kredit kartı, sosial nömrələr).</p></div>
+    <div class="feature-item">{{i:file-search}}<p class="text-neutral-700"><strong>Fingerprinting:</strong> həssas sənədin "izini" saxlayıb onun nüsxələrini aşkarlamaq.</p></div>
+    <div class="feature-item">{{i:tag}}<p class="text-neutral-700"><strong>Label / watermark:</strong> sənəd etiketlərinə (məs. "Confidential") görə qərar.</p></div>
+    <div class="feature-item">{{i:arrow-up}}<p class="text-neutral-700"><strong>İstiqamət:</strong> əsasən <strong>gedən</strong> trafik (upload, email, web form) üçündür.</p></div>
+</div>
+<div class="note-box">
+    {{i:lightbulb}}
+    <p class="text-neutral-800">DLP-də SSL deep inspection çox vaxt şərtdir — şifrəli trafikin içində məlumat görünməlidir. Əvvəlcə monitor rejimində istifadə edib false positive-ləri azaldın.</p>
+</div>
+        </section>
+
+        <section id="email" class="section-card">
+            <h2 class="section-title">{{i:mail-warning}} 4. Email Filter (Spam)</h2>
+<p class="text-neutral-700 mb-6">FortiGate SMTP/POP3/IMAP trafikində <strong>spam</strong> aşkarlaya bilər: FortiGuard IP və URL reputasiyası, DNS blocklist (RBL), HELO/EHLO yoxlaması, banned word və lokal blocklist.</p>
+<div class="code-block">
+    <pre><code>config emailfilter profile
+    edit "EF-STD"
+        config smtp
+            set action tag
+            set tag-type subject
+            set tag-msg "[SPAM]"
+        end
+    next
+end</code></pre>
+    <p class="code-note">Böyük mühitlərdə e-poçt üçün <strong>FortiMail</strong> (email gateway) daha tam həlldir: karantin, DKIM/SPF/DMARC, şifrələmə və s. FortiGate email filter isə sadə ssenarilər üçündür.</p>
+</div>
+        </section>
+
+<!--END-->

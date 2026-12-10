@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>Konfiqurasiya İdarəetməsi: Backup, Restore və Revision — Fortinet Dərsləri</title>
+    <meta name="description" content="Backup üsulları, şifrəli backup, restore, show və get fərqi, revision, config script və sıfırlama.">
+    <link rel="canonical" href="https://cavadmikayil.github.io/fortinet-dersleri/lessons/nse4-config-backup.html">
+    <meta name="theme-color" content="#0a0a0a">
+    <meta name="author" content="Cavad Mikayil">
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="../assets/favicon-32.png" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Fortinet Dərsləri">
+    <meta property="og:locale" content="az_AZ">
+    <meta property="og:title" content="Konfiqurasiya İdarəetməsi: Backup, Restore və Revision — Fortinet Dərsləri">
+    <meta property="og:description" content="Backup üsulları, şifrəli backup, restore, show və get fərqi, revision, config script və sıfırlama.">
+    <meta property="og:url" content="https://cavadmikayil.github.io/fortinet-dersleri/lessons/nse4-config-backup.html">
+    <meta property="og:image" content="https://cavadmikayil.github.io/fortinet-dersleri/assets/og.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="../assets/fonts.css">
+    <link rel="stylesheet" href="../assets/theme.css">
+    <link rel="stylesheet" href="../assets/lesson.css">
+    <link rel="stylesheet" href="../assets/site.css">
+    <link rel="stylesheet" href="../assets/tailwind.css">
+</head>
+<body class="antialiased">
+
+    <header class="lesson-header" data-site-header>
+        <div class="lesson-header-inner">
+            <div class="lesson-head-title">
+                <a href="../index.html#nse4" class="lesson-back" title="Bütün dərslər"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-left"></use></svg></a>
+                <h1><svg class="icon text-amber-600" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#save"></use></svg> Konfiqurasiya İdarəetməsi: Backup, Restore və Revision</h1>
+                <span class="lesson-badge">NSE 4 · 5-ci dərs</span>
+            </div>
+            <nav class="lesson-nav" aria-label="Dərsin bölmələri">
+                <a href="#intro" class="nav-link">Giriş</a>
+                <a href="#backup" class="nav-link">Backup</a>
+                <a href="#restore" class="nav-link">Restore</a>
+                <a href="#read" class="nav-link">Oxumaq</a>
+                <a href="#safe" class="nav-link">Təhlükəsiz dəyişiklik</a>
+                <a href="#videos" class="nav-link">Video</a>
+                <a href="../quiz.html?t=n05" class="nav-link nav-quiz"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#notebook-pen"></use></svg> Quiz</a>
+                <button class="theme-toggle-btn" aria-label="Tema dəyiş"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#moon"></use></svg></button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 sm:px-6 py-8 max-w-6xl">
+        <section id="intro" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#save"></use></svg> Giriş: Konfiqurasiya Sizin Ən Qiymətli Aktivinizdir</h2>
+<p class="lead">Firewall dəyişikliyindən əvvəl backup almaq — ən sadə və ən çox unudulan qaydadır. Bu dərs backup/restore üsullarını, konfiqurasiyanı oxumağın yollarını və təhlükəsiz dəyişiklik prosesini əhatə edir.</p>
+        </section>
+
+        <section id="backup" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#download"></use></svg> 1. Backup Üsulları</h2>
+<div class="table-wrap mb-6">
+    <table class="data-table">
+        <thead><tr><th>Üsul</th><th>Necə</th><th>Qeyd</th></tr></thead>
+        <tbody>
+            <tr><td><strong>GUI</strong></td><td>Admin menyusu → Configuration → Backup</td><td>Lokal kompüterə və ya USB-yə; parolla şifrələmək mümkündür</td></tr>
+            <tr><td><strong>CLI → server</strong></td><td><code>execute backup config tftp|ftp|sftp ...</code></td><td>Avtomatlaşdırma üçün (skript, cədvəl)</td></tr>
+            <tr><td><strong>USB</strong></td><td><code>execute backup config usb ...</code></td><td>Fiziki girişi olan hallarda</td></tr>
+            <tr><td><strong>Mərkəzi</strong></td><td>FortiManager revision history, FortiGate Cloud</td><td>Dəyişiklik tarixçəsi ilə birlikdə</td></tr>
+        </tbody>
+    </table>
+</div>
+<div class="code-block">
+    <pre><code>execute backup config sftp fgt-hq.conf 10.0.0.60 backup-user &lt;parol&gt;
+execute backup full-config sftp fgt-hq-full.conf 10.0.0.60 backup-user &lt;parol&gt;</code></pre>
+    <p class="code-note"><code>full-config</code> standart dəyərləri də daxil edir. Backup fayllarında parol hash-ları və açarlar var — təhlükəsiz yerdə saxlayın.</p>
+</div>
+        </section>
+
+        <section id="restore" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#upload"></use></svg> 2. Restore</h2>
+<ol class="steps max-w-3xl mx-auto mb-6">
+    <li><p class="text-neutral-700">Eyni (və ya uyğun) FortiOS versiyasında olduğunuzu yoxlayın.</p></li>
+    <li><p class="text-neutral-700">GUI-də Restore və ya <code>execute restore config tftp &lt;fayl&gt; &lt;server&gt;</code>.</p></li>
+    <li><p class="text-neutral-700">FortiGate konfiqurasiyanı yükləyib <strong>yenidən başlayır</strong>.</p></li>
+    <li><p class="text-neutral-700">Yenidən başladıqdan sonra interfeys, route və policy-ləri yoxlayın.</p></li>
+</ol>
+<div class="note-box">
+    <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#triangle-alert"></use></svg>
+    <p class="text-neutral-800">Fərqli model və ya fərqli FortiOS versiyasından olan konfiqurasiyanı restore etmək problem yarada bilər (interfeys adları, silinmiş funksiyalar). Migrasiyada əvvəlcə uyğunluğu yoxlayın.</p>
+</div>
+        </section>
+
+        <section id="read" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#file-search"></use></svg> 3. show, get və Axtarış</h2>
+<div class="table-wrap mb-6">
+    <table class="data-table">
+        <thead><tr><th>Əmr</th><th>Nə göstərir</th></tr></thead>
+        <tbody>
+            <tr><td><code>show</code></td><td>Yalnız <strong>standartdan fərqli</strong> konfiqurasiya</td></tr>
+            <tr><td><code>show full-configuration</code></td><td>Standart dəyərlər daxil olmaqla hər şey</td></tr>
+            <tr><td><code>get</code></td><td>Cari <strong>işləyən</strong> vəziyyət və dəyərlər (mənim üçün effektiv ayarlar)</td></tr>
+            <tr><td><code>show | grep -f &lt;söz&gt;</code></td><td>Sözü ehtiva edən <strong>bütün blokun</strong> (context ilə) göstərilməsi</td></tr>
+        </tbody>
+    </table>
+</div>
+<div class="code-block">
+    <pre><code>show firewall policy | grep -f "10.0.10.20"
+show full-configuration system global | grep timeout</code></pre>
+    <p class="code-note"><code>grep -f</code> tapılan sətrin aid olduğu config blokunu göstərir — "bu IP hansı policy-dədir?" sualına cavab.</p>
+</div>
+        </section>
+
+        <section id="safe" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#shield-check"></use></svg> 4. Təhlükəsiz Dəyişiklik Prosesi</h2>
+<div class="feature-grid mb-6">
+    <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#save"></use></svg><p class="text-neutral-700"><strong>Əvvəl backup,</strong> sonra dəyişiklik. Böyük dəyişikliklərdən əvvəl hər dəfə.</p></div>
+    <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#history"></use></svg><p class="text-neutral-700"><strong>Revision:</strong> <code>revision-backup-on-logout</code> və FortiManager ilə hər dəyişikliyin versiyası saxlanır.</p></div>
+    <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#lock"></use></svg><p class="text-neutral-700"><strong>Şifrəli backup:</strong> <code>private-data-encryption</code> və backup parolu ilə həssas sahələr qorunur.</p></div>
+    <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#rotate-ccw"></use></svg><p class="text-neutral-700"><strong>Geri qayıdış planı:</strong> dəyişikliyi uzaqdan edirsinizsə, əvvəlcədən necə geri qaytaracağınızı bilin (console girişi hazır).</p></div>
+</div>
+<div class="code-block">
+    <pre><code>execute factoryreset
+execute factoryreset-keepvdom</code></pre>
+    <p class="code-note"><code>factoryreset</code> hər şeyi silir. Yalnız lazım olanda və backup-dan sonra istifadə edin.</p>
+</div>
+        </section>
+
+        <section id="videos" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-youtube"></use></svg> Video Dərslər</h2>
+            <p class="lead">Mövzunu praktikada görmək üçün müəllifin YouTube kanalındakı video dərslər (yeni pəncərədə açılır).</p>
+            <div class="video-list">
+                <a class="video-link" href="https://www.youtube.com/watch?v=jVRjBMDYm6w" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-play"></use></svg><span>Fortigate Firewall 18 - CLI üzərindən konfig backup alınması</span><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#external-link"></use></svg></a>
+                <a class="video-link" href="https://www.youtube.com/watch?v=grU_hqaDnok" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-play"></use></svg><span>Fortigate Firewall 19 - Config Backup &amp; Restore olunması, Migrasiya</span><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#external-link"></use></svg></a>
+                <a class="video-link" href="https://www.youtube.com/watch?v=CNE_unwhgV4" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-play"></use></svg><span>Fortigate Firewall 20 - Factory Reset olunmasl, CLI və Reset Button</span><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#external-link"></use></svg></a>
+            </div>
+        </section>
+
+        <section class="section-card lesson-end" data-lesson="lessons/nse4-config-backup.html">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#flag"></use></svg> Dərsi bitirdiniz?</h2>
+            <p class="lead">Dərsi oxumusunuzsa qeyd edin — irəliləyişiniz Ana Səhifədə görünür. Sonra 6 sualdan ibarət testlə özünüzü yoxlayın.</p>
+            <div class="lesson-end-actions">
+                <button type="button" class="done-btn" data-href="lessons/nse4-config-backup.html" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-dot"></use></svg> <span>Oxudum</span></button>
+                <a class="btn-primary" href="../quiz.html?t=n05"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#notebook-pen"></use></svg> Mövzu testi</a>
+            </div>
+            <nav class="pager" aria-label="Dərslər arasında keçid"><a class="pager-link" href="nse4-admin-access.html"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-left"></use></svg> <span><small>Əvvəlki dərs</small>Admin Hesabları, Profillər və İdarəetmə Girişi</span></a><a class="pager-link next" href="nse4-firmware-upgrade.html"><span><small>Növbəti dərs</small>Firmware Yeniləmə: Upgrade Path və Bərpa</span> <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-right"></use></svg></a></nav>
+        </section>
+    </main>
+
+    <footer class="brand-footer">
+        <div class="brand-footer-inner">
+            <div class="brand-footer-top">
+                <div>
+                    <a href="../index.html" class="brand-footer-name"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#shield-check"></use></svg> Fortinet Dərsləri</a>
+                    <p class="brand-footer-tagline">Cavad Mikayil — IT Director, IT Instructor, Network Security Engineer · PCNSA · FCP · Security+ · 2xCCNA</p>
+                </div>
+                <nav class="brand-footer-links" aria-label="Footer keçidləri">
+                    <a href="../index.html">Ana Səhifə</a>
+                    <a href="../quiz.html">Quiz</a>
+                    <a href="../cli.html">CLI Arayışı</a>
+                    <a href="https://portal.cavadmikayil.com/" target="_blank" rel="noopener">Təlim Portalı</a>
+                </nav>
+            </div>
+            <div class="brand-footer-social-wrap">
+                <div class="brand-footer-social" aria-label="Sosial şəbəkələr">
+                    <a href="https://youtube.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="YouTube kanalı" aria-label="YouTube kanalı"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-youtube"></use></svg></a>
+                    <a href="https://az.linkedin.com/in/cavad-mikayil-0a8153212" target="_blank" rel="noopener noreferrer" title="LinkedIn" aria-label="LinkedIn"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-linkedin-in"></use></svg></a>
+                    <a href="https://instagram.com/cavadmikayil.com_" target="_blank" rel="noopener noreferrer" title="Instagram" aria-label="Instagram"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-instagram"></use></svg></a>
+                    <a href="https://t.me/cavadmikayil" target="_blank" rel="noopener noreferrer" title="Telegram" aria-label="Telegram"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-telegram"></use></svg></a>
+                    <a href="https://tiktok.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="TikTok" aria-label="TikTok"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-tiktok"></use></svg></a>
+                    <a href="https://cavadmikayil.com" target="_blank" rel="noopener noreferrer" title="Blog sayt" aria-label="Blog sayt"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#globe"></use></svg></a>
+                    <a href="mailto:info@cavadmikayil.com" title="Email" aria-label="Email"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#mail"></use></svg></a>
+                </div>
+            </div>
+            <p class="brand-footer-disclaimer">Fortinet, FortiGate, FortiManager, FortiAnalyzer və digər məhsul adları Fortinet, Inc. şirkətinin ticarət nişanlarıdır. Bu sayt müstəqil təhsil resursudur və Fortinet ilə rəsmi əlaqəsi yoxdur.</p>
+            <p class="brand-footer-copy">&copy; 2026 <strong>Cavad Mikayil</strong>. Bütün hüquqlar qorunur.</p>
+        </div>
+    </footer>
+
+    <script src="../assets/lesson.js"></script>
+    <script src="../assets/theme.js"></script>
+</body>
+</html>

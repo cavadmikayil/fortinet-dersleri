@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>Central NAT: Mərkəzi SNAT və DNAT — Fortinet Dərsləri</title>
+    <meta name="description" content="Central NAT-ın aktivləşdirilməsi, central-snat-map sırası, DNAT &amp; Virtual IPs, policy NAT ilə fərq.">
+    <link rel="canonical" href="https://cavadmikayil.github.io/fortinet-dersleri/lessons/nse4-central-nat.html">
+    <meta name="theme-color" content="#0a0a0a">
+    <meta name="author" content="Cavad Mikayil">
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="../assets/favicon-32.png" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Fortinet Dərsləri">
+    <meta property="og:locale" content="az_AZ">
+    <meta property="og:title" content="Central NAT: Mərkəzi SNAT və DNAT — Fortinet Dərsləri">
+    <meta property="og:description" content="Central NAT-ın aktivləşdirilməsi, central-snat-map sırası, DNAT &amp; Virtual IPs, policy NAT ilə fərq.">
+    <meta property="og:url" content="https://cavadmikayil.github.io/fortinet-dersleri/lessons/nse4-central-nat.html">
+    <meta property="og:image" content="https://cavadmikayil.github.io/fortinet-dersleri/assets/og.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="../assets/fonts.css">
+    <link rel="stylesheet" href="../assets/theme.css">
+    <link rel="stylesheet" href="../assets/lesson.css">
+    <link rel="stylesheet" href="../assets/site.css">
+    <link rel="stylesheet" href="../assets/tailwind.css">
+</head>
+<body class="antialiased">
+
+    <header class="lesson-header" data-site-header>
+        <div class="lesson-header-inner">
+            <div class="lesson-head-title">
+                <a href="../index.html#nse4" class="lesson-back" title="Bütün dərslər"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-left"></use></svg></a>
+                <h1><svg class="icon text-amber-600" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#shuffle"></use></svg> Central NAT: Mərkəzi SNAT və DNAT</h1>
+                <span class="lesson-badge">NSE 4 · 19-ci dərs</span>
+            </div>
+            <nav class="lesson-nav" aria-label="Dərsin bölmələri">
+                <a href="#intro" class="nav-link">Giriş</a>
+                <a href="#enable" class="nav-link">Aktivləşdirmə</a>
+                <a href="#snat" class="nav-link">SNAT qaydaları</a>
+                <a href="#dnat" class="nav-link">DNAT</a>
+                <a href="#compare" class="nav-link">Müqayisə</a>
+                <a href="../quiz.html?t=n19" class="nav-link nav-quiz"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#notebook-pen"></use></svg> Quiz</a>
+                <button class="theme-toggle-btn" aria-label="Tema dəyiş"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#moon"></use></svg></button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 sm:px-6 py-8 max-w-6xl">
+        <section id="intro" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#shuffle"></use></svg> Giriş: NAT Qaydaları Bir Yerdə</h2>
+<p class="lead">Defolt rejimdə NAT hər firewall policy-nin içindədir ("NAT" düyməsi). <strong>Central NAT</strong> rejimində isə SNAT policy-dən ayrılır və öz qayda cədvəlində — <strong>SNAT policy</strong>-lərdə — idarə olunur. Böyük mühitlərdə və çoxlu NAT variantı olanda bu daha oxunaqlıdır.</p>
+        </section>
+
+        <section id="enable" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#toggle-right"></use></svg> 1. Aktivləşdirmək</h2>
+<div class="code-block">
+    <pre><code>config system settings
+    set central-nat enable
+end</code></pre>
+    <p class="code-note">Aktiv edildikdən sonra policy-lərdə NAT seçimi görünməz olur; SNAT yalnız Central SNAT qaydalarından gəlir. GUI-də əvvəlcə "System → Feature Visibility"-də Central SNAT açılmalı ola bilər.</p>
+</div>
+<div class="note-box">
+    <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#triangle-alert"></use></svg>
+    <p class="text-neutral-800">Rejim dəyişəndə mövcud policy NAT ayarlarının davranışı dəyişir. Dəyişiklikdən əvvəl backup alın və NAT-ı test edin.</p>
+</div>
+        </section>
+
+        <section id="snat" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#list-ordered"></use></svg> 2. Central SNAT Qaydaları</h2>
+<div class="code-block">
+    <pre><code>config firewall central-snat-map
+    edit 1
+        set status enable
+        set orig-addr "LAN-NET"
+        set srcintf "lan"
+        set dst-addr "all"
+        set dstintf "wan1"
+        set nat enable
+        set nat-ippool "POOL-INTERNET"
+        set protocol 0
+    next
+end</code></pre>
+    <p class="code-note">Qaydalar <strong>yuxarıdan aşağı</strong> yoxlanılır, ilk uyğun gələn tətbiq olunur. <code>protocol 0</code> — istənilən protokol. Uyğun qayda yoxdursa NAT edilmir.</p>
+</div>
+<div class="feature-grid">
+    <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#list-checks"></use></svg><p class="text-neutral-700"><strong>Meyarlar:</strong> mənbə interfeys/ünvan, təyinat interfeys/ünvan, protokol və port.</p></div>
+    <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#boxes"></use></svg><p class="text-neutral-700"><strong>NAT növü:</strong> çıxış interfeysi IP-si və ya IP pool.</p></div>
+    <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#eye"></use></svg><p class="text-neutral-700"><strong>Firewall policy NAT bilməz:</strong> policy yalnız "icazə ver/blokla" qərarını verir.</p></div>
+</div>
+        </section>
+
+        <section id="dnat" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-down-to-line"></use></svg> 3. DNAT &amp; Virtual IPs</h2>
+<p class="text-neutral-700">Central NAT-da VIP-lər "DNAT &amp; Virtual IPs" bölməsində idarə olunur və policy-lərdə destination kimi yenə istifadə edilir. DNAT məntiqi dəyişmir — dəyişən yalnız SNAT-ın harada konfiqurasiya edilməsidir.</p>
+        </section>
+
+        <section id="compare" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#scale"></use></svg> 4. Policy NAT və Central NAT</h2>
+<div class="table-wrap">
+    <table class="data-table">
+        <thead><tr><th></th><th>Policy NAT (defolt)</th><th>Central NAT</th></tr></thead>
+        <tbody>
+            <tr><td><strong>SNAT harada</strong></td><td>Hər policy-nin içində</td><td>Ayrıca SNAT qayda cədvəlində</td></tr>
+            <tr><td><strong>Üstünlük</strong></td><td>Sadə, policy-yə bağlı</td><td>Mərkəzi nəzarət, çox NAT variantı, port aralığı nəzarəti</td></tr>
+            <tr><td><strong>Debug</strong></td><td>Policy-nin ID-si ilə</td><td>Həm policy, həm SNAT qaydası yoxlanılır</td></tr>
+        </tbody>
+    </table>
+</div>
+        </section>
+
+
+        <section class="section-card lesson-end" data-lesson="lessons/nse4-central-nat.html">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#flag"></use></svg> Dərsi bitirdiniz?</h2>
+            <p class="lead">Dərsi oxumusunuzsa qeyd edin — irəliləyişiniz Ana Səhifədə görünür. Sonra 6 sualdan ibarət testlə özünüzü yoxlayın.</p>
+            <div class="lesson-end-actions">
+                <button type="button" class="done-btn" data-href="lessons/nse4-central-nat.html" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-dot"></use></svg> <span>Oxudum</span></button>
+                <a class="btn-primary" href="../quiz.html?t=n19"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#notebook-pen"></use></svg> Mövzu testi</a>
+            </div>
+            <nav class="pager" aria-label="Dərslər arasında keçid"><a class="pager-link" href="nse4-dnat-vip.html"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-left"></use></svg> <span><small>Əvvəlki dərs</small>DNAT: Virtual IP və Port Forwarding</span></a><a class="pager-link next" href="nse4-session-table.html"><span><small>Növbəti dərs</small>Sessiya Cədvəli, Timeout və Asimmetrik Trafik</span> <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-right"></use></svg></a></nav>
+        </section>
+    </main>
+
+    <footer class="brand-footer">
+        <div class="brand-footer-inner">
+            <div class="brand-footer-top">
+                <div>
+                    <a href="../index.html" class="brand-footer-name"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#shield-check"></use></svg> Fortinet Dərsləri</a>
+                    <p class="brand-footer-tagline">Cavad Mikayil — IT Director, IT Instructor, Network Security Engineer · PCNSA · FCP · Security+ · 2xCCNA</p>
+                </div>
+                <nav class="brand-footer-links" aria-label="Footer keçidləri">
+                    <a href="../index.html">Ana Səhifə</a>
+                    <a href="../quiz.html">Quiz</a>
+                    <a href="../cli.html">CLI Arayışı</a>
+                    <a href="https://portal.cavadmikayil.com/" target="_blank" rel="noopener">Təlim Portalı</a>
+                </nav>
+            </div>
+            <div class="brand-footer-social-wrap">
+                <div class="brand-footer-social" aria-label="Sosial şəbəkələr">
+                    <a href="https://youtube.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="YouTube kanalı" aria-label="YouTube kanalı"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-youtube"></use></svg></a>
+                    <a href="https://az.linkedin.com/in/cavad-mikayil-0a8153212" target="_blank" rel="noopener noreferrer" title="LinkedIn" aria-label="LinkedIn"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-linkedin-in"></use></svg></a>
+                    <a href="https://instagram.com/cavadmikayil.com_" target="_blank" rel="noopener noreferrer" title="Instagram" aria-label="Instagram"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-instagram"></use></svg></a>
+                    <a href="https://t.me/cavadmikayil" target="_blank" rel="noopener noreferrer" title="Telegram" aria-label="Telegram"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-telegram"></use></svg></a>
+                    <a href="https://tiktok.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="TikTok" aria-label="TikTok"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-tiktok"></use></svg></a>
+                    <a href="https://cavadmikayil.com" target="_blank" rel="noopener noreferrer" title="Blog sayt" aria-label="Blog sayt"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#globe"></use></svg></a>
+                    <a href="mailto:info@cavadmikayil.com" title="Email" aria-label="Email"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#mail"></use></svg></a>
+                </div>
+            </div>
+            <p class="brand-footer-disclaimer">Fortinet, FortiGate, FortiManager, FortiAnalyzer və digər məhsul adları Fortinet, Inc. şirkətinin ticarət nişanlarıdır. Bu sayt müstəqil təhsil resursudur və Fortinet ilə rəsmi əlaqəsi yoxdur.</p>
+            <p class="brand-footer-copy">&copy; 2026 <strong>Cavad Mikayil</strong>. Bütün hüquqlar qorunur.</p>
+        </div>
+    </footer>
+
+    <script src="../assets/lesson.js"></script>
+    <script src="../assets/theme.js"></script>
+</body>
+</html>

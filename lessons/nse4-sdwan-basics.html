@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>SD-WAN: Member, Zone və Policy — Fortinet Dərsləri</title>
+    <meta name="description" content="SD-WAN-ın məqsədi, member və zone, SD-WAN interfeysi üzərindən default route və policy, implicit rule və yoxlama.">
+    <link rel="canonical" href="https://cavadmikayil.github.io/fortinet-dersleri/lessons/nse4-sdwan-basics.html">
+    <meta name="theme-color" content="#0a0a0a">
+    <meta name="author" content="Cavad Mikayil">
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="../assets/favicon-32.png" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Fortinet Dərsləri">
+    <meta property="og:locale" content="az_AZ">
+    <meta property="og:title" content="SD-WAN: Member, Zone və Policy — Fortinet Dərsləri">
+    <meta property="og:description" content="SD-WAN-ın məqsədi, member və zone, SD-WAN interfeysi üzərindən default route və policy, implicit rule və yoxlama.">
+    <meta property="og:url" content="https://cavadmikayil.github.io/fortinet-dersleri/lessons/nse4-sdwan-basics.html">
+    <meta property="og:image" content="https://cavadmikayil.github.io/fortinet-dersleri/assets/og.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="../assets/fonts.css">
+    <link rel="stylesheet" href="../assets/theme.css">
+    <link rel="stylesheet" href="../assets/lesson.css">
+    <link rel="stylesheet" href="../assets/site.css">
+    <link rel="stylesheet" href="../assets/tailwind.css">
+</head>
+<body class="antialiased">
+
+    <header class="lesson-header" data-site-header>
+        <div class="lesson-header-inner">
+            <div class="lesson-head-title">
+                <a href="../index.html#nse4" class="lesson-back" title="Bütün dərslər"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-left"></use></svg></a>
+                <h1><svg class="icon text-amber-600" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#waypoints"></use></svg> SD-WAN: Member, Zone və Policy</h1>
+                <span class="lesson-badge">NSE 4 · 28-ci dərs</span>
+            </div>
+            <nav class="lesson-nav" aria-label="Dərsin bölmələri">
+                <a href="#intro" class="nav-link">Giriş</a>
+                <a href="#why" class="nav-link">Niyə</a>
+                <a href="#members" class="nav-link">Member və zone</a>
+                <a href="#policy" class="nav-link">Route və policy</a>
+                <a href="#implicit" class="nav-link">Implicit rule</a>
+                <a href="#verify" class="nav-link">Yoxlama</a>
+                <a href="#videos" class="nav-link">Video</a>
+                <a href="../quiz.html?t=n28" class="nav-link nav-quiz"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#notebook-pen"></use></svg> Quiz</a>
+                <button class="theme-toggle-btn" aria-label="Tema dəyiş"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#moon"></use></svg></button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 sm:px-6 py-8 max-w-6xl">
+        <section id="intro" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#waypoints"></use></svg> Giriş: Bir Neçə WAN, Bir Məntiqi İnterfeys</h2>
+<p class="lead"><strong>SD-WAN</strong> bir neçə WAN linkini (ISP1, ISP2, LTE, MPLS, VPN tunel) bir məntiqi interfeysdə birləşdirir və trafiki keyfiyyətə, qiymətə və tətbiqə görə linklər arasında bölür. Bu dərs əsas strukturu — <strong>member</strong> və <strong>zone</strong>-u izah edir.</p>
+        </section>
+
+        <section id="why" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#target"></use></svg> 1. SD-WAN Nə Verir?</h2>
+<div class="card-grid">
+    <div class="info-card accent"><h3><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#shield-check"></use></svg> Ehtiyat</h3><p class="text-neutral-700">Link düşəndə trafik avtomatik digər linkə keçir.</p></div>
+    <div class="info-card"><h3><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#gauge"></use></svg> Keyfiyyət</h3><p class="text-neutral-700">Gecikmə, jitter və paket itkisinə görə ən yaxşı link seçilir.</p></div>
+    <div class="info-card dark"><h3><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#route"></use></svg> Tətbiq əsaslı yönləndirmə</h3><p>Məsələn Teams ən sürətli linkdən, yükləmələr ucuz linkdən gedir.</p></div>
+</div>
+        </section>
+
+        <section id="members" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#layers"></use></svg> 2. Member və Zone</h2>
+<div class="code-block">
+    <pre><code>config system sdwan
+    set status enable
+    config zone
+        edit "virtual-wan-link"
+        next
+        edit "OVERLAY"
+        next
+    end
+    config members
+        edit 1
+            set interface "wan1"
+            set zone "virtual-wan-link"
+            set gateway 203.0.113.1
+        next
+        edit 2
+            set interface "wan2"
+            set zone "virtual-wan-link"
+            set gateway 198.51.100.1
+            set cost 10
+        next
+    end
+end</code></pre>
+    <p class="code-note"><strong>Member</strong> — SD-WAN-a daxil edilən interfeysdir (fiziki, VLAN, IPsec tunel). <strong>Zone</strong> — member-ləri qruplaşdırır; policy və route-larda zone istifadə olunur. Eyni interfeys eyni anda SD-WAN member-i və policy-də ayrıca interfeys ola bilməz.</p>
+</div>
+<div class="note-box">
+    <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#triangle-alert"></use></svg>
+    <p class="text-neutral-800">Interfeysi SD-WAN-a əlavə etməzdən əvvəl <strong>həmin interfeysə istinad edən</strong> policy, route və s. silinməlidir; sonra onların yerinə SD-WAN zone-u yazılır.</p>
+</div>
+        </section>
+
+        <section id="policy" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brick-wall"></use></svg> 3. Route və Firewall Policy</h2>
+<div class="code-block">
+    <pre><code>config router static
+    edit 1
+        set dst 0.0.0.0 0.0.0.0
+        set sdwan-zone "virtual-wan-link"
+    next
+end
+
+config firewall policy
+    edit 10
+        set srcintf "lan"
+        set dstintf "virtual-wan-link"
+        set srcaddr "LAN-NET"
+        set dstaddr "all"
+        set action accept
+        set schedule "always"
+        set service "ALL"
+        set nat enable
+    next
+end</code></pre>
+    <p class="code-note">Default route SD-WAN zone üzərindən yazılır; firewall policy-də çıxış interfeysi olaraq <strong>zone</strong> seçilir. Beləliklə, link əlavə/silmək policy-ləri dəyişmir.</p>
+</div>
+        </section>
+
+        <section id="implicit" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#workflow"></use></svg> 4. Qayda Yoxdursa Nə Baş Verir?</h2>
+<p class="text-neutral-700">Trafik heç bir SD-WAN rule-a uyğun gəlməsə, <strong>implicit rule</strong> tətbiq olunur: adi routing cədvəli və yük bölgüsü (defolt olaraq mənbə IP-yə əsaslanan) işləyir. Rule-ları yazdıqca isə trafik həmin rule-lara görə seçilir.</p>
+        </section>
+
+        <section id="verify" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#search-check"></use></svg> 5. Yoxlama</h2>
+<div class="code-block">
+    <pre><code>diagnose sys sdwan member
+diagnose sys sdwan health-check
+diagnose sys sdwan service</code></pre>
+    <p class="code-note">GUI-də Network → SD-WAN → Monitor: member-lərin vəziyyəti, sürət və yük.</p>
+</div>
+        </section>
+
+        <section id="videos" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-youtube"></use></svg> Video Dərslər</h2>
+            <p class="lead">Mövzunu praktikada görmək üçün müəllifin YouTube kanalındakı video dərslər (yeni pəncərədə açılır).</p>
+            <div class="video-list">
+                <a class="video-link" href="https://www.youtube.com/watch?v=0jMH1XinVxA" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-play"></use></svg><span>Fortigate Firewall 24 - SD-WAN ilə fasiləsiz internet, yüklərin paylanması</span><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#external-link"></use></svg></a>
+            </div>
+        </section>
+
+        <section class="section-card lesson-end" data-lesson="lessons/nse4-sdwan-basics.html">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#flag"></use></svg> Dərsi bitirdiniz?</h2>
+            <p class="lead">Dərsi oxumusunuzsa qeyd edin — irəliləyişiniz Ana Səhifədə görünür. Sonra 6 sualdan ibarət testlə özünüzü yoxlayın.</p>
+            <div class="lesson-end-actions">
+                <button type="button" class="done-btn" data-href="lessons/nse4-sdwan-basics.html" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-dot"></use></svg> <span>Oxudum</span></button>
+                <a class="btn-primary" href="../quiz.html?t=n28"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#notebook-pen"></use></svg> Mövzu testi</a>
+            </div>
+            <nav class="pager" aria-label="Dərslər arasında keçid"><a class="pager-link" href="nse4-link-monitor.html"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-left"></use></svg> <span><small>Əvvəlki dərs</small>Link Monitor və WAN Failover</span></a><a class="pager-link next" href="nse4-sdwan-sla-rules.html"><span><small>Növbəti dərs</small>SD-WAN: Health Check, SLA və Rule Strategiyaları</span> <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-right"></use></svg></a></nav>
+        </section>
+    </main>
+
+    <footer class="brand-footer">
+        <div class="brand-footer-inner">
+            <div class="brand-footer-top">
+                <div>
+                    <a href="../index.html" class="brand-footer-name"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#shield-check"></use></svg> Fortinet Dərsləri</a>
+                    <p class="brand-footer-tagline">Cavad Mikayil — IT Director, IT Instructor, Network Security Engineer · PCNSA · FCP · Security+ · 2xCCNA</p>
+                </div>
+                <nav class="brand-footer-links" aria-label="Footer keçidləri">
+                    <a href="../index.html">Ana Səhifə</a>
+                    <a href="../quiz.html">Quiz</a>
+                    <a href="../cli.html">CLI Arayışı</a>
+                    <a href="https://portal.cavadmikayil.com/" target="_blank" rel="noopener">Təlim Portalı</a>
+                </nav>
+            </div>
+            <div class="brand-footer-social-wrap">
+                <div class="brand-footer-social" aria-label="Sosial şəbəkələr">
+                    <a href="https://youtube.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="YouTube kanalı" aria-label="YouTube kanalı"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-youtube"></use></svg></a>
+                    <a href="https://az.linkedin.com/in/cavad-mikayil-0a8153212" target="_blank" rel="noopener noreferrer" title="LinkedIn" aria-label="LinkedIn"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-linkedin-in"></use></svg></a>
+                    <a href="https://instagram.com/cavadmikayil.com_" target="_blank" rel="noopener noreferrer" title="Instagram" aria-label="Instagram"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-instagram"></use></svg></a>
+                    <a href="https://t.me/cavadmikayil" target="_blank" rel="noopener noreferrer" title="Telegram" aria-label="Telegram"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-telegram"></use></svg></a>
+                    <a href="https://tiktok.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="TikTok" aria-label="TikTok"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-tiktok"></use></svg></a>
+                    <a href="https://cavadmikayil.com" target="_blank" rel="noopener noreferrer" title="Blog sayt" aria-label="Blog sayt"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#globe"></use></svg></a>
+                    <a href="mailto:info@cavadmikayil.com" title="Email" aria-label="Email"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#mail"></use></svg></a>
+                </div>
+            </div>
+            <p class="brand-footer-disclaimer">Fortinet, FortiGate, FortiManager, FortiAnalyzer və digər məhsul adları Fortinet, Inc. şirkətinin ticarət nişanlarıdır. Bu sayt müstəqil təhsil resursudur və Fortinet ilə rəsmi əlaqəsi yoxdur.</p>
+            <p class="brand-footer-copy">&copy; 2026 <strong>Cavad Mikayil</strong>. Bütün hüquqlar qorunur.</p>
+        </div>
+    </footer>
+
+    <script src="../assets/lesson.js"></script>
+    <script src="../assets/theme.js"></script>
+</body>
+</html>

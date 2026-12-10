@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>VDOM: Virtual Domain-lər və Inter-VDOM Link — Fortinet Dərsləri</title>
+    <meta name="description" content="VDOM rejimləri, root VDOM, global və VDOM səviyyəsi, inter-VDOM link, admin hüquqları və resurs limitləri.">
+    <link rel="canonical" href="https://cavadmikayil.github.io/fortinet-dersleri/lessons/nse4-vdom.html">
+    <meta name="theme-color" content="#0a0a0a">
+    <meta name="author" content="Cavad Mikayil">
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="../assets/favicon-32.png" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Fortinet Dərsləri">
+    <meta property="og:locale" content="az_AZ">
+    <meta property="og:title" content="VDOM: Virtual Domain-lər və Inter-VDOM Link — Fortinet Dərsləri">
+    <meta property="og:description" content="VDOM rejimləri, root VDOM, global və VDOM səviyyəsi, inter-VDOM link, admin hüquqları və resurs limitləri.">
+    <meta property="og:url" content="https://cavadmikayil.github.io/fortinet-dersleri/lessons/nse4-vdom.html">
+    <meta property="og:image" content="https://cavadmikayil.github.io/fortinet-dersleri/assets/og.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="../assets/fonts.css">
+    <link rel="stylesheet" href="../assets/theme.css">
+    <link rel="stylesheet" href="../assets/lesson.css">
+    <link rel="stylesheet" href="../assets/site.css">
+    <link rel="stylesheet" href="../assets/tailwind.css">
+</head>
+<body class="antialiased">
+
+    <header class="lesson-header" data-site-header>
+        <div class="lesson-header-inner">
+            <div class="lesson-head-title">
+                <a href="../index.html#nse4" class="lesson-back" title="Bütün dərslər"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-left"></use></svg></a>
+                <h1><svg class="icon text-amber-600" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#layers-2"></use></svg> VDOM: Virtual Domain-lər və Inter-VDOM Link</h1>
+                <span class="lesson-badge">NSE 4 · 12-ci dərs</span>
+            </div>
+            <nav class="lesson-nav" aria-label="Dərsin bölmələri">
+                <a href="#intro" class="nav-link">Giriş</a>
+                <a href="#modes" class="nav-link">Rejimlər</a>
+                <a href="#scope" class="nav-link">Global və VDOM</a>
+                <a href="#link" class="nav-link">Inter-VDOM link</a>
+                <a href="#admin" class="nav-link">Admin və limit</a>
+                <a href="../quiz.html?t=n12" class="nav-link nav-quiz"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#notebook-pen"></use></svg> Quiz</a>
+                <button class="theme-toggle-btn" aria-label="Tema dəyiş"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#moon"></use></svg></button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 sm:px-6 py-8 max-w-6xl">
+        <section id="intro" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#layers-2"></use></svg> Giriş: Bir Cihaz, Bir Neçə Virtual Firewall</h2>
+<p class="lead"><strong>VDOM</strong> bir fiziki FortiGate-i bir neçə müstəqil virtual firewall-a bölür: hər VDOM-un öz interfeysləri, policy-ləri, routing cədvəli, VPN-i və istifadəçiləri olur. MSSP-lər müştərilər üçün, böyük şirkətlər isə departamentləri ayırmaq üçün istifadə edir.</p>
+        </section>
+
+        <section id="modes" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#toggle-right"></use></svg> 1. VDOM Rejimləri</h2>
+<div class="table-wrap mb-6">
+    <table class="data-table">
+        <thead><tr><th>Rejim</th><th>Mənası</th></tr></thead>
+        <tbody>
+            <tr><td><strong>No VDOM</strong></td><td>Defolt: bütün konfiqurasiya tək (root) VDOM-dadır</td></tr>
+            <tr><td><strong>Split-task VDOM</strong></td><td>Yalnız idarəetmə (FG-traffic ayrıca root) — az istifadə olunur</td></tr>
+            <tr><td><strong>Multi VDOM</strong></td><td>Bir neçə traffic VDOM yaratmaq mümkündür</td></tr>
+        </tbody>
+    </table>
+</div>
+<div class="code-block">
+    <pre><code>config system global
+    set vdom-mode multi-vdom
+end
+
+config vdom
+    edit "CUSTOMER-A"
+    next
+end</code></pre>
+    <p class="code-note">Rejimi dəyişəndə FortiGate sizi çıxarır; yenidən daxil olub global və VDOM konfiqurasiyası arasında keçməyi öyrənmək lazımdır.</p>
+</div>
+        </section>
+
+        <section id="scope" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#layers"></use></svg> 2. Global Nə, VDOM Nədir?</h2>
+<div class="table-wrap mb-6">
+    <table class="data-table">
+        <thead><tr><th>Global (bütün cihaz)</th><th>VDOM (hər biri üçün ayrıca)</th></tr></thead>
+        <tbody>
+            <tr><td>Firmware, HA, FortiGuard, sistem vaxtı, super_admin hesabları</td><td>Firewall policy və obyektlər</td></tr>
+            <tr><td>Fiziki interfeys təyinatı (hansı VDOM-a aid olduğu)</td><td>Routing (static, OSPF, BGP)</td></tr>
+            <tr><td>VDOM resurs limitləri</td><td>VPN, istifadəçilər və qruplar, security profile-lar</td></tr>
+        </tbody>
+    </table>
+</div>
+<div class="code-block">
+    <pre><code>config global
+    config system interface
+        edit "port4"
+            set vdom "CUSTOMER-A"
+        next
+    end
+end</code></pre>
+    <p class="code-note">CLI-da <code>config global</code> və <code>config vdom → edit &lt;ad&gt;</code> arasında keçid edilir. Interfeys yalnız bir VDOM-a aiddir.</p>
+</div>
+        </section>
+
+        <section id="link" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#link-2"></use></svg> 3. Inter-VDOM Link</h2>
+<p class="text-neutral-700 mb-6">VDOM-lar bir-birindən izolədir. Aralarında trafik lazım olanda <strong>inter-VDOM link</strong> (virtual interfeys cütü) yaradılır; hər ucu bir VDOM-a verilir və orada adi interfeys kimi policy və route ilə istifadə olunur.</p>
+<div class="code-block">
+    <pre><code>config global
+    config system vdom-link
+        edit "vlink1"
+        next
+    end
+
+    config system interface
+        edit "vlink10"
+            set vdom "root"
+        next
+        edit "vlink11"
+            set vdom "CUSTOMER-A"
+        next
+    end
+end</code></pre>
+    <p class="code-note">Link yaradılanda <code>vlink10</code> və <code>vlink11</code> interfeysləri avtomatik əmələ gəlir. NP aparatı olan modellərdə daha sürətli NPU-vlink növündən də istifadə etmək olar.</p>
+</div>
+        </section>
+
+        <section id="admin" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#user-lock"></use></svg> 4. Admin Hüquqları və Resurs Limitləri</h2>
+<div class="feature-grid">
+    <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#user-lock"></use></svg><p class="text-neutral-700"><strong>VDOM admin:</strong> adminə yalnız müəyyən VDOM-lar verilir; o, başqa VDOM-u və global ayarları görmür.</p></div>
+    <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#crown"></use></svg><p class="text-neutral-700"><strong>super_admin:</strong> bütün VDOM və global ayarlara çıxış.</p></div>
+    <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#gauge"></use></svg><p class="text-neutral-700"><strong>Resurs limitləri:</strong> hər VDOM üçün maksimum sessiya, policy, istifadəçi sayı və s. (<code>config system vdom-property</code>).</p></div>
+    <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#ticket"></use></svg><p class="text-neutral-700"><strong>Lisenziya:</strong> bir çox modeldə bir neçə (məs. 10) VDOM lisenziyasız gəlir; daha çoxu üçün lisenziya alınır.</p></div>
+</div>
+        </section>
+
+
+        <section class="section-card lesson-end" data-lesson="lessons/nse4-vdom.html">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#flag"></use></svg> Dərsi bitirdiniz?</h2>
+            <p class="lead">Dərsi oxumusunuzsa qeyd edin — irəliləyişiniz Ana Səhifədə görünür. Sonra 6 sualdan ibarət testlə özünüzü yoxlayın.</p>
+            <div class="lesson-end-actions">
+                <button type="button" class="done-btn" data-href="lessons/nse4-vdom.html" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-dot"></use></svg> <span>Oxudum</span></button>
+                <a class="btn-primary" href="../quiz.html?t=n12"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#notebook-pen"></use></svg> Mövzu testi</a>
+            </div>
+            <nav class="pager" aria-label="Dərslər arasında keçid"><a class="pager-link" href="nse4-zones-vwp.html"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-left"></use></svg> <span><small>Əvvəlki dərs</small>Zonalar, Virtual Wire Pair və Transparent Mode</span></a><a class="pager-link next" href="nse4-policy-lookup.html"><span><small>Növbəti dərs</small>Firewall Policy: Uyğunlaşma və Sıra</span> <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-right"></use></svg></a></nav>
+        </section>
+    </main>
+
+    <footer class="brand-footer">
+        <div class="brand-footer-inner">
+            <div class="brand-footer-top">
+                <div>
+                    <a href="../index.html" class="brand-footer-name"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#shield-check"></use></svg> Fortinet Dərsləri</a>
+                    <p class="brand-footer-tagline">Cavad Mikayil — IT Director, IT Instructor, Network Security Engineer · PCNSA · FCP · Security+ · 2xCCNA</p>
+                </div>
+                <nav class="brand-footer-links" aria-label="Footer keçidləri">
+                    <a href="../index.html">Ana Səhifə</a>
+                    <a href="../quiz.html">Quiz</a>
+                    <a href="../cli.html">CLI Arayışı</a>
+                    <a href="https://portal.cavadmikayil.com/" target="_blank" rel="noopener">Təlim Portalı</a>
+                </nav>
+            </div>
+            <div class="brand-footer-social-wrap">
+                <div class="brand-footer-social" aria-label="Sosial şəbəkələr">
+                    <a href="https://youtube.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="YouTube kanalı" aria-label="YouTube kanalı"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-youtube"></use></svg></a>
+                    <a href="https://az.linkedin.com/in/cavad-mikayil-0a8153212" target="_blank" rel="noopener noreferrer" title="LinkedIn" aria-label="LinkedIn"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-linkedin-in"></use></svg></a>
+                    <a href="https://instagram.com/cavadmikayil.com_" target="_blank" rel="noopener noreferrer" title="Instagram" aria-label="Instagram"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-instagram"></use></svg></a>
+                    <a href="https://t.me/cavadmikayil" target="_blank" rel="noopener noreferrer" title="Telegram" aria-label="Telegram"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-telegram"></use></svg></a>
+                    <a href="https://tiktok.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="TikTok" aria-label="TikTok"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-tiktok"></use></svg></a>
+                    <a href="https://cavadmikayil.com" target="_blank" rel="noopener noreferrer" title="Blog sayt" aria-label="Blog sayt"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#globe"></use></svg></a>
+                    <a href="mailto:info@cavadmikayil.com" title="Email" aria-label="Email"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#mail"></use></svg></a>
+                </div>
+            </div>
+            <p class="brand-footer-disclaimer">Fortinet, FortiGate, FortiManager, FortiAnalyzer və digər məhsul adları Fortinet, Inc. şirkətinin ticarət nişanlarıdır. Bu sayt müstəqil təhsil resursudur və Fortinet ilə rəsmi əlaqəsi yoxdur.</p>
+            <p class="brand-footer-copy">&copy; 2026 <strong>Cavad Mikayil</strong>. Bütün hüquqlar qorunur.</p>
+        </div>
+    </footer>
+
+    <script src="../assets/lesson.js"></script>
+    <script src="../assets/theme.js"></script>
+</body>
+</html>

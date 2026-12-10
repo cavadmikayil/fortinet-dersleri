@@ -1,0 +1,80 @@
+<!--PAGE title="SSL VPN: Web və Tunnel Mode (Mövcud Quraşdırmalar)" icon="globe-lock" nav="intro:Giriş|modes:Rejimlər|config:Konfiqurasiya|policy:Policy|verify:Yoxlama"-->
+        <section id="intro" class="section-card">
+            <h2 class="section-title">{{i:globe-lock}} Giriş: Brauzer və Klient ilə Uzaqdan Giriş</h2>
+<p class="lead"><strong>SSL VPN</strong> TLS (HTTPS) üzərindən uzaqdan giriş verir. Çox filialda hələ də mövcuddur və köhnə imtahan materiallarında geniş yer tutur. Lakin yeni FortiOS versiyalarında istiqamət <strong>IPsec və ZTNA</strong>-yadır.</p>
+<div class="note-box">
+    {{i:triangle-alert}}
+    <p class="text-neutral-800">Fortinet FortiOS 7.6 xəttində SSL VPN-dən imtina edir (7.6.3-dən başlayaraq SSL VPN funksiyası çıxarılıb). Yeni layihələrdə <strong>IPsec dial-up</strong> və ya <strong>ZTNA</strong> seçin; mövcud SSL VPN quraşdırmalarını planlı şəkildə köçürün. Bu dərs 7.4 və əvvəlki versiyalarda işləyən quraşdırmalar üçündür.</p>
+</div>
+        </section>
+
+        <section id="modes" class="section-card">
+            <h2 class="section-title">{{i:layers}} 1. İki Rejim</h2>
+<div class="table-wrap">
+    <table class="data-table">
+        <thead><tr><th></th><th>Web mode</th><th>Tunnel mode</th></tr></thead>
+        <tbody>
+            <tr><td><strong>Klient</strong></td><td>Yalnız brauzer</td><td>FortiClient</td></tr>
+            <tr><td><strong>Necə</strong></td><td>Portal səhifəsi: bookmark-lar, RDP/SSH/web proxy</td><td>Tam şəbəkə səviyyəsində tunel, virtual interfeys və IP</td></tr>
+            <tr><td><strong>Dəstək</strong></td><td>Məhdud tətbiqlər</td><td>İstənilən tətbiq</td></tr>
+        </tbody>
+    </table>
+</div>
+        </section>
+
+        <section id="config" class="section-card">
+            <h2 class="section-title">{{i:settings}} 2. Əsas Konfiqurasiya</h2>
+<div class="code-block">
+    <pre><code>config vpn ssl settings
+    set servercert "vpn-example-cert"
+    set tunnel-ip-pools "SSLVPN_TUNNEL_ADDR1"
+    set source-interface "wan1"
+    set source-address "all"
+    set default-portal "full-access"
+    set port 10443
+end
+
+config vpn ssl web portal
+    edit "full-access"
+        set tunnel-mode enable
+        set web-mode enable
+        set ip-mode range
+        set split-tunneling enable
+        set split-tunneling-routing-address "NET-LAN"
+    next
+end</code></pre>
+    <p class="code-note"><code>tunnel-ip-pools</code> klientlərə veriləcək IP aralığıdır. Admin GUI 443-dədirsə SSL VPN üçün başqa port (məs. 10443) və ya admin üçün başqa port seçin. <code>servercert</code> olaraq etibarlı sertifikat təyin edin (defolt öz-özünə imzalanmış sertifikat brauzer xəbərdarlığı verir).</p>
+</div>
+        </section>
+
+        <section id="policy" class="section-card">
+            <h2 class="section-title">{{i:brick-wall}} 3. Firewall Policy</h2>
+<div class="code-block">
+    <pre><code>config firewall policy
+    edit 60
+        set name "SSLVPN-to-LAN"
+        set srcintf "ssl.root"
+        set dstintf "lan"
+        set srcaddr "SSLVPN_TUNNEL_ADDR1"
+        set dstaddr "NET-LAN"
+        set groups "VPN-USERS"
+        set action accept
+        set schedule "always"
+        set service "ALL"
+    next
+end</code></pre>
+    <p class="code-note">SSL VPN trafiki üçün interfeys <code>ssl.root</code> virtual interfeysidir. Autentifikasiya qaydası (authentication rules) istifadəçi/qrupa görə hansı portalın veriləcəyini seçir.</p>
+</div>
+        </section>
+
+        <section id="verify" class="section-card">
+            <h2 class="section-title">{{i:search-check}} 4. Yoxlama</h2>
+<div class="code-block">
+    <pre><code>get vpn ssl monitor
+diagnose vpn ssl list
+diagnose debug application sslvpn -1</code></pre>
+    <p class="code-note">Monitor hazırda qoşulu istifadəçiləri göstərir. Problem halında debug çıxışında autentifikasiya, portal və IP pool xətaları görünür.</p>
+</div>
+        </section>
+
+<!--END-->

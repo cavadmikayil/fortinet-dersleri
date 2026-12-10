@@ -1,0 +1,71 @@
+<!--PAGE title="Hub-and-Spoke və ADVPN" icon="share-2" nav="intro:Giriş|topology:Topologiya|advpn:ADVPN|routing:Routing|verify:Yoxlama"-->
+        <section id="intro" class="section-card">
+            <h2 class="section-title">{{i:share-2}} Giriş: 30 Filial, 30 Tunel?</h2>
+<p class="lead">Çoxlu filial olanda hamısını bir-biri ilə birləşdirmək (full mesh) praktiki deyil. <strong>Hub-and-spoke</strong>: hər filial (spoke) yalnız mərkəzə (hub) tunel qurur. Problem: spoke-to-spoke trafik hub-dan keçir (gecikmə, hub yükü). <strong>ADVPN</strong> bunu həll edir.</p>
+        </section>
+
+        <section id="topology" class="section-card">
+            <h2 class="section-title">{{i:network}} 1. Hub-and-Spoke</h2>
+<div class="code-block no-copy">
+    <pre><code>            HUB (HQ)
+          /    |     \
+     SPOKE-1  SPOKE-2  SPOKE-3
+
+ADVPN olmadan: SPOKE-1 → HUB → SPOKE-2
+ADVPN ilə:     SPOKE-1 ←→ SPOKE-2 (birbaşa shortcut tunel)</code></pre>
+</div>
+<div class="feature-grid">
+    <div class="feature-item">{{i:check}}<p class="text-neutral-700"><strong>Üstünlük:</strong> sadə idarəetmə, spoke-lar yalnız hub ilə danışır.</p></div>
+    <div class="feature-item">{{i:triangle-alert}}<p class="text-neutral-700"><strong>Çatışmazlıq:</strong> spoke-to-spoke trafik hub-dan keçir və hub-ın bant genişliyini istifadə edir.</p></div>
+</div>
+        </section>
+
+        <section id="advpn" class="section-card">
+            <h2 class="section-title">{{i:zap}} 2. ADVPN Necə İşləyir?</h2>
+<ol class="steps max-w-3xl mx-auto mb-6">
+    <li><p class="text-neutral-700">Spoke-1 Spoke-2-yə trafik göndərir — ilk paketlər <strong>hub-dan</strong> keçir.</p></li>
+    <li><p class="text-neutral-700">Hub trafiki görür və hər iki spoke-a <strong>shortcut</strong> təklifi göndərir (auto-discovery sender).</p></li>
+    <li><p class="text-neutral-700">Spoke-lar bir-biri ilə <strong>birbaşa tunel</strong> qurur.</p></li>
+    <li><p class="text-neutral-700">Sonrakı trafik shortcut tunel üzərindən gedir; tunel boş qalarsa silinir.</p></li>
+</ol>
+<div class="code-block">
+    <pre><code># Hub
+config vpn ipsec phase1-interface
+    edit "HUB-PH1"
+        set type dynamic
+        set auto-discovery-sender enable
+    next
+end
+
+# Spoke
+config vpn ipsec phase1-interface
+    edit "TO-HUB"
+        set remote-gw 203.0.113.10
+        set auto-discovery-receiver enable
+    next
+end</code></pre>
+    <p class="code-note">Hub tərəfdə <code>auto-discovery-sender</code>, spoke tərəfdə <code>auto-discovery-receiver</code> aktiv edilir. Hub <code>type dynamic</code> (spoke-ların IP-si əvvəlcədən məlum deyil) olur.</p>
+</div>
+        </section>
+
+        <section id="routing" class="section-card">
+            <h2 class="section-title">{{i:route}} 3. Routing Tələbi</h2>
+<p class="text-neutral-700 mb-6">Spoke-lar bir-birinin şəbəkəsini öyrənməlidir. Praktikada <strong>dinamik routing</strong> (BGP, OSPF) tunel üzərində işlədilir: hub spoke şəbəkələrini hər spoke-a yayır; shortcut yaranandan sonra daha dəqiq route əlavə olunur.</p>
+<div class="feature-grid">
+    <div class="feature-item">{{i:globe}}<p class="text-neutral-700"><strong>iBGP/eBGP:</strong> ən çox istifadə olunan üsul; hub route reflector ola bilər.</p></div>
+    <div class="feature-item">{{i:network}}<p class="text-neutral-700"><strong>OSPF:</strong> kiçik və orta şəbəkələr üçün.</p></div>
+    <div class="feature-item">{{i:plug}}<p class="text-neutral-700"><strong>Tunel interfeys IP-ləri:</strong> dinamik routing üçün tunel uclarına IP verilir.</p></div>
+</div>
+        </section>
+
+        <section id="verify" class="section-card">
+            <h2 class="section-title">{{i:search-check}} 4. Yoxlama</h2>
+<div class="code-block">
+    <pre><code>diagnose vpn tunnel list
+get router info routing-table all
+get router info bgp summary</code></pre>
+    <p class="code-note">Shortcut tunellər orijinal tunelin adı və nömrəsi ilə (məs. <code>TO-HUB_0</code>) görünür. Routing cədvəlində spoke şəbəkəsi üçün shortcut üzərindən route yaranır.</p>
+</div>
+        </section>
+
+<!--END-->

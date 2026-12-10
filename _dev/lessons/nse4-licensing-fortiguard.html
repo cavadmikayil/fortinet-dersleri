@@ -1,0 +1,75 @@
+<!--PAGE title="Lisenziya, FortiCare və FortiGuard Xidmətləri" icon="badge-check" nav="intro:Giriş|forticare:FortiCare|bundles:Paketlər|update:Yeniləmə|check:Yoxlama"-->
+        <section id="intro" class="section-card">
+            <h2 class="section-title">{{i:badge-check}} Giriş: Aparat Bir Hissədir</h2>
+<p class="lead">FortiGate-in təhlükəsizlik gücü <strong>FortiGuard</strong> abunəliklərindən gəlir: AV, IPS, web filter imzaları və reputasiya məlumatları. Abunəlik bitəndə cihaz işləməyə davam edir, amma <strong>imzalar yenilənmir</strong> və bəzi filter-lər işləməyi dayandırır.</p>
+        </section>
+
+        <section id="forticare" class="section-card">
+            <h2 class="section-title">{{i:headset}} 1. FortiCare Nədir</h2>
+<div class="feature-grid">
+    <div class="feature-item">{{i:id-card}}<p class="text-neutral-700"><strong>Qeydiyyat:</strong> cihaz serial nömrəsi ilə FortiCare hesabına qeydiyyatdan keçir (support.fortinet.com).</p></div>
+    <div class="feature-item">{{i:life-buoy}}<p class="text-neutral-700"><strong>Dəstək:</strong> texniki dəstək (TAC), RMA (aparat dəyişdirilməsi) və firmware yükləmə hüququ.</p></div>
+    <div class="feature-item">{{i:calendar-clock}}<p class="text-neutral-700"><strong>Müqavilə müddəti:</strong> hardware zəmanəti və abunəliklərin bitmə tarixləri.</p></div>
+</div>
+        </section>
+
+        <section id="bundles" class="section-card">
+            <h2 class="section-title">{{i:boxes}} 2. FortiGuard Paketləri</h2>
+<div class="table-wrap mb-6">
+    <table class="data-table">
+        <thead><tr><th>Paket</th><th>Əhatə (təxmini)</th></tr></thead>
+        <tbody>
+            <tr><td><strong>Hardware + FortiCare</strong></td><td>Aparat və dəstək; təhlükəsizlik xidmətləri yoxdur</td></tr>
+            <tr><td><strong>ATP (Advanced Threat Protection)</strong></td><td>IPS, AV və application control imzaları</td></tr>
+            <tr><td><strong>UTP (Unified Threat Protection)</strong></td><td>ATP + web filter, DNS filter, spam filter</td></tr>
+            <tr><td><strong>Enterprise Protection</strong></td><td>UTP + əlavə xidmətlər (məs. OT/IoT, sandbox, FortiAnalyzer Cloud)</td></tr>
+        </tbody>
+    </table>
+</div>
+<div class="note-box">
+    {{i:lightbulb}}
+    <p class="text-neutral-800">Paketlərin dəqiq tərkibi zamanla dəyişir. Sifarişdən əvvəl rəsmi məhsul sənədinə baxın.</p>
+</div>
+        </section>
+
+        <section id="update" class="section-card">
+            <h2 class="section-title">{{i:refresh-cw}} 3. Yeniləmə Mexanizmi</h2>
+<div class="code-block">
+    <pre><code>config system autoupdate schedule
+    set status enable
+    set frequency automatic
+end
+
+execute update-now
+diagnose autoupdate status
+diagnose autoupdate versions</code></pre>
+    <p class="code-note">Cihaz FortiGuard Distribution Network (FDS) serverlərindən imza və engine yeniləmələrini avtomatik alır. <code>update-now</code> dərhal yeniləməyə məcbur edir.</p>
+</div>
+<div class="feature-grid">
+    <div class="feature-item">{{i:globe}}<p class="text-neutral-700"><strong>Çıxış:</strong> cihaz FortiGuard serverlərinə (HTTPS) və ratinq sorğuları üçün UDP 53/8888 və ya HTTPS 443-ə çıxa bilməlidir.</p></div>
+    <div class="feature-item">{{i:server}}<p class="text-neutral-700"><strong>Lokal FDS:</strong> FortiManager yeniləmələri özü yükləyib filiallardakı FortiGate-lərə paylaya bilər (internet çıxışı olmayan mühitlər üçün).</p></div>
+    <div class="feature-item">{{i:clock}}<p class="text-neutral-700"><strong>Vaxt və DNS:</strong> NTP və DNS işləməsə FortiGuard bağlantısı alınmır.</p></div>
+</div>
+        </section>
+
+        <section id="check" class="section-card">
+            <h2 class="section-title">{{i:search-check}} 4. Statusu Yoxlamaq</h2>
+<div class="code-block">
+    <pre><code>get system status
+diagnose debug rating
+diagnose autoupdate status</code></pre>
+    <p class="code-note">GUI-də: System → FortiGuard (lisenziya statusu, son yeniləmə, ratinq serveri). <code>diagnose debug rating</code> ratinq serverlərinin siyahısını və statusunu göstərir.</p>
+</div>
+<div class="table-wrap">
+    <table class="data-table">
+        <thead><tr><th>Problem</th><th>Yoxlayın</th></tr></thead>
+        <tbody>
+            <tr><td>Web filter işləmir, "Unrated"</td><td>FortiGuard lisenziyası, ratinq serverlərinə çıxış, DNS, vaxt</td></tr>
+            <tr><td>İmzalar köhnədir</td><td>Abunəliyin müddəti, <code>update-now</code>, firewall-un özünün FDS-ə çıxışı</td></tr>
+            <tr><td>Lisenziya "expired" görünür</td><td>FortiCare-də müqavilənin cihaza bağlı olması, internet və vaxt</td></tr>
+        </tbody>
+    </table>
+</div>
+        </section>
+
+<!--END-->

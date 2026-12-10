@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>OSPF: Konfiqurasiya, Area və Troubleshooting — Fortinet Dərsləri</title>
+    <meta name="description" content="OSPF əsasları, router ID, area, network və interfeys ayarları, autentifikasiya, redistribute və neighbor problemləri.">
+    <link rel="canonical" href="https://cavadmikayil.github.io/fortinet-dersleri/lessons/nse4-ospf.html">
+    <meta name="theme-color" content="#0a0a0a">
+    <meta name="author" content="Cavad Mikayil">
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="../assets/favicon-32.png" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Fortinet Dərsləri">
+    <meta property="og:locale" content="az_AZ">
+    <meta property="og:title" content="OSPF: Konfiqurasiya, Area və Troubleshooting — Fortinet Dərsləri">
+    <meta property="og:description" content="OSPF əsasları, router ID, area, network və interfeys ayarları, autentifikasiya, redistribute və neighbor problemləri.">
+    <meta property="og:url" content="https://cavadmikayil.github.io/fortinet-dersleri/lessons/nse4-ospf.html">
+    <meta property="og:image" content="https://cavadmikayil.github.io/fortinet-dersleri/assets/og.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="../assets/fonts.css">
+    <link rel="stylesheet" href="../assets/theme.css">
+    <link rel="stylesheet" href="../assets/lesson.css">
+    <link rel="stylesheet" href="../assets/site.css">
+    <link rel="stylesheet" href="../assets/tailwind.css">
+</head>
+<body class="antialiased">
+
+    <header class="lesson-header" data-site-header>
+        <div class="lesson-header-inner">
+            <div class="lesson-head-title">
+                <a href="../index.html#nse4" class="lesson-back" title="Bütün dərslər"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-left"></use></svg></a>
+                <h1><svg class="icon text-amber-600" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#network"></use></svg> OSPF: Konfiqurasiya, Area və Troubleshooting</h1>
+                <span class="lesson-badge">NSE 4 · 25-ci dərs</span>
+            </div>
+            <nav class="lesson-nav" aria-label="Dərsin bölmələri">
+                <a href="#intro" class="nav-link">Giriş</a>
+                <a href="#concepts" class="nav-link">Əsaslar</a>
+                <a href="#config" class="nav-link">Konfiqurasiya</a>
+                <a href="#states" class="nav-link">Qonşu vəziyyətləri</a>
+                <a href="#trouble" class="nav-link">Troubleshooting</a>
+                <a href="../quiz.html?t=n25" class="nav-link nav-quiz"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#notebook-pen"></use></svg> Quiz</a>
+                <button class="theme-toggle-btn" aria-label="Tema dəyiş"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#moon"></use></svg></button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 sm:px-6 py-8 max-w-6xl">
+        <section id="intro" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#network"></use></svg> Giriş: Dinamik Routing</h2>
+<p class="lead"><strong>OSPF</strong> link-state IGP protokoludur: hər router şəbəkənin xəritəsini (LSDB) qurur və ən qısa yolu SPF alqoritmi ilə hesablayır. FortiGate OSPFv2 (IPv4) və OSPFv3 (IPv6) dəstəkləyir.</p>
+        </section>
+
+        <section id="concepts" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#book-open"></use></svg> 1. Əsas Anlayışlar</h2>
+<div class="table-wrap">
+    <table class="data-table">
+        <thead><tr><th>Anlayış</th><th>Mənası</th></tr></thead>
+        <tbody>
+            <tr><td><strong>Router ID</strong></td><td>Router-in unikal identifikatoru (IP formatında)</td></tr>
+            <tr><td><strong>Area</strong></td><td>Məntiqi bölmə; Area 0 (backbone) mərkəzdir və bütün area-lar ona qoşulmalıdır</td></tr>
+            <tr><td><strong>Hello / Dead</strong></td><td>Qonşu aşkarlama taymeri (broadcast üçün defolt 10 / 40 saniyə) — iki tərəfdə <strong>eyni</strong> olmalıdır</td></tr>
+            <tr><td><strong>DR / BDR</strong></td><td>Broadcast şəbəkədə Designated və Backup Designated Router — LSA mübadiləsini azaldır</td></tr>
+            <tr><td><strong>Cost</strong></td><td>Yolun metrikası (bant genişliyinə əsasən)</td></tr>
+        </tbody>
+    </table>
+</div>
+        </section>
+
+        <section id="config" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#settings"></use></svg> 2. Əsas Konfiqurasiya</h2>
+<div class="code-block">
+    <pre><code>config router ospf
+    set router-id 1.1.1.1
+    config area
+        edit 0.0.0.0
+        next
+    end
+    config network
+        edit 1
+            set prefix 10.0.10.0 255.255.255.0
+            set area 0.0.0.0
+        next
+    end
+    config ospf-interface
+        edit "lan-ospf"
+            set interface "port2"
+            set network-type broadcast
+            set authentication md5
+            config md5-keys
+                edit 1
+                    set key-string &lt;gizli-açar&gt;
+                next
+            end
+        next
+    end
+    config redistribute "connected"
+        set status enable
+    end
+end</code></pre>
+    <p class="code-note"><code>network</code> bəndi hansı interfeyslərdə OSPF-in aktiv olacağını IP-yə görə müəyyən edir. <code>ospf-interface</code> isə interfeysə xas parametrləri (autentifikasiya, hello, cost, network type) verir. <code>redistribute</code> digər mənbələrin route-larını OSPF-ə daxil edir.</p>
+</div>
+        </section>
+
+        <section id="states" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#activity"></use></svg> 3. Qonşuluq Vəziyyətləri</h2>
+<div class="table-wrap mb-6">
+    <table class="data-table">
+        <thead><tr><th>Vəziyyət</th><th>Mənası</th></tr></thead>
+        <tbody>
+            <tr><td><strong>Down / Init</strong></td><td>Qonşu görünmür / hello bir tərəfdən gəlir</td></tr>
+            <tr><td><strong>2-Way</strong></td><td>İki tərəf bir-birini görür (DR olmayan broadcast qonşularda normaldır)</td></tr>
+            <tr><td><strong>ExStart / Exchange / Loading</strong></td><td>Database mübadiləsi</td></tr>
+            <tr><td><strong>Full</strong></td><td>Tam sinxron — normal işləyən vəziyyət</td></tr>
+        </tbody>
+    </table>
+</div>
+<div class="code-block">
+    <pre><code>get router info ospf neighbor
+get router info ospf interface
+get router info ospf database brief
+get router info routing-table ospf</code></pre>
+</div>
+        </section>
+
+        <section id="trouble" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#bug"></use></svg> 4. Qonşuluq Niyə Qurulmur?</h2>
+<div class="feature-grid">
+    <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#timer"></use></svg><p class="text-neutral-700"><strong>Hello/Dead uyğunsuzluğu:</strong> iki tərəfdə eyni olmalıdır.</p></div>
+    <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#map-pin"></use></svg><p class="text-neutral-700"><strong>Area ID və subnet:</strong> eyni link-də eyni area və eyni subnet.</p></div>
+    <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#lock"></use></svg><p class="text-neutral-700"><strong>Autentifikasiya:</strong> növ və açar eyni olmalıdır.</p></div>
+    <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#ruler"></use></svg><p class="text-neutral-700"><strong>MTU:</strong> uyğunsuz MTU ExStart-da ilişməyə səbəb olur.</p></div>
+    <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brick-wall"></use></svg><p class="text-neutral-700"><strong>Firewall:</strong> OSPF IP protokol 89-dur; interfeysdə trafikə icazə lazımdır (OSPF üçün policy tələb olunmur, amma local-in policy bloklaya bilər).</p></div>
+</div>
+        </section>
+
+
+        <section class="section-card lesson-end" data-lesson="lessons/nse4-ospf.html">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#flag"></use></svg> Dərsi bitirdiniz?</h2>
+            <p class="lead">Dərsi oxumusunuzsa qeyd edin — irəliləyişiniz Ana Səhifədə görünür. Sonra 6 sualdan ibarət testlə özünüzü yoxlayın.</p>
+            <div class="lesson-end-actions">
+                <button type="button" class="done-btn" data-href="lessons/nse4-ospf.html" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-dot"></use></svg> <span>Oxudum</span></button>
+                <a class="btn-primary" href="../quiz.html?t=n25"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#notebook-pen"></use></svg> Mövzu testi</a>
+            </div>
+            <nav class="pager" aria-label="Dərslər arasında keçid"><a class="pager-link" href="nse4-route-lookup-rpf.html"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-left"></use></svg> <span><small>Əvvəlki dərs</small>Route Lookup, RPF və Policy-based Routing</span></a><a class="pager-link next" href="nse4-bgp.html"><span><small>Növbəti dərs</small>BGP: eBGP, iBGP və Route Seçimi</span> <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-right"></use></svg></a></nav>
+        </section>
+    </main>
+
+    <footer class="brand-footer">
+        <div class="brand-footer-inner">
+            <div class="brand-footer-top">
+                <div>
+                    <a href="../index.html" class="brand-footer-name"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#shield-check"></use></svg> Fortinet Dərsləri</a>
+                    <p class="brand-footer-tagline">Cavad Mikayil — IT Director, IT Instructor, Network Security Engineer · PCNSA · FCP · Security+ · 2xCCNA</p>
+                </div>
+                <nav class="brand-footer-links" aria-label="Footer keçidləri">
+                    <a href="../index.html">Ana Səhifə</a>
+                    <a href="../quiz.html">Quiz</a>
+                    <a href="../cli.html">CLI Arayışı</a>
+                    <a href="https://portal.cavadmikayil.com/" target="_blank" rel="noopener">Təlim Portalı</a>
+                </nav>
+            </div>
+            <div class="brand-footer-social-wrap">
+                <div class="brand-footer-social" aria-label="Sosial şəbəkələr">
+                    <a href="https://youtube.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="YouTube kanalı" aria-label="YouTube kanalı"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-youtube"></use></svg></a>
+                    <a href="https://az.linkedin.com/in/cavad-mikayil-0a8153212" target="_blank" rel="noopener noreferrer" title="LinkedIn" aria-label="LinkedIn"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-linkedin-in"></use></svg></a>
+                    <a href="https://instagram.com/cavadmikayil.com_" target="_blank" rel="noopener noreferrer" title="Instagram" aria-label="Instagram"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-instagram"></use></svg></a>
+                    <a href="https://t.me/cavadmikayil" target="_blank" rel="noopener noreferrer" title="Telegram" aria-label="Telegram"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-telegram"></use></svg></a>
+                    <a href="https://tiktok.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="TikTok" aria-label="TikTok"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-tiktok"></use></svg></a>
+                    <a href="https://cavadmikayil.com" target="_blank" rel="noopener noreferrer" title="Blog sayt" aria-label="Blog sayt"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#globe"></use></svg></a>
+                    <a href="mailto:info@cavadmikayil.com" title="Email" aria-label="Email"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#mail"></use></svg></a>
+                </div>
+            </div>
+            <p class="brand-footer-disclaimer">Fortinet, FortiGate, FortiManager, FortiAnalyzer və digər məhsul adları Fortinet, Inc. şirkətinin ticarət nişanlarıdır. Bu sayt müstəqil təhsil resursudur və Fortinet ilə rəsmi əlaqəsi yoxdur.</p>
+            <p class="brand-footer-copy">&copy; 2026 <strong>Cavad Mikayil</strong>. Bütün hüquqlar qorunur.</p>
+        </div>
+    </footer>
+
+    <script src="../assets/lesson.js"></script>
+    <script src="../assets/theme.js"></script>
+</body>
+</html>

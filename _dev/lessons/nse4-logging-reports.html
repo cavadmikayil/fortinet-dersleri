@@ -1,0 +1,98 @@
+<!--PAGE title="Logging: Növlər, Severity, Destination və Filtrlər" icon="scroll-text" nav="intro:Giriş|types:Növlər|levels:Severity|dest:Hara|traffic:Traffic log|read:Oxumaq"-->
+        <section id="intro" class="section-card">
+            <h2 class="section-title">{{i:scroll-text}} Giriş: Nəyi, Hara və Nə Qədər Loglamalı?</h2>
+<p class="lead">Log olmadan troubleshooting və təhlükəsizlik araşdırması mümkün deyil. Çox log isə diski doldurur və səs-küy yaradır. İmtahan hansı logun harada yaranmasını və hansı ayarın nəyi idarə etdiyini soruşur.</p>
+        </section>
+
+        <section id="types" class="section-card">
+            <h2 class="section-title">{{i:layers}} 1. Log Növləri</h2>
+<div class="table-wrap">
+    <table class="data-table">
+        <thead><tr><th>Növ</th><th>Alt növ / nümunə</th></tr></thead>
+        <tbody>
+            <tr><td><strong>Traffic</strong></td><td>forward (FortiGate-dən keçən), local (FortiGate-in özünə/özündən), sniffer</td></tr>
+            <tr><td><strong>Event</strong></td><td>system, user, vpn, router, ha, wireless, sdwan, security-rating</td></tr>
+            <tr><td><strong>Security</strong></td><td>virus, webfilter, ips (attack), app-ctrl, dns, ssl, anomaly, emailfilter, dlp</td></tr>
+        </tbody>
+    </table>
+</div>
+        </section>
+
+        <section id="levels" class="section-card">
+            <h2 class="section-title">{{i:chart-bar}} 2. Severity Səviyyələri</h2>
+<div class="table-wrap mb-6">
+    <table class="data-table">
+        <thead><tr><th>Kod</th><th>Səviyyə</th></tr></thead>
+        <tbody>
+            <tr><td>0</td><td>Emergency</td></tr>
+            <tr><td>1</td><td>Alert</td></tr>
+            <tr><td>2</td><td>Critical</td></tr>
+            <tr><td>3</td><td>Error</td></tr>
+            <tr><td>4</td><td>Warning</td></tr>
+            <tr><td>5</td><td>Notification</td></tr>
+            <tr><td>6</td><td>Information</td></tr>
+            <tr><td>7</td><td>Debug</td></tr>
+        </tbody>
+    </table>
+</div>
+<p class="text-neutral-700">Log filtrində göstərilən səviyyə və <strong>ondan ciddi olanlar</strong> yazılır. Məsələn <code>information</code> seçilsə 0–6 yazılır, debug (7) yazılmır.</p>
+        </section>
+
+        <section id="dest" class="section-card">
+            <h2 class="section-title">{{i:send}} 3. Log Destination-ları</h2>
+<div class="code-block">
+    <pre><code>config log fortianalyzer setting
+    set status enable
+    set server "10.0.0.50"
+    set upload-option realtime
+end
+
+config log syslogd setting
+    set status enable
+    set server "10.0.0.60"
+    set mode reliable
+    set port 514
+    set format default
+end
+
+config log syslogd filter
+    set severity information
+end</code></pre>
+    <p class="code-note">Hər destination-ın <strong>ayrıca filter</strong>-i olur. FortiAnalyzer/FortiGate Cloud mərkəzi analiz üçün, syslog SIEM üçündür. Syslog-da <code>mode reliable</code> TCP istifadə edir (UDP-də log itə bilər).</p>
+</div>
+        </section>
+
+        <section id="traffic" class="section-card">
+            <h2 class="section-title">{{i:file-text}} 4. Traffic Log Ayarları</h2>
+<div class="code-block">
+    <pre><code>config firewall policy
+    edit 3
+        set logtraffic all
+        set logtraffic-start enable
+    next
+end
+
+config log setting
+    set fwpolicy-implicit-log enable
+    set local-in-allow enable
+    set local-in-deny-unicast enable
+end</code></pre>
+    <p class="code-note"><code>logtraffic all</code> — bütün sessiyalar, <code>utm</code> — yalnız security profile hadisələri, <code>disable</code> — log yoxdur. <code>logtraffic-start</code> sessiyanın <strong>başlanğıcında</strong> da log yazır (uzun sessiyaları izləmək üçün). <code>fwpolicy-implicit-log</code> implicit deny-ı loglayır, <code>local-in-*</code> FortiGate-in özünə gələn trafiki.</p>
+</div>
+        </section>
+
+        <section id="read" class="section-card">
+            <h2 class="section-title">{{i:search}} 5. Logları CLI-da Oxumaq</h2>
+<div class="code-block">
+    <pre><code>execute log filter category 0
+execute log filter field srcip 10.0.10.5
+execute log display</code></pre>
+    <p class="code-note">GUI-də Log &amp; Report bölməsində filtrlər daha rahatdır. Logda əsas sahələr: <code>srcip</code>, <code>dstip</code>, <code>policyid</code>, <code>action</code>, <code>app</code>, <code>sentbyte</code>, <code>rcvdbyte</code>, <code>logid</code>.</p>
+</div>
+<div class="note-box">
+    {{i:lightbulb}}
+    <p class="text-neutral-800">Log yazma özü CPU və disk istifadə edir. Lazımsız policy-lərdə <code>logtraffic all</code> əvəzinə <code>utm</code> və ya <code>disable</code> seçin, amma <strong>deny</strong> policy-ləri və kritik servisləri həmişə loglayın.</p>
+</div>
+        </section>
+
+<!--END-->

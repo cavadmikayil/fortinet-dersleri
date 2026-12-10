@@ -1,0 +1,88 @@
+<!--PAGE title="IPsec VPN: IKE, Phase 1 və Phase 2 Əsasları" icon="lock" nav="intro:Giriş|ports:Portlar|phases:Phase 1 və 2|ike:IKEv1/IKEv2|modes:Növlər|debug:Yoxlama"-->
+        <section id="intro" class="section-card">
+            <h2 class="section-title">{{i:lock}} Giriş: İki Şəbəkə Arasında Şifrəli Tunel</h2>
+<p class="lead"><strong>IPsec</strong> açıq internet üzərindən iki nöqtə arasında şifrəli və autentifikasiyalı tunel qurur. Tunel iki mərhələdə qurulur: <strong>Phase 1</strong> (IKE SA — idarəetmə kanalı) və <strong>Phase 2</strong> (IPsec SA — real trafik üçün). İmtahanın VPN bölməsinin əsası bu iki mərhələnin parametrləridir.</p>
+        </section>
+
+        <section id="ports" class="section-card">
+            <h2 class="section-title">{{i:plug}} 1. Protokollar və Portlar</h2>
+<div class="table-wrap mb-6">
+    <table class="data-table">
+        <thead><tr><th>Protokol / port</th><th>Nə üçün</th></tr></thead>
+        <tbody>
+            <tr><td><strong>UDP 500</strong></td><td>IKE danışıqları</td></tr>
+            <tr><td><strong>UDP 4500</strong></td><td>NAT-T: NAT arxasında olan peer-lər üçün (ESP UDP-yə bükülür)</td></tr>
+            <tr><td><strong>ESP (IP protokol 50)</strong></td><td>Şifrələnmiş trafik</td></tr>
+            <tr><td><strong>AH (IP protokol 51)</strong></td><td>Yalnız bütövlük (şifrələmə yoxdur) — az istifadə olunur</td></tr>
+        </tbody>
+    </table>
+</div>
+<div class="note-box">
+    {{i:lightbulb}}
+    <p class="text-neutral-800">Aralarında NAT cihazı varsa NAT-T avtomatik aşkarlanır və UDP 4500 istifadə olunur. Firewall-da bu portların açıq olduğundan əmin olun.</p>
+</div>
+        </section>
+
+        <section id="phases" class="section-card">
+            <h2 class="section-title">{{i:layers}} 2. Phase 1 və Phase 2</h2>
+<div class="table-wrap">
+    <table class="data-table">
+        <thead><tr><th></th><th>Phase 1</th><th>Phase 2</th></tr></thead>
+        <tbody>
+            <tr><td><strong>Məqsəd</strong></td><td>Peer-ləri autentifikasiya edib təhlükəsiz idarəetmə kanalı qurmaq</td><td>Real trafik üçün şifrələnmiş tunel (IPsec SA) qurmaq</td></tr>
+            <tr><td><strong>Əsas parametrlər</strong></td><td>Remote gateway, autentifikasiya (PSK/sertifikat), IKE versiyası, şifrələmə/hash, DH qrupu, lifetime</td><td>Proposal, <strong>selectors</strong> (local/remote subnet), PFS, lifetime</td></tr>
+            <tr><td><strong>Lifetime (təxmini defolt)</strong></td><td>86400 s</td><td>43200 s</td></tr>
+        </tbody>
+    </table>
+</div>
+        </section>
+
+        <section id="ike" class="section-card">
+            <h2 class="section-title">{{i:git-compare}} 3. IKEv1 və IKEv2</h2>
+<div class="feature-grid">
+    <div class="feature-item">{{i:list-ordered}}<p class="text-neutral-700"><strong>IKEv1:</strong> Phase 1 <strong>main mode</strong> (6 mesaj, daha təhlükəsiz) və ya <strong>aggressive mode</strong> (3 mesaj, sürətli, ID açıq göndərilir); Phase 2 — quick mode.</p></div>
+    <div class="feature-item">{{i:zap}}<p class="text-neutral-700"><strong>IKEv2:</strong> daha sadə və sürətli (IKE_SA_INIT + IKE_AUTH), EAP, MOBIKE və yaxşı NAT-T dəstəyi. Mümkün olduqda IKEv2 seçin.</p></div>
+    <div class="feature-item">{{i:shield-check}}<p class="text-neutral-700"><strong>Təhlükəsiz parametrlər:</strong> AES-256 və SHA-256+, DH qrupu 14 və ya yuxarı (19/20/21). DH 1, 2, 5 köhnədir və zəifdir.</p></div>
+</div>
+        </section>
+
+        <section id="modes" class="section-card">
+            <h2 class="section-title">{{i:scale}} 4. Route-based və Policy-based VPN</h2>
+<div class="table-wrap">
+    <table class="data-table">
+        <thead><tr><th></th><th>Route-based (interface mode)</th><th>Policy-based (köhnə)</th></tr></thead>
+        <tbody>
+            <tr><td><strong>Tunel</strong></td><td>Virtual tunel interfeysi</td><td>Policy-nin içində</td></tr>
+            <tr><td><strong>Trafik seçimi</strong></td><td>Routing (static/dinamik) ilə</td><td>Selector-lara uyğun policy ilə</td></tr>
+            <tr><td><strong>Çeviklik</strong></td><td>Yüksək: dinamik routing, SD-WAN, çoxlu subnet</td><td>Məhdud</td></tr>
+            <tr><td><strong>Tövsiyə</strong></td><td>Bəli (defolt)</td><td>Yalnız köhnə uyğunluq üçün</td></tr>
+        </tbody>
+    </table>
+</div>
+        </section>
+
+        <section id="debug" class="section-card">
+            <h2 class="section-title">{{i:bug}} 5. Yoxlama və Tipik Xətalar</h2>
+<div class="code-block">
+    <pre><code>get vpn ipsec tunnel summary
+diagnose vpn ike gateway list
+diagnose vpn tunnel list name TO-BRANCH
+diagnose vpn ike log filter name TO-BRANCH
+diagnose debug application ike -1
+diagnose debug enable</code></pre>
+    <p class="code-note">Phase 1 ayrıca <code>ike gateway list</code> ilə, Phase 2 (IPsec SA) isə <code>tunnel list</code> ilə yoxlanılır. Debug sonunda <code>diagnose debug disable</code> yazmağı unutmayın.</p>
+</div>
+<div class="table-wrap">
+    <table class="data-table">
+        <thead><tr><th>Mesaj / əlamət</th><th>Çox vaxt səbəb</th></tr></thead>
+        <tbody>
+            <tr><td><code>no proposal chosen</code></td><td>Phase 1 şifrələmə/hash/DH uyğunsuzluğu</td></tr>
+            <tr><td><code>peer SA proposal not match local policy</code></td><td>Phase 2 selector və ya proposal uyğunsuzluğu</td></tr>
+            <tr><td><code>authentication failed</code></td><td>Səhv PSK / sertifikat</td></tr>
+            <tr><td>Tunel up, trafik yoxdur</td><td>Route və ya firewall policy yoxdur</td></tr>
+        </tbody>
+    </table>
+</div>
+        </section>
+
+<!--END-->

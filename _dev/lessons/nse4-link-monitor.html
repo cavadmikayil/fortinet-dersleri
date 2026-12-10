@@ -1,0 +1,69 @@
+<!--PAGE title="Link Monitor və WAN Failover" icon="activity" nav="intro:Giriş|config:Konfiqurasiya|failover:Failover|probe:Probe protokolları|verify:Yoxlama"-->
+        <section id="intro" class="section-card">
+            <h2 class="section-title">{{i:activity}} Giriş: Link "Up"-dır, Amma İnternet Yoxdur</h2>
+<p class="lead">Interfeys "up" olsa da provayderin şəbəkəsi çökə bilər. FortiGate bunu <strong>linkin özündən</strong> yox, uzaq bir hədəfə <strong>probe</strong> göndərərək bilir. <strong>Link monitor</strong> bu probe-ları edir və uğursuz olanda route-ları avtomatik dəyişir.</p>
+        </section>
+
+        <section id="config" class="section-card">
+            <h2 class="section-title">{{i:settings}} 1. Link Monitor Konfiqurasiyası</h2>
+<div class="code-block">
+    <pre><code>config system link-monitor
+    edit "ISP1-MONITOR"
+        set srcintf "wan1"
+        set server "8.8.8.8" "1.1.1.1"
+        set gateway-ip 203.0.113.1
+        set protocol ping
+        set interval 1000
+        set failtime 5
+        set recoverytime 5
+        set update-static-route enable
+    next
+end</code></pre>
+    <p class="code-note"><code>server</code> probe hədəfləridir (bir neçə ola bilər — hamısı cavabsız olanda link "dead" sayılır). <code>failtime</code> ardıcıl neçə uğursuz probe-dan sonra link "dead" olacağını, <code>recoverytime</code> isə bərpa üçün neçə uğurlu probe lazım olduğunu göstərir.</p>
+</div>
+        </section>
+
+        <section id="failover" class="section-card">
+            <h2 class="section-title">{{i:life-buoy}} 2. Failover Necə İşləyir?</h2>
+<ol class="steps max-w-3xl mx-auto mb-6">
+    <li><p class="text-neutral-700">wan1 default route-u distance <strong>10</strong>, wan2 ehtiyat route-u distance <strong>20</strong>-dir.</p></li>
+    <li><p class="text-neutral-700">wan1 üzərindəki link monitor probe-ları uğursuz olur və <code>failtime</code> keçir.</p></li>
+    <li><p class="text-neutral-700"><code>update-static-route enable</code> olduğu üçün wan1 üzərindəki static route-lar routing cədvəlindən <strong>çıxarılır</strong>.</p></li>
+    <li><p class="text-neutral-700">Floating route (wan2) aktivləşir və yeni sessiyalar wan2-dən gedir.</p></li>
+    <li><p class="text-neutral-700">wan1 bərpa olunanda route-lar geri qayıdır.</p></li>
+</ol>
+<div class="note-box">
+    {{i:triangle-alert}}
+    <p class="text-neutral-800">Köhnə sessiyalar mövcud interfeysdə qalıb timeout ola bilər; failover-dan sonra yeni sessiyalar yeni yolla gedir. Sessiya cədvəlində <code>diagnose sys session list</code> ilə yoxlayın.</p>
+</div>
+        </section>
+
+        <section id="probe" class="section-card">
+            <h2 class="section-title">{{i:radar}} 3. Probe Növləri</h2>
+<div class="table-wrap">
+    <table class="data-table">
+        <thead><tr><th>Protokol</th><th>Nə vaxt</th></tr></thead>
+        <tbody>
+            <tr><td><strong>ping</strong></td><td>Ən sadə; hədəf ICMP-yə cavab verməlidir</td></tr>
+            <tr><td><strong>tcp-echo / udp-echo</strong></td><td>Xüsusi echo xidməti olan hədəflər</td></tr>
+            <tr><td><strong>http</strong></td><td>Veb xidmətinin həqiqətən cavab verdiyini yoxlamaq (daha dəqiq)</td></tr>
+            <tr><td><strong>dns</strong></td><td>DNS serverin əlçatanlığı</td></tr>
+        </tbody>
+    </table>
+</div>
+        </section>
+
+        <section id="verify" class="section-card">
+            <h2 class="section-title">{{i:search-check}} 4. Yoxlama</h2>
+<div class="code-block">
+    <pre><code>diagnose sys link-monitor status
+get router info routing-table all</code></pre>
+    <p class="code-note">Status "alive" və ya "dead", gecikmə və itki sayğaclarını göstərir. Failover zamanı routing cədvəlində default route-un dəyişdiyini görmək olar.</p>
+</div>
+<div class="note-box">
+    {{i:lightbulb}}
+    <p class="text-neutral-800">SD-WAN istifadə edirsinizsə link monitor əvəzinə SD-WAN <strong>health check</strong> (performance SLA) istifadə olunur — növbəti dərslərdə.</p>
+</div>
+        </section>
+
+<!--END-->

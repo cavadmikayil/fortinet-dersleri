@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>Security Fabric, Automation Stitch və Threat Feed — Fortinet Dərsləri</title>
+    <meta name="description" content="Fabric root və downstream, connector növləri, external threat feed, automation stitch (trigger və action) və security rating.">
+    <link rel="canonical" href="https://cavadmikayil.github.io/fortinet-dersleri/lessons/nse4-automation-fabric.html">
+    <meta name="theme-color" content="#0a0a0a">
+    <meta name="author" content="Cavad Mikayil">
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="../assets/favicon-32.png" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Fortinet Dərsləri">
+    <meta property="og:locale" content="az_AZ">
+    <meta property="og:title" content="Security Fabric, Automation Stitch və Threat Feed — Fortinet Dərsləri">
+    <meta property="og:description" content="Fabric root və downstream, connector növləri, external threat feed, automation stitch (trigger və action) və security rating.">
+    <meta property="og:url" content="https://cavadmikayil.github.io/fortinet-dersleri/lessons/nse4-automation-fabric.html">
+    <meta property="og:image" content="https://cavadmikayil.github.io/fortinet-dersleri/assets/og.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="../assets/fonts.css">
+    <link rel="stylesheet" href="../assets/theme.css">
+    <link rel="stylesheet" href="../assets/lesson.css">
+    <link rel="stylesheet" href="../assets/site.css">
+    <link rel="stylesheet" href="../assets/tailwind.css">
+</head>
+<body class="antialiased">
+
+    <header class="lesson-header" data-site-header>
+        <div class="lesson-header-inner">
+            <div class="lesson-head-title">
+                <a href="../index.html#nse4" class="lesson-back" title="Bütün dərslər"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-left"></use></svg></a>
+                <h1><svg class="icon text-amber-600" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#workflow"></use></svg> Security Fabric, Automation Stitch və Threat Feed</h1>
+                <span class="lesson-badge">NSE 4 · 53-ci dərs</span>
+            </div>
+            <nav class="lesson-nav" aria-label="Dərsin bölmələri">
+                <a href="#intro" class="nav-link">Giriş</a>
+                <a href="#setup" class="nav-link">Quraşdırma</a>
+                <a href="#connectors" class="nav-link">Connector-lar</a>
+                <a href="#stitch" class="nav-link">Automation</a>
+                <a href="#rating" class="nav-link">Security Rating</a>
+                <a href="#videos" class="nav-link">Video</a>
+                <a href="../quiz.html?t=n53" class="nav-link nav-quiz"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#notebook-pen"></use></svg> Quiz</a>
+                <button class="theme-toggle-btn" aria-label="Tema dəyiş"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#moon"></use></svg></button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 sm:px-6 py-8 max-w-6xl">
+        <section id="intro" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#workflow"></use></svg> Giriş: Cihazlar Bir-biri ilə Danışır</h2>
+<p class="lead"><strong>Security Fabric</strong> FortiGate və digər Fortinet məhsullarını (FortiAnalyzer, FortiSwitch, FortiAP, FortiClient EMS və s.) bir sistemə birləşdirir: ortaq topologiya, log, təhdid məlumatı və avtomatik cavab. FortiGate Fabric-in mərkəzində <strong>root</strong> rolundadır.</p>
+        </section>
+
+        <section id="setup" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#settings"></use></svg> 1. Fabric Qurmaq</h2>
+<div class="code-block">
+    <pre><code># Root FortiGate
+config system csf
+    set status enable
+    set group-name "FABRIC-HQ"
+    set group-password &lt;parol&gt;
+end
+
+# Downstream FortiGate
+config system csf
+    set status enable
+    set upstream "10.0.0.1"
+end
+
+config system interface
+    edit "port2"
+        set allowaccess ping https fabric
+    next
+end</code></pre>
+    <p class="code-note">Downstream cihaz root-a qoşulur və root-da <strong>authorize</strong> edilir. Əlaqə üçün interfeysdə <code>fabric</code> access açıq olmalıdır (Fabric xidməti TCP 8013 istifadə edir).</p>
+</div>
+        </section>
+
+        <section id="connectors" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#plug"></use></svg> 2. Fabric Connector-ları</h2>
+<div class="table-wrap mb-6">
+    <table class="data-table">
+        <thead><tr><th>Növ</th><th>Nə üçün</th></tr></thead>
+        <tbody>
+            <tr><td><strong>SDN connector</strong></td><td>AWS, Azure, GCP, VMware, Nutanix — dinamik address obyektləri</td></tr>
+            <tr><td><strong>FortiClient EMS</strong></td><td>Endpoint məlumatı və ZTNA tag-ları</td></tr>
+            <tr><td><strong>Threat feed</strong></td><td>Xarici IP/domen/hash siyahıları (policy-də avtomatik yenilənən obyekt)</td></tr>
+            <tr><td><strong>FortiAnalyzer / FortiManager</strong></td><td>Mərkəzi log və idarəetmə</td></tr>
+        </tbody>
+    </table>
+</div>
+<div class="code-block">
+    <pre><code>config system external-resource
+    edit "BLOCK-IPS"
+        set type address
+        set resource "https://feeds.example.az/bad-ips.txt"
+        set refresh-rate 5
+    next
+end</code></pre>
+    <p class="code-note">Threat feed-dəki IP-lər FortiGate-də dinamik address obyekti kimi görünür və firewall policy-də bloklamaq üçün istifadə olunur. <code>refresh-rate</code> dəqiqə ilədir.</p>
+</div>
+        </section>
+
+        <section id="stitch" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#zap"></use></svg> 3. Automation Stitch</h2>
+<p class="text-neutral-700 mb-6"><strong>Automation stitch</strong> = <strong>trigger</strong> (hadisə) + <strong>action</strong> (cavab). Məsələn: admin girişi uğursuz olanda e-poçt göndər, HA failover olanda Slack-ə yaz, yoluxmuş host aşkarlananda onu karantinə al.</p>
+<div class="table-wrap mb-6">
+    <table class="data-table">
+        <thead><tr><th>Trigger nümunələri</th><th>Action nümunələri</th></tr></thead>
+        <tbody>
+            <tr><td>Event log (logid / ad), konfiqurasiya dəyişikliyi</td><td>E-poçt, bildiriş (Slack/Teams)</td></tr>
+            <tr><td>HA failover, conserve mode, lisenziyanın bitməsi</td><td>CLI skript icrası</td></tr>
+            <tr><td>Compromised host (IOC), FortiAnalyzer event handler</td><td>Webhook (HTTP POST)</td></tr>
+            <tr><td>Cədvəl (schedule), daxil olan webhook</td><td>IP-ni ban etmək, FortiClient/switch karantini</td></tr>
+        </tbody>
+    </table>
+</div>
+<div class="code-block">
+    <pre><code>config system automation-trigger
+    edit "HA-FAILOVER"
+        set event-type ha-failover
+    next
+end
+
+config system automation-action
+    edit "NOTIFY-IT"
+        set action-type email
+        set email-to "it@example.az"
+    next
+end
+
+config system automation-stitch
+    edit "ALERT-HA"
+        set trigger "HA-FAILOVER"
+        config actions
+            edit 1
+                set action "NOTIFY-IT"
+            next
+        end
+    next
+end</code></pre>
+    <p class="code-note">E-poçt üçün SMTP server (Email Service) qurulmalıdır.</p>
+</div>
+        </section>
+
+        <section id="rating" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#gauge"></use></svg> 4. Security Rating</h2>
+<p class="text-neutral-700">Security Fabric → <strong>Security Rating</strong> konfiqurasiyanı best practice-lərə qarşı yoxlayır və bal verir (firewall policy, VPN, FortiGuard, admin təhlükəsizliyi və s.). Tövsiyələri tətbiq etdikcə bal artır; hər tövsiyə üçün səbəb və düzəliş addımı göstərilir.</p>
+        </section>
+
+        <section id="videos" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-youtube"></use></svg> Video Dərslər</h2>
+            <p class="lead">Mövzunu praktikada görmək üçün müəllifin YouTube kanalındakı video dərslər (yeni pəncərədə açılır).</p>
+            <div class="video-list">
+                <a class="video-link" href="https://www.youtube.com/watch?v=jcbZGMO6_Ps" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-play"></use></svg><span>Fortigate Firewall Email Alert ilə login və konfig dəyişikliyindən xəbərdar olmaq, Lisenziya bitməsi</span><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#external-link"></use></svg></a>
+                <a class="video-link" href="https://www.youtube.com/watch?v=vcv25qbbHtk" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-play"></use></svg><span>Fortigate Automation ilə IPsec Tunnel down olanda mail almaq</span><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#external-link"></use></svg></a>
+            </div>
+        </section>
+
+        <section class="section-card lesson-end" data-lesson="lessons/nse4-automation-fabric.html">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#flag"></use></svg> Dərsi bitirdiniz?</h2>
+            <p class="lead">Dərsi oxumusunuzsa qeyd edin — irəliləyişiniz Ana Səhifədə görünür. Sonra 6 sualdan ibarət testlə özünüzü yoxlayın.</p>
+            <div class="lesson-end-actions">
+                <button type="button" class="done-btn" data-href="lessons/nse4-automation-fabric.html" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-dot"></use></svg> <span>Oxudum</span></button>
+                <a class="btn-primary" href="../quiz.html?t=n53"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#notebook-pen"></use></svg> Mövzu testi</a>
+            </div>
+            <nav class="pager" aria-label="Dərslər arasında keçid"><a class="pager-link" href="nse4-logging-reports.html"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-left"></use></svg> <span><small>Əvvəlki dərs</small>Logging: Növlər, Severity, Destination və Filtrlər</span></a><a class="pager-link next" href="nse4-debug-flow.html"><span><small>Növbəti dərs</small>Debug Flow: Paketin FortiGate-dəki Yolunu İzləmək</span> <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-right"></use></svg></a></nav>
+        </section>
+    </main>
+
+    <footer class="brand-footer">
+        <div class="brand-footer-inner">
+            <div class="brand-footer-top">
+                <div>
+                    <a href="../index.html" class="brand-footer-name"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#shield-check"></use></svg> Fortinet Dərsləri</a>
+                    <p class="brand-footer-tagline">Cavad Mikayil — IT Director, IT Instructor, Network Security Engineer · PCNSA · FCP · Security+ · 2xCCNA</p>
+                </div>
+                <nav class="brand-footer-links" aria-label="Footer keçidləri">
+                    <a href="../index.html">Ana Səhifə</a>
+                    <a href="../quiz.html">Quiz</a>
+                    <a href="../cli.html">CLI Arayışı</a>
+                    <a href="https://portal.cavadmikayil.com/" target="_blank" rel="noopener">Təlim Portalı</a>
+                </nav>
+            </div>
+            <div class="brand-footer-social-wrap">
+                <div class="brand-footer-social" aria-label="Sosial şəbəkələr">
+                    <a href="https://youtube.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="YouTube kanalı" aria-label="YouTube kanalı"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-youtube"></use></svg></a>
+                    <a href="https://az.linkedin.com/in/cavad-mikayil-0a8153212" target="_blank" rel="noopener noreferrer" title="LinkedIn" aria-label="LinkedIn"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-linkedin-in"></use></svg></a>
+                    <a href="https://instagram.com/cavadmikayil.com_" target="_blank" rel="noopener noreferrer" title="Instagram" aria-label="Instagram"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-instagram"></use></svg></a>
+                    <a href="https://t.me/cavadmikayil" target="_blank" rel="noopener noreferrer" title="Telegram" aria-label="Telegram"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-telegram"></use></svg></a>
+                    <a href="https://tiktok.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="TikTok" aria-label="TikTok"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-tiktok"></use></svg></a>
+                    <a href="https://cavadmikayil.com" target="_blank" rel="noopener noreferrer" title="Blog sayt" aria-label="Blog sayt"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#globe"></use></svg></a>
+                    <a href="mailto:info@cavadmikayil.com" title="Email" aria-label="Email"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#mail"></use></svg></a>
+                </div>
+            </div>
+            <p class="brand-footer-disclaimer">Fortinet, FortiGate, FortiManager, FortiAnalyzer və digər məhsul adları Fortinet, Inc. şirkətinin ticarət nişanlarıdır. Bu sayt müstəqil təhsil resursudur və Fortinet ilə rəsmi əlaqəsi yoxdur.</p>
+            <p class="brand-footer-copy">&copy; 2026 <strong>Cavad Mikayil</strong>. Bütün hüquqlar qorunur.</p>
+        </div>
+    </footer>
+
+    <script src="../assets/lesson.js"></script>
+    <script src="../assets/theme.js"></script>
+</body>
+</html>

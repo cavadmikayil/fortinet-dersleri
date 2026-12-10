@@ -1,0 +1,84 @@
+<!--PAGE title="SSL/SSH Inspection: Certificate və Deep Inspection" icon="lock-keyhole" nav="intro:Giriş|modes:Rejimlər|ca:CA|exempt:İstisnalar|problems:Problemlər"-->
+        <section id="intro" class="section-card">
+            <h2 class="section-title">{{i:lock-keyhole}} Giriş: Şifrəli Trafikdə Zərərli Məzmun</h2>
+<p class="lead">Bu gün trafikin böyük hissəsi HTTPS-dir. Şifrəni açmadan AV, IPS və web filter məzmuna baxa bilmir. <strong>SSL inspection</strong> FortiGate-i "man-in-the-middle" kimi qoyub trafiki açır, yoxlayır və yenidən şifrələyir.</p>
+        </section>
+
+        <section id="modes" class="section-card">
+            <h2 class="section-title">{{i:layers}} 1. İki Rejim</h2>
+<div class="table-wrap">
+    <table class="data-table">
+        <thead><tr><th></th><th>Certificate inspection</th><th>Deep inspection</th></tr></thead>
+        <tbody>
+            <tr><td><strong>Nə edir</strong></td><td>Yalnız SNI və sertifikat adını oxuyur</td><td>Şifrəni açır, məzmunu yoxlayır, yenidən şifrələyir</td></tr>
+            <tr><td><strong>Klient sertifikatı</strong></td><td>Lazım deyil</td><td>FortiGate CA sertifikatı klientdə <strong>etibarlı</strong> olmalıdır</td></tr>
+            <tr><td><strong>Nələr işləyir</strong></td><td>Domen əsaslı web filter, kateqoriya</td><td>AV, IPS, app control, tam URL filter, DLP</td></tr>
+            <tr><td><strong>Təsir</strong></td><td>Aşağı</td><td>Daha çox CPU, sertifikat idarəsi</td></tr>
+        </tbody>
+    </table>
+</div>
+        </section>
+
+        <section id="ca" class="section-card">
+            <h2 class="section-title">{{i:file-key}} 2. CA Sertifikatının Paylanması</h2>
+<ol class="steps max-w-3xl mx-auto mb-6">
+    <li><p class="text-neutral-700">FortiGate deep inspection üçün <strong>CA sertifikatı</strong> (defolt <code>Fortinet_CA_SSL</code> və ya öz CA-nızdan imzalanmış sertifikat) ilə hər saytın sertifikatını yenidən imzalayır.</p></li>
+    <li><p class="text-neutral-700">CA sertifikatını export edin (System → Certificates).</p></li>
+    <li><p class="text-neutral-700">Onu bütün klientlərin <strong>Trusted Root CA</strong> siyahısına əlavə edin (domen mühitində GPO, mobil cihazlarda MDM).</p></li>
+    <li><p class="text-neutral-700">Klientdə HTTPS saytı açın — sertifikat xəbərdarlığı çıxmamalıdır.</p></li>
+</ol>
+<div class="note-box">
+    {{i:triangle-alert}}
+    <p class="text-neutral-800">Defolt Fortinet CA hər cihazda eynidir və təhlükəsizlik baxımından zəifdir. Mümkünsə <strong>öz daxili CA</strong>-nızdan (intermediate CA) istifadə edin.</p>
+</div>
+        </section>
+
+        <section id="exempt" class="section-card">
+            <h2 class="section-title">{{i:eye-off}} 3. İstisnalar (Exempt)</h2>
+<p class="text-neutral-700 mb-6">Bəzi trafiki şifrəsini açmaq nə texniki, nə hüquqi baxımdan düzgündür. İstisna ilə həmin saytları yoxlamadan keçirmək olar:</p>
+<div class="feature-grid mb-6">
+    <div class="feature-item">{{i:landmark}}<p class="text-neutral-700"><strong>Maliyyə və bank, sağlamlıq:</strong> məxfilik üçün FortiGuard kateqoriyaları ilə istisna.</p></div>
+    <div class="feature-item">{{i:pin}}<p class="text-neutral-700"><strong>Certificate pinning:</strong> bəzi tətbiqlər yalnız öz sertifikatını qəbul edir — deep inspection onları pozur. Belə domenləri istisna edin.</p></div>
+    <div class="feature-item">{{i:refresh-cw}}<p class="text-neutral-700"><strong>Windows Update, mobil tətbiq xidmətləri:</strong> tez-tez istisna siyahısında olur.</p></div>
+    <div class="feature-item">{{i:scale}}<p class="text-neutral-700"><strong>Hüquqi məqam:</strong> işçilərə şifrəli trafikin yoxlanıldığı barədə məlumat verin və şirkət siyasətində qeyd edin.</p></div>
+</div>
+<div class="code-block">
+    <pre><code>config firewall ssl-ssh-profile
+    edit "DEEP-CUSTOM"
+        config https
+            set ports 443
+            set status deep-inspection
+        end
+        config ssh
+            set status deep-inspection
+        end
+        set caname "Corp-Inspection-CA"
+        set untrusted-server-cert allow
+        config ssl-exempt
+            edit 1
+                set type fortiguard-category
+                set fortiguard-category 31
+            next
+        end
+    next
+end</code></pre>
+    <p class="code-note"><code>caname</code> sertifikatı imzalayan CA-dır. İstisna siyahısı (<code>ssl-exempt</code>) kateqoriya, ünvan və ya sertifikat əsaslıdır.</p>
+</div>
+        </section>
+
+        <section id="problems" class="section-card">
+            <h2 class="section-title">{{i:bug}} 4. Tipik Xətalar</h2>
+<div class="table-wrap">
+    <table class="data-table">
+        <thead><tr><th>Əlamət</th><th>Səbəb</th></tr></thead>
+        <tbody>
+            <tr><td>Brauzerdə <code>NET::ERR_CERT_AUTHORITY_INVALID</code></td><td>FortiGate CA klientdə etibarlı kök kimi quraşdırılmayıb</td></tr>
+            <tr><td>Konkret tətbiq/sayt "qırılır"</td><td>Certificate pinning — saytı istisna edin</td></tr>
+            <tr><td>Çox yavaşlıq</td><td>Dərin inspection yükü — istisnalar, uyğun model, yalnız lazım olan policy-lərdə</td></tr>
+            <tr><td>HTTP/3 (QUIC) yoxlanmır</td><td>UDP 443 trafiki bloklayın ki, brauzer TCP-yə qayıtsın</td></tr>
+        </tbody>
+    </table>
+</div>
+        </section>
+
+<!--END-->

@@ -1,0 +1,88 @@
+<!--PAGE title="Lokal İstifadəçilər, Qruplar və LDAP/Active Directory" icon="users" nav="intro:Giriş|local:Local|ldap:LDAP|groups:AD qrupları|test:Test"-->
+        <section id="intro" class="section-card">
+            <h2 class="section-title">{{i:users}} Giriş: Kimlər İnternetə Çıxa Bilər?</h2>
+<p class="lead">IP ünvan istifadəçini tam təmsil etmir. <strong>Identity-based policy</strong> qaydanı IP əvəzinə <strong>istifadəçi və qrupa</strong> bağlayır. İstifadəçilər FortiGate-in lokal bazasında ola bilər, amma real şəbəkələrdə əsas mənbə <strong>Active Directory (LDAP)</strong>-dir.</p>
+        </section>
+
+        <section id="local" class="section-card">
+            <h2 class="section-title">{{i:user}} 1. Lokal İstifadəçilər və Qruplar</h2>
+<div class="code-block">
+    <pre><code>config user local
+    edit "ali.mammadov"
+        set type password
+        set passwd &lt;parol&gt;
+    next
+end
+
+config user group
+    edit "LOCAL-USERS"
+        set member "ali.mammadov"
+    next
+end</code></pre>
+    <p class="code-note">Lokal bazadan kiçik mühitlər, müvəqqəti istifadəçilər və ehtiyat hesablar üçün istifadə olunur. Çox istifadəçili mühitdə AD ilə inteqrasiya daha idarə olunandır.</p>
+</div>
+        </section>
+
+        <section id="ldap" class="section-card">
+            <h2 class="section-title">{{i:server}} 2. LDAP Server Qurmaq</h2>
+<div class="code-block">
+    <pre><code>config user ldap
+    edit "AD-HQ"
+        set server "10.0.0.10"
+        set cnid "sAMAccountName"
+        set dn "dc=example,dc=az"
+        set type regular
+        set username "CN=svc-fgt,OU=Service,DC=example,DC=az"
+        set password &lt;parol&gt;
+        set secure ldaps
+        set port 636
+    next
+end</code></pre>
+    <p class="code-note"><code>dn</code> axtarışın başladığı kökdür. <code>type regular</code> + <code>username/password</code> — FortiGate-in AD-ya <strong>bind</strong> olduğu xidmət hesabıdır (minimum hüquqla, yalnız oxumaq). <code>cnid sAMAccountName</code> AD-də login adı sahəsidir. LDAPS portu 636-dır; şifrəsiz LDAP 389-dur.</p>
+</div>
+<div class="feature-grid">
+    <div class="feature-item">{{i:lock}}<p class="text-neutral-700"><strong>LDAPS və ya StartTLS:</strong> parol açıq mətnlə getməsin; AD sertifikatını yoxlamaq üçün CA sertifikatı FortiGate-ə import edilir.</p></div>
+    <div class="feature-item">{{i:key-round}}<p class="text-neutral-700"><strong>Bind hesabı:</strong> adi istifadəçi hesabı yox, xüsusi xidmət hesabı; parolu müddətsiz, hüquqları minimum.</p></div>
+    <div class="feature-item">{{i:folder-tree}}<p class="text-neutral-700"><strong>GUI-də "Browse":</strong> DN-ni seçməyə və qrupları görməyə imkan verir — səhv DN ən çox rast gəlinən problemdir.</p></div>
+</div>
+        </section>
+
+        <section id="groups" class="section-card">
+            <h2 class="section-title">{{i:folder-tree}} 3. AD Qruplarını FortiGate Qrupuna Bağlamaq</h2>
+<div class="code-block">
+    <pre><code>config user group
+    edit "VPN-USERS"
+        set member "AD-HQ"
+        config match
+            edit 1
+                set server-name "AD-HQ"
+                set group-name "CN=VPN-Users,OU=Groups,DC=example,DC=az"
+            next
+        end
+    next
+end</code></pre>
+    <p class="code-note">FortiGate qrupu AD qrupuna <code>match</code> ilə bağlanır; istifadəçi həmin AD qrupunun üzvüdürsə FortiGate qrupuna daxil sayılır. Bu qrup policy-də <strong>source</strong> kimi seçilir.</p>
+</div>
+        </section>
+
+        <section id="test" class="section-card">
+            <h2 class="section-title">{{i:bug}} 4. Test və Troubleshooting</h2>
+<div class="code-block">
+    <pre><code>diagnose test authserver ldap AD-HQ istifadeci parol
+diagnose debug application fnbamd -1
+diagnose debug enable</code></pre>
+    <p class="code-note">Autentifikasiya prosesi <code>fnbamd</code> daemon-undadır. Debug çıxışında bind uğurlu olub-olmadığı, istifadəçinin tapılıb-tapılmadığı və qrupların nə qaytardığı görünür.</p>
+</div>
+<div class="table-wrap">
+    <table class="data-table">
+        <thead><tr><th>Problem</th><th>Yoxlayın</th></tr></thead>
+        <tbody>
+            <tr><td>Bind uğursuz</td><td>Bind hesabının DN-i və parolu, port (389/636), CA sertifikatı</td></tr>
+            <tr><td>İstifadəçi tapılmır</td><td>Base DN, <code>cnid</code> (sAMAccountName vs userPrincipalName)</td></tr>
+            <tr><td>İstifadəçi tapılır, qrup uyğun gəlmir</td><td>Qrupun tam DN-i, <code>group-object-filter</code>, iç-içə qruplar</td></tr>
+        </tbody>
+    </table>
+</div>
+        </section>
+
+<!--END-->

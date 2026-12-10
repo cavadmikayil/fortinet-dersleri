@@ -1,0 +1,95 @@
+<!--PAGE title="IPsec Dial-up VPN: Remote Access və FortiClient" icon="laptop" nav="intro:Giriş|server:Dial-up server|split:Split tunneling|policy:Phase 2 və policy|mfa:MFA|verify:Yoxlama"-->
+        <section id="intro" class="section-card">
+            <h2 class="section-title">{{i:laptop}} Giriş: Evdən Ofis Şəbəkəsinə</h2>
+<p class="lead">Site-to-site tunel iki sabit şəbəkəni birləşdirir. <strong>Dial-up (remote access) VPN</strong> isə istənilən yerdən qoşulan tək istifadəçilər üçündür: klient (adətən <strong>FortiClient</strong>) FortiGate-ə qoşulur, daxili şəbəkədən IP alır və korporativ resurslara çıxır.</p>
+        </section>
+
+        <section id="server" class="section-card">
+            <h2 class="section-title">{{i:server}} 1. Phase 1 (Dynamic)</h2>
+<div class="code-block">
+    <pre><code>config vpn ipsec phase1-interface
+    edit "DIALUP"
+        set type dynamic
+        set interface "wan1"
+        set ike-version 2
+        set peertype any
+        set mode-cfg enable
+        set proposal aes256-sha256
+        set dhgrp 14
+        set ipv4-start-ip 10.99.0.10
+        set ipv4-end-ip 10.99.0.200
+        set ipv4-netmask 255.255.255.0
+        set ipv4-dns-server1 10.0.0.10
+        set ipv4-split-include "NET-LAN"
+        set authusrgrp "VPN-USERS"
+        set psksecret &lt;açar&gt;
+    next
+end</code></pre>
+    <p class="code-note"><code>type dynamic</code> — klientin IP-si əvvəlcədən məlum deyil. <code>mode-cfg</code> klientə daxili IP, DNS və split tunnel siyahısı verir. <code>authusrgrp</code> istifadəçilərin kimliyini LDAP/RADIUS/lokal qrup ilə yoxlayır.</p>
+</div>
+        </section>
+
+        <section id="split" class="section-card">
+            <h2 class="section-title">{{i:split}} 2. Split və Full Tunnel</h2>
+<div class="table-wrap">
+    <table class="data-table">
+        <thead><tr><th></th><th>Split tunnel</th><th>Full tunnel</th></tr></thead>
+        <tbody>
+            <tr><td><strong>Trafik</strong></td><td>Yalnız korporativ şəbəkələr tunelə gedir</td><td>Bütün trafik tunelə gedir</td></tr>
+            <tr><td><strong>Bant genişliyi</strong></td><td>Qənaətli</td><td>FortiGate-ə yük</td></tr>
+            <tr><td><strong>Təhlükəsizlik</strong></td><td>İnternet trafiki firewall-dan keçmir</td><td>Bütün trafik firewall-da yoxlanılır</td></tr>
+        </tbody>
+    </table>
+</div>
+        </section>
+
+        <section id="policy" class="section-card">
+            <h2 class="section-title">{{i:brick-wall}} 3. Phase 2, Route və Policy</h2>
+<div class="code-block">
+    <pre><code>config vpn ipsec phase2-interface
+    edit "DIALUP-P2"
+        set phase1name "DIALUP"
+        set proposal aes256-sha256
+        set src-subnet 0.0.0.0 0.0.0.0
+    next
+end
+
+config firewall policy
+    edit 50
+        set name "VPN-to-LAN"
+        set srcintf "DIALUP"
+        set dstintf "lan"
+        set srcaddr "all"
+        set dstaddr "NET-LAN"
+        set groups "VPN-USERS"
+        set action accept
+        set schedule "always"
+        set service "ALL"
+    next
+end</code></pre>
+    <p class="code-note">Dial-up VPN-də klient IP-ləri dinamik olduğuna görə policy-də <code>srcaddr</code> adətən <code>all</code> olur, giriş isə <strong>istifadəçi qrupu</strong> ilə məhdudlaşdırılır. VPN istifadəçilərinə yalnız lazım olan şəbəkə və servisləri açın.</p>
+</div>
+        </section>
+
+        <section id="mfa" class="section-card">
+            <h2 class="section-title">{{i:fingerprint}} 4. MFA və Təhlükəsizlik</h2>
+<div class="feature-grid">
+    <div class="feature-item">{{i:key-round}}<p class="text-neutral-700"><strong>İki faktor:</strong> FortiToken ilə OTP — oğurlanmış parol tək kifayət etmir.</p></div>
+    <div class="feature-item">{{i:map-pin}}<p class="text-neutral-700"><strong>Geo-məhdudiyyət:</strong> local-in policy ilə VPN portlarını yalnız icazəli ölkələrə açmaq.</p></div>
+    <div class="feature-item">{{i:refresh-cw}}<p class="text-neutral-700"><strong>Yeniləmələr:</strong> FortiOS və FortiClient-i aktual saxlayın; VPN interfeysi hücumçuların əsas hədəfidir.</p></div>
+    <div class="feature-item">{{i:shield-check}}<p class="text-neutral-700"><strong>Endpoint yoxlaması:</strong> EMS ilə cihazın vəziyyətinə görə giriş (ZTNA).</p></div>
+</div>
+        </section>
+
+        <section id="verify" class="section-card">
+            <h2 class="section-title">{{i:search-check}} 5. Yoxlama</h2>
+<div class="code-block">
+    <pre><code>diagnose vpn ike gateway list
+diagnose vpn tunnel list
+get vpn ipsec tunnel summary
+diagnose debug application ike -1</code></pre>
+    <p class="code-note">Klient qoşula bilmirsə: IKE debug-da PSK/istifadəçi xətası, <code>no proposal chosen</code> və ya xauth/EAP səhvi axtarın. Qoşulur, amma resursa çatmır — route (klientdə split tunnel siyahısı) və policy-ni yoxlayın.</p>
+</div>
+        </section>
+
+<!--END-->

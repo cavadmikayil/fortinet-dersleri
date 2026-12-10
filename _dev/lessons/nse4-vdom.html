@@ -1,0 +1,89 @@
+<!--PAGE title="VDOM: Virtual Domain-lər və Inter-VDOM Link" icon="layers-2" nav="intro:Giriş|modes:Rejimlər|scope:Global və VDOM|link:Inter-VDOM link|admin:Admin və limit"-->
+        <section id="intro" class="section-card">
+            <h2 class="section-title">{{i:layers-2}} Giriş: Bir Cihaz, Bir Neçə Virtual Firewall</h2>
+<p class="lead"><strong>VDOM</strong> bir fiziki FortiGate-i bir neçə müstəqil virtual firewall-a bölür: hər VDOM-un öz interfeysləri, policy-ləri, routing cədvəli, VPN-i və istifadəçiləri olur. MSSP-lər müştərilər üçün, böyük şirkətlər isə departamentləri ayırmaq üçün istifadə edir.</p>
+        </section>
+
+        <section id="modes" class="section-card">
+            <h2 class="section-title">{{i:toggle-right}} 1. VDOM Rejimləri</h2>
+<div class="table-wrap mb-6">
+    <table class="data-table">
+        <thead><tr><th>Rejim</th><th>Mənası</th></tr></thead>
+        <tbody>
+            <tr><td><strong>No VDOM</strong></td><td>Defolt: bütün konfiqurasiya tək (root) VDOM-dadır</td></tr>
+            <tr><td><strong>Split-task VDOM</strong></td><td>Yalnız idarəetmə (FG-traffic ayrıca root) — az istifadə olunur</td></tr>
+            <tr><td><strong>Multi VDOM</strong></td><td>Bir neçə traffic VDOM yaratmaq mümkündür</td></tr>
+        </tbody>
+    </table>
+</div>
+<div class="code-block">
+    <pre><code>config system global
+    set vdom-mode multi-vdom
+end
+
+config vdom
+    edit "CUSTOMER-A"
+    next
+end</code></pre>
+    <p class="code-note">Rejimi dəyişəndə FortiGate sizi çıxarır; yenidən daxil olub global və VDOM konfiqurasiyası arasında keçməyi öyrənmək lazımdır.</p>
+</div>
+        </section>
+
+        <section id="scope" class="section-card">
+            <h2 class="section-title">{{i:layers}} 2. Global Nə, VDOM Nədir?</h2>
+<div class="table-wrap mb-6">
+    <table class="data-table">
+        <thead><tr><th>Global (bütün cihaz)</th><th>VDOM (hər biri üçün ayrıca)</th></tr></thead>
+        <tbody>
+            <tr><td>Firmware, HA, FortiGuard, sistem vaxtı, super_admin hesabları</td><td>Firewall policy və obyektlər</td></tr>
+            <tr><td>Fiziki interfeys təyinatı (hansı VDOM-a aid olduğu)</td><td>Routing (static, OSPF, BGP)</td></tr>
+            <tr><td>VDOM resurs limitləri</td><td>VPN, istifadəçilər və qruplar, security profile-lar</td></tr>
+        </tbody>
+    </table>
+</div>
+<div class="code-block">
+    <pre><code>config global
+    config system interface
+        edit "port4"
+            set vdom "CUSTOMER-A"
+        next
+    end
+end</code></pre>
+    <p class="code-note">CLI-da <code>config global</code> və <code>config vdom → edit &lt;ad&gt;</code> arasında keçid edilir. Interfeys yalnız bir VDOM-a aiddir.</p>
+</div>
+        </section>
+
+        <section id="link" class="section-card">
+            <h2 class="section-title">{{i:link-2}} 3. Inter-VDOM Link</h2>
+<p class="text-neutral-700 mb-6">VDOM-lar bir-birindən izolədir. Aralarında trafik lazım olanda <strong>inter-VDOM link</strong> (virtual interfeys cütü) yaradılır; hər ucu bir VDOM-a verilir və orada adi interfeys kimi policy və route ilə istifadə olunur.</p>
+<div class="code-block">
+    <pre><code>config global
+    config system vdom-link
+        edit "vlink1"
+        next
+    end
+
+    config system interface
+        edit "vlink10"
+            set vdom "root"
+        next
+        edit "vlink11"
+            set vdom "CUSTOMER-A"
+        next
+    end
+end</code></pre>
+    <p class="code-note">Link yaradılanda <code>vlink10</code> və <code>vlink11</code> interfeysləri avtomatik əmələ gəlir. NP aparatı olan modellərdə daha sürətli NPU-vlink növündən də istifadə etmək olar.</p>
+</div>
+        </section>
+
+        <section id="admin" class="section-card">
+            <h2 class="section-title">{{i:user-lock}} 4. Admin Hüquqları və Resurs Limitləri</h2>
+<div class="feature-grid">
+    <div class="feature-item">{{i:user-lock}}<p class="text-neutral-700"><strong>VDOM admin:</strong> adminə yalnız müəyyən VDOM-lar verilir; o, başqa VDOM-u və global ayarları görmür.</p></div>
+    <div class="feature-item">{{i:crown}}<p class="text-neutral-700"><strong>super_admin:</strong> bütün VDOM və global ayarlara çıxış.</p></div>
+    <div class="feature-item">{{i:gauge}}<p class="text-neutral-700"><strong>Resurs limitləri:</strong> hər VDOM üçün maksimum sessiya, policy, istifadəçi sayı və s. (<code>config system vdom-property</code>).</p></div>
+    <div class="feature-item">{{i:ticket}}<p class="text-neutral-700"><strong>Lisenziya:</strong> bir çox modeldə bir neçə (məs. 10) VDOM lisenziyasız gəlir; daha çoxu üçün lisenziya alınır.</p></div>
+</div>
+        </section>
+
+<!--END-->

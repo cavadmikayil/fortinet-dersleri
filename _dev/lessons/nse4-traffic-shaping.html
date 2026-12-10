@@ -1,0 +1,85 @@
+<!--PAGE title="Traffic Shaping: Shared, Per-IP və Shaping Policy" icon="gauge" nav="intro:Giriş|types:Növlər|shared:Shared shaper|perip:Per-IP|policy:Shaping policy|notes:Qeydlər"-->
+        <section id="intro" class="section-card">
+            <h2 class="section-title">{{i:gauge}} Giriş: Bant Genişliyini Ədalətli Bölmək</h2>
+<p class="lead">Bir istifadəçinin video yükləməsi bütün ofisin internetini yavaşlatmamalıdır. <strong>Traffic shaping</strong> trafiki sürətə və prioritetə görə idarə edir: kritik xidmətlərə bant genişliyi ayırır, qalanını məhdudlaşdırır.</p>
+        </section>
+
+        <section id="types" class="section-card">
+            <h2 class="section-title">{{i:layers}} 1. Shaper Növləri</h2>
+<div class="table-wrap">
+    <table class="data-table">
+        <thead><tr><th>Növ</th><th>Nəyi idarə edir</th><th>Nümunə</th></tr></thead>
+        <tbody>
+            <tr><td><strong>Shared shaper</strong></td><td>Eyni shaper-i istifadə edən <strong>bütün</strong> sessiyaların ümumi bant genişliyi</td><td>"YouTube üçün cəmi 20 Mbps"</td></tr>
+            <tr><td><strong>Per-IP shaper</strong></td><td>Hər <strong>mənbə IP</strong> üçün ayrıca limit və/və ya maksimum paralel sessiya sayı</td><td>"Hər istifadəçiyə maksimum 5 Mbps"</td></tr>
+            <tr><td><strong>Interfeys limiti</strong></td><td>İnterfeysin ümumi gedən/gələn bant genişliyi</td><td>Provayder 100 Mbps verirsə, <code>outbandwidth</code> 100000</td></tr>
+        </tbody>
+    </table>
+</div>
+        </section>
+
+        <section id="shared" class="section-card">
+            <h2 class="section-title">{{i:share-2}} 2. Shared Shaper Parametrləri</h2>
+<div class="code-block">
+    <pre><code>config firewall shaper traffic-shaper
+    edit "SH-VIDEO"
+        set maximum-bandwidth 20000
+        set priority low
+    next
+    edit "SH-VOIP"
+        set guaranteed-bandwidth 2000
+        set maximum-bandwidth 5000
+        set priority high
+        set diffserv forward
+        set diffservcode 101110
+    next
+end</code></pre>
+    <p class="code-note"><code>guaranteed-bandwidth</code> — həmişə ayrılan minimum; <code>maximum-bandwidth</code> — yuxarı hədd; <code>priority</code> — bant genişliyi çatışmayanda kimin əvvəl xidmət alacağı. Bant genişliyi vahidi versiyaya görə kbps və ya Mbps ola bilər. <code>diffservcode</code> paketləri DSCP ilə işarələyir (EF = 101110).</p>
+</div>
+        </section>
+
+        <section id="perip" class="section-card">
+            <h2 class="section-title">{{i:user}} 3. Per-IP Shaper</h2>
+<div class="code-block">
+    <pre><code>config firewall shaper per-ip-shaper
+    edit "PERIP-5M"
+        set max-bandwidth 5000
+        set max-concurrent-session 500
+    next
+end</code></pre>
+    <p class="code-note">Hər mənbə IP ayrıca hesablanır: bir istifadəçi limiti aşsa yalnız o yavaşlayır. Bunu policy-yə və ya shaping policy-yə bağlayırsınız.</p>
+</div>
+        </section>
+
+        <section id="policy" class="section-card">
+            <h2 class="section-title">{{i:list-checks}} 4. Shaping Policy və Reverse Shaper</h2>
+<p class="text-neutral-700 mb-6">Shaper-i tətbiq etmək üçün iki yol var: birbaşa firewall policy-də seçmək və ya ayrıca <strong>traffic shaping policy</strong> yaratmaq. Shaping policy trafiki service, application, URL kateqoriyası, ISDB və ya istifadəçiyə görə seçə bilir — daha çevikdir.</p>
+<div class="code-block">
+    <pre><code>config firewall shaping-policy
+    edit 1
+        set name "LIMIT-VIDEO"
+        set service "ALL"
+        set srcaddr "LAN-NET"
+        set dstaddr "all"
+        set internet-service enable
+        set internet-service-name "Google-YouTube"
+        set traffic-shaper "SH-VIDEO"
+        set traffic-shaper-reverse "SH-VIDEO"
+        set per-ip-shaper "PERIP-5M"
+    next
+end</code></pre>
+    <p class="code-note"><code>traffic-shaper</code> gedən (outbound), <code>traffic-shaper-reverse</code> isə qayıdan (reply) istiqamətə tətbiq olunur. İnternetdən yükləmə çox vaxt reply istiqamətdədir — reverse shaper unudulmasın.</p>
+</div>
+        </section>
+
+        <section id="notes" class="section-card">
+            <h2 class="section-title">{{i:lightbulb}} 5. Praktik Qeydlər</h2>
+<div class="feature-grid">
+    <div class="feature-item">{{i:zap}}<p class="text-neutral-700"><strong>Offload:</strong> shaping tətbiq olunan sessiyalar bəzi modellərdə NP offload-dan çıxa bilər (CPU yükü).</p></div>
+    <div class="feature-item">{{i:timer}}<p class="text-neutral-700"><strong>Vaxt:</strong> shaper yalnız tətbiq olunduğu istiqamətdə <strong>çıxış (egress)</strong> üzrə işləyir.</p></div>
+    <div class="feature-item">{{i:search-check}}<p class="text-neutral-700"><strong>Yoxlama:</strong> <code>diagnose firewall shaper traffic-shaper list</code>, <code>diagnose firewall shaper per-ip-shaper list</code>.</p></div>
+    <div class="feature-item">{{i:network}}<p class="text-neutral-700"><strong>QoS:</strong> DSCP işarələməsi yalnız qarşı şəbəkə avadanlığı (switch/router) buna əməl edərsə təsir edir.</p></div>
+</div>
+        </section>
+
+<!--END-->

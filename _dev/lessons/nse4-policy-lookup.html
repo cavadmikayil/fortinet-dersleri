@@ -1,0 +1,77 @@
+<!--PAGE title="Firewall Policy: Uyğunlaşma və Sıra" icon="brick-wall" nav="intro:Giriş|criteria:Meyarlar|order:Sıra|lookup:Lookup alətləri|deny:Deny davranışı"-->
+        <section id="intro" class="section-card">
+            <h2 class="section-title">{{i:brick-wall}} Giriş: İlk Uyğun Gələn Qayda Qalib Gəlir</h2>
+<p class="lead">Yeni sessiya üçün FortiGate policy-ləri <strong>yuxarıdan aşağı</strong> yoxlayır və <strong>ilk uyğun gələnini</strong> tətbiq edir. Qaydanın sırası düzgün deyilsə, ən dəqiq qayda heç vaxt işləməyə bilər.</p>
+        </section>
+
+        <section id="criteria" class="section-card">
+            <h2 class="section-title">{{i:list-checks}} 1. Uyğunlaşma Meyarları</h2>
+<div class="table-wrap mb-6">
+    <table class="data-table">
+        <thead><tr><th>Meyar</th><th>Nümunə</th></tr></thead>
+        <tbody>
+            <tr><td><strong>Incoming interface/zone</strong></td><td>lan</td></tr>
+            <tr><td><strong>Outgoing interface/zone</strong></td><td>wan1</td></tr>
+            <tr><td><strong>Source</strong></td><td>Address, address group, istifadəçi/qrup, cihaz</td></tr>
+            <tr><td><strong>Destination</strong></td><td>Address, VIP obyekti və ya Internet Service (ISDB)</td></tr>
+            <tr><td><strong>Schedule</strong></td><td>always, iş saatları</td></tr>
+            <tr><td><strong>Service</strong></td><td>HTTPS, DNS, ALL</td></tr>
+        </tbody>
+    </table>
+</div>
+<div class="note-box">
+    {{i:lightbulb}}
+    <p class="text-neutral-800">Policy <strong>bütün</strong> meyarlar eyni anda uyğun gələndə seçilir. Biri uyğunsuzdursa FortiGate növbəti policy-yə keçir.</p>
+</div>
+        </section>
+
+        <section id="order" class="section-card">
+            <h2 class="section-title">{{i:list-ordered}} 2. Sıra və Implicit Deny</h2>
+<div class="feature-grid mb-6">
+    <div class="feature-item">{{i:arrow-up}}<p class="text-neutral-700"><strong>Dəqiq qaydalar yuxarıda,</strong> ümumi qaydalar (məs. "LAN → internet, ALL") aşağıda.</p></div>
+    <div class="feature-item">{{i:ban}}<p class="text-neutral-700"><strong>Implicit deny (ID 0):</strong> heç bir policy uyğun gəlməsə trafik bloklanır. Bu qayda cədvəldə görünmür və defolt olaraq loglanmır.</p></div>
+    <div class="feature-item">{{i:hash}}<p class="text-neutral-700"><strong>Policy ID ≠ sıra:</strong> ID sabitdir, sıra dəyişə bilər. Debug flow <code>Allowed by Policy-5</code> ID-ni göstərir.</p></div>
+    <div class="feature-item">{{i:eye-off}}<p class="text-neutral-700"><strong>Shadowed policy:</strong> yuxarıdakı geniş qayda aşağıdakı dəqiq qaydanı "kölgədə" qoyur — həmişə yuxarıdakı işləyir.</p></div>
+</div>
+<div class="code-block">
+    <pre><code>config firewall policy
+    edit 3
+        set name "LAN-to-Internet"
+        set srcintf "lan"
+        set dstintf "wan1"
+        set srcaddr "LAN-NET"
+        set dstaddr "all"
+        set action accept
+        set schedule "always"
+        set service "HTTPS" "DNS"
+        set nat enable
+        set logtraffic all
+    next
+end</code></pre>
+</div>
+        </section>
+
+        <section id="lookup" class="section-card">
+            <h2 class="section-title">{{i:search}} 3. Hansı Policy Uyğun Gəlir?</h2>
+<div class="code-block">
+    <pre><code>diagnose firewall iprope lookup 10.0.10.5 51234 8.8.8.8 443 tcp port2
+
+show firewall policy 3</code></pre>
+    <p class="code-note">GUI-də Policy &amp; Objects → Firewall Policy səhifəsində <strong>Policy Match</strong> (lookup) alətinə mənbə/təyinat/port daxil edib hansı qaydanın uyğun gəldiyini görmək olar. Policy cədvəlində hit count sütunu qaydanın işlədiyini göstərir.</p>
+</div>
+        </section>
+
+        <section id="deny" class="section-card">
+            <h2 class="section-title">{{i:circle-x}} 4. Deny Necə Davranır?</h2>
+<p class="text-neutral-700 mb-6">Action <strong>deny</strong> paketi səssiz atır. İstifadəçi cavab görmür, gözləyir və timeout alır. İstəsəniz FortiGate bloklanan sessiyaya TCP RST və ya ICMP "unreachable" göndərə bilər:</p>
+<div class="code-block">
+    <pre><code>config firewall policy
+    edit 9
+        set send-deny-packet enable
+    next
+end</code></pre>
+    <p class="code-note">Bu, istifadəçi tərəfdə daha tez xəta verir, amma hücumçuya firewall-un mövcudluğunu da bildirir — idarəetmə baxımından seçim edin.</p>
+</div>
+        </section>
+
+<!--END-->

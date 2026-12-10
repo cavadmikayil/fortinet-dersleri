@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>İmtahan Strategiyası, Cədvəl-Şablonlar və Yekun Təkrar — Fortinet Dərsləri</title>
+    <meta name="description" content="İmtahan zamanı vaxt və sual strategiyası, port və distance cədvəli, əmr şablonu və mövzular üzrə yekun təkrar sualları.">
+    <link rel="canonical" href="https://cavadmikayil.github.io/fortinet-dersleri/lessons/nse4-exam-strategy.html">
+    <meta name="theme-color" content="#0a0a0a">
+    <meta name="author" content="Cavad Mikayil">
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="../assets/favicon-32.png" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Fortinet Dərsləri">
+    <meta property="og:locale" content="az_AZ">
+    <meta property="og:title" content="İmtahan Strategiyası, Cədvəl-Şablonlar və Yekun Təkrar — Fortinet Dərsləri">
+    <meta property="og:description" content="İmtahan zamanı vaxt və sual strategiyası, port və distance cədvəli, əmr şablonu və mövzular üzrə yekun təkrar sualları.">
+    <meta property="og:url" content="https://cavadmikayil.github.io/fortinet-dersleri/lessons/nse4-exam-strategy.html">
+    <meta property="og:image" content="https://cavadmikayil.github.io/fortinet-dersleri/assets/og.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="../assets/fonts.css">
+    <link rel="stylesheet" href="../assets/theme.css">
+    <link rel="stylesheet" href="../assets/lesson.css">
+    <link rel="stylesheet" href="../assets/site.css">
+    <link rel="stylesheet" href="../assets/tailwind.css">
+</head>
+<body class="antialiased">
+
+    <header class="lesson-header" data-site-header>
+        <div class="lesson-header-inner">
+            <div class="lesson-head-title">
+                <a href="../index.html#nse4" class="lesson-back" title="Bütün dərslər"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-left"></use></svg></a>
+                <h1><svg class="icon text-amber-600" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#target"></use></svg> İmtahan Strategiyası, Cədvəl-Şablonlar və Yekun Təkrar</h1>
+                <span class="lesson-badge">NSE 4 · 57-ci dərs</span>
+            </div>
+            <nav class="lesson-nav" aria-label="Dərsin bölmələri">
+                <a href="#intro" class="nav-link">Giriş</a>
+                <a href="#method" class="nav-link">Metod</a>
+                <a href="#ports" class="nav-link">Portlar</a>
+                <a href="#distance" class="nav-link">Distance</a>
+                <a href="#cheatsheet" class="nav-link">Əmrlər</a>
+                <a href="#review" class="nav-link">Yekun təkrar</a>
+                <a href="../quiz.html?t=n57" class="nav-link nav-quiz"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#notebook-pen"></use></svg> Quiz</a>
+                <button class="theme-toggle-btn" aria-label="Tema dəyiş"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#moon"></use></svg></button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 sm:px-6 py-8 max-w-6xl">
+        <section id="intro" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#target"></use></svg> Giriş: Biliklə Yanaşı Metod</h2>
+<p class="lead">Mövzuları yaxşı bilmək vacibdir, amma imtahanı <strong>vaxt idarəsi</strong> və <strong>sual oxuma metodu</strong> də təyin edir. Bu dərs son həftəyə hazırlıq üçün qısa şablonlar və yekun təkrar verir.</p>
+        </section>
+
+        <section id="method" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brain"></use></svg> 1. Sual Oxuma Metodu</h2>
+<ol class="steps max-w-3xl mx-auto mb-6">
+    <li><p class="text-neutral-700">Əvvəl <strong>sualın nə soruşduğunu</strong> oxuyun ("nə baş verir?", "niyə?", "nə etmək lazımdır?").</p></li>
+    <li><p class="text-neutral-700">Çıxış/screenshot varsa <strong>hansı hissənin vacib olduğunu</strong> tapın (policy ID, route, flag, vəziyyət).</p></li>
+    <li><p class="text-neutral-700">Yanlış variantları <strong>ələmək</strong>: tələblərə uyğun gəlməyənləri silin.</p></li>
+    <li><p class="text-neutral-700">Əmin deyilsinizsə <strong>işarələyin</strong> və sonra qayıdın — vaxtı bir suala xərcləməyin.</p></li>
+    <li><p class="text-neutral-700">Son 10 dəqiqəni işarələnmiş suallara ayırın.</p></li>
+</ol>
+<div class="note-box">
+    <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#lightbulb"></use></svg>
+    <p class="text-neutral-800">Sualda "<strong>ən yaxşı</strong>", "<strong>ilk növbədə</strong>" kimi sözlərə diqqət: bir neçə variant texniki olaraq doğru ola bilər, amma yalnız biri verilmiş ssenariyə <strong>ən uyğundur</strong>.</p>
+</div>
+        </section>
+
+        <section id="ports" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#hash"></use></svg> 2. Port və Protokol Cədvəli</h2>
+<div class="table-wrap">
+    <table class="data-table">
+        <thead><tr><th>Xidmət</th><th>Port / protokol</th></tr></thead>
+        <tbody>
+            <tr><td>IKE / NAT-T / ESP</td><td>UDP 500 / UDP 4500 / IP protokol 50</td></tr>
+            <tr><td>BGP / OSPF</td><td>TCP 179 / IP protokol 89</td></tr>
+            <tr><td>LDAP / LDAPS</td><td>TCP 389 / 636</td></tr>
+            <tr><td>RADIUS / TACACS+</td><td>UDP 1812 (1813 uçot) / TCP 49</td></tr>
+            <tr><td>FSSO</td><td>TCP 8000 (FortiGate→CA), UDP 8002 (DC agent→CA)</td></tr>
+            <tr><td>FGFM (FortiManager)</td><td>TCP 541</td></tr>
+            <tr><td>OFTP (FortiAnalyzer logları)</td><td>TCP 514</td></tr>
+            <tr><td>Security Fabric</td><td>TCP 8013</td></tr>
+            <tr><td>FortiClient EMS telemetriya</td><td>TCP 8013</td></tr>
+            <tr><td>CAPWAP (FortiAP)</td><td>UDP 5246 / 5247</td></tr>
+        </tbody>
+    </table>
+</div>
+        </section>
+
+        <section id="distance" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#ruler"></use></svg> 3. Defolt Administrative Distance</h2>
+<div class="table-wrap">
+    <table class="data-table">
+        <thead><tr><th>Mənbə</th><th>Distance</th></tr></thead>
+        <tbody>
+            <tr><td>Connected</td><td>0</td></tr>
+            <tr><td>Static</td><td>10</td></tr>
+            <tr><td>eBGP</td><td>20</td></tr>
+            <tr><td>OSPF</td><td>110</td></tr>
+            <tr><td>RIP</td><td>120</td></tr>
+            <tr><td>iBGP</td><td>200</td></tr>
+        </tbody>
+    </table>
+</div>
+        </section>
+
+        <section id="cheatsheet" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#terminal"></use></svg> 4. Ən Vacib Əmrlər</h2>
+<div class="table-wrap">
+    <table class="data-table">
+        <thead><tr><th>Məqsəd</th><th>Əmr</th></tr></thead>
+        <tbody>
+            <tr><td>Sistem və versiya</td><td><code>get system status</code></td></tr>
+            <tr><td>Performans</td><td><code>get system performance status</code>, <code>diagnose sys top</code></td></tr>
+            <tr><td>Routing cədvəli</td><td><code>get router info routing-table all</code></td></tr>
+            <tr><td>Sessiya</td><td><code>diagnose sys session filter ...</code>, <code>diagnose sys session list</code></td></tr>
+            <tr><td>Paket axını</td><td><code>diagnose debug flow ...</code></td></tr>
+            <tr><td>Paket tutmaq</td><td><code>diagnose sniffer packet ...</code></td></tr>
+            <tr><td>VPN</td><td><code>diagnose vpn ike gateway list</code>, <code>diagnose vpn tunnel list</code></td></tr>
+            <tr><td>HA</td><td><code>get system ha status</code>, <code>diagnose sys ha checksum cluster</code></td></tr>
+            <tr><td>SD-WAN</td><td><code>diagnose sys sdwan member</code>, <code>diagnose sys sdwan health-check</code></td></tr>
+            <tr><td>Autentifikasiya</td><td><code>diagnose test authserver ...</code>, <code>diagnose firewall auth list</code></td></tr>
+        </tbody>
+    </table>
+</div>
+        </section>
+
+        <section id="review" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#check"></use></svg> 5. Yekun Təkrar Planı</h2>
+<div class="feature-grid">
+    <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#rotate-ccw"></use></svg><p class="text-neutral-700"><strong>Hər mövzunun quiz-ini</strong> yenidən həll edin; səhv cavabların izahını oxuyun.</p></div>
+    <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#flask-conical"></use></svg><p class="text-neutral-700"><strong>Lab:</strong> zəif mövzuları (adətən routing, VPN, SSL inspection) yenidən qurun.</p></div>
+    <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#bug"></use></svg><p class="text-neutral-700"><strong>Debug:</strong> policy və route səhvlərini qəsdən yaradıb debug flow ilə tapın.</p></div>
+    <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#clock"></use></svg><p class="text-neutral-700"><strong>Yuxu və vaxt:</strong> imtahan günü tələsməyin; texniki yoxlamanı əvvəlcədən edin (Pearson VUE sistemi, şəxsiyyət vəsiqəsi).</p></div>
+</div>
+        </section>
+
+
+        <section class="section-card lesson-end" data-lesson="lessons/nse4-exam-strategy.html">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#flag"></use></svg> Dərsi bitirdiniz?</h2>
+            <p class="lead">Dərsi oxumusunuzsa qeyd edin — irəliləyişiniz Ana Səhifədə görünür. Sonra 7 sualdan ibarət testlə özünüzü yoxlayın.</p>
+            <div class="lesson-end-actions">
+                <button type="button" class="done-btn" data-href="lessons/nse4-exam-strategy.html" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-dot"></use></svg> <span>Oxudum</span></button>
+                <a class="btn-primary" href="../quiz.html?t=n57"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#notebook-pen"></use></svg> Mövzu testi</a>
+            </div>
+            <nav class="pager" aria-label="Dərslər arasında keçid"><a class="pager-link" href="nse4-performance.html"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-left"></use></svg> <span><small>Əvvəlki dərs</small>Performans, Conserve Mode və Resurs İstifadəsi</span></a><a class="pager-link next" href="fortimanager-intro.html"><span><small>Növbəti dərs</small>FortiManager: Mərkəzi İdarəetmə və ADOM</span> <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-right"></use></svg></a></nav>
+        </section>
+    </main>
+
+    <footer class="brand-footer">
+        <div class="brand-footer-inner">
+            <div class="brand-footer-top">
+                <div>
+                    <a href="../index.html" class="brand-footer-name"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#shield-check"></use></svg> Fortinet Dərsləri</a>
+                    <p class="brand-footer-tagline">Cavad Mikayil — IT Director, IT Instructor, Network Security Engineer · PCNSA · FCP · Security+ · 2xCCNA</p>
+                </div>
+                <nav class="brand-footer-links" aria-label="Footer keçidləri">
+                    <a href="../index.html">Ana Səhifə</a>
+                    <a href="../quiz.html">Quiz</a>
+                    <a href="../cli.html">CLI Arayışı</a>
+                    <a href="https://portal.cavadmikayil.com/" target="_blank" rel="noopener">Təlim Portalı</a>
+                </nav>
+            </div>
+            <div class="brand-footer-social-wrap">
+                <div class="brand-footer-social" aria-label="Sosial şəbəkələr">
+                    <a href="https://youtube.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="YouTube kanalı" aria-label="YouTube kanalı"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-youtube"></use></svg></a>
+                    <a href="https://az.linkedin.com/in/cavad-mikayil-0a8153212" target="_blank" rel="noopener noreferrer" title="LinkedIn" aria-label="LinkedIn"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-linkedin-in"></use></svg></a>
+                    <a href="https://instagram.com/cavadmikayil.com_" target="_blank" rel="noopener noreferrer" title="Instagram" aria-label="Instagram"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-instagram"></use></svg></a>
+                    <a href="https://t.me/cavadmikayil" target="_blank" rel="noopener noreferrer" title="Telegram" aria-label="Telegram"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-telegram"></use></svg></a>
+                    <a href="https://tiktok.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="TikTok" aria-label="TikTok"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-tiktok"></use></svg></a>
+                    <a href="https://cavadmikayil.com" target="_blank" rel="noopener noreferrer" title="Blog sayt" aria-label="Blog sayt"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#globe"></use></svg></a>
+                    <a href="mailto:info@cavadmikayil.com" title="Email" aria-label="Email"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#mail"></use></svg></a>
+                </div>
+            </div>
+            <p class="brand-footer-disclaimer">Fortinet, FortiGate, FortiManager, FortiAnalyzer və digər məhsul adları Fortinet, Inc. şirkətinin ticarət nişanlarıdır. Bu sayt müstəqil təhsil resursudur və Fortinet ilə rəsmi əlaqəsi yoxdur.</p>
+            <p class="brand-footer-copy">&copy; 2026 <strong>Cavad Mikayil</strong>. Bütün hüquqlar qorunur.</p>
+        </div>
+    </footer>
+
+    <script src="../assets/lesson.js"></script>
+    <script src="../assets/theme.js"></script>
+</body>
+</html>

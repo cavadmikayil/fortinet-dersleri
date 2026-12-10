@@ -1,0 +1,94 @@
+<!--PAGE title="ZTNA: Access Proxy, Tag və Proxy Policy (FortiGate Tərəfi)" icon="door-open" nav="intro:Giriş|compare:VPN ilə fərq|components:Komponentlər|config:Konfiqurasiya|flow:Axın"-->
+        <section id="intro" class="section-card">
+            <h2 class="section-title">{{i:door-open}} Giriş: Heç Kimə Etibar Yoxdur, Hər Şeyi Yoxla</h2>
+<p class="lead">VPN istifadəçini şəbəkənin içinə buraxır. <strong>ZTNA (Zero Trust Network Access)</strong> isə hər <strong>tətbiqə</strong> girişi ayrıca yoxlayır: <strong>kim</strong> (istifadəçi), <strong>hansı cihazdan</strong> (cihaz sertifikatı) və <strong>cihaz nə vəziyyətdədir</strong> (EMS tag). FortiGate bu qərarı <strong>access proxy</strong> vasitəsilə verir.</p>
+        </section>
+
+        <section id="compare" class="section-card">
+            <h2 class="section-title">{{i:scale}} 1. VPN və ZTNA</h2>
+<div class="table-wrap">
+    <table class="data-table">
+        <thead><tr><th></th><th>VPN</th><th>ZTNA</th></tr></thead>
+        <tbody>
+            <tr><td><strong>Giriş səviyyəsi</strong></td><td>Şəbəkə</td><td>Tətbiq</td></tr>
+            <tr><td><strong>Cihaz yoxlaması</strong></td><td>Adətən yoxdur</td><td>Hər sessiyada (EMS tag)</td></tr>
+            <tr><td><strong>Daxili şəbəkəyə görünmə</strong></td><td>Geniş</td><td>Yalnız icazə verilən tətbiq</td></tr>
+            <tr><td><strong>Yoxlama</strong></td><td>Qoşulanda</td><td>Davamlı</td></tr>
+        </tbody>
+    </table>
+</div>
+        </section>
+
+        <section id="components" class="section-card">
+            <h2 class="section-title">{{i:boxes}} 2. Komponentlər</h2>
+<div class="feature-grid">
+    <div class="feature-item">{{i:laptop}}<p class="text-neutral-700"><strong>FortiClient + EMS:</strong> cihazı idarə edir, sertifikat verir, vəziyyət tag-larını FortiGate-ə ötürür.</p></div>
+    <div class="feature-item">{{i:tags}}<p class="text-neutral-700"><strong>ZTNA tag:</strong> EMS qaydası ilə təyin olunan vəziyyət ("AV aktivdir", "domain-joined", "yamalar tamdır").</p></div>
+    <div class="feature-item">{{i:server}}<p class="text-neutral-700"><strong>Access proxy (VIP):</strong> xarici ünvan və real server; FortiGate tətbiqin qarşısında proxy kimi dayanır.</p></div>
+    <div class="feature-item">{{i:brick-wall}}<p class="text-neutral-700"><strong>Proxy policy:</strong> hansı istifadəçi + hansı tag + hansı server üçün icazə.</p></div>
+</div>
+        </section>
+
+        <section id="config" class="section-card">
+            <h2 class="section-title">{{i:settings}} 3. FortiGate Konfiqurasiyası</h2>
+<div class="code-block">
+    <pre><code>config firewall vip
+    edit "ZTNA-ERP"
+        set type access-proxy
+        set extip 203.0.113.30
+        set extintf "wan1"
+        set server-type https
+        set extport 443
+        set ssl-certificate "erp-example-cert"
+    next
+end
+
+config firewall access-proxy
+    edit "ZTNA-ERP"
+        set vip "ZTNA-ERP"
+        config api-gateway
+            edit 1
+                config realservers
+                    edit 1
+                        set ip 10.0.10.20
+                        set port 443
+                    next
+                end
+            next
+        end
+    next
+end
+
+config firewall proxy-policy
+    edit 1
+        set proxy access-proxy
+        set access-proxy "ZTNA-ERP"
+        set srcintf "wan1"
+        set srcaddr "all"
+        set dstaddr "all"
+        set ztna-ems-tag "EMS-COMPLIANT"
+        set action accept
+        set schedule "always"
+        set groups "ERP-USERS"
+    next
+end</code></pre>
+    <p class="code-note">EMS-i FortiGate-ə <strong>Fabric connector</strong> ilə bağlamaq lazımdır ki, tag-lar FortiGate-də görünsün. Proxy policy-də həm <strong>istifadəçi qrupu</strong>, həm də <strong>ztna-ems-tag</strong> göstərilir: yalnız hər ikisi uyğun gələndə giriş verilir.</p>
+</div>
+        </section>
+
+        <section id="flow" class="section-card">
+            <h2 class="section-title">{{i:workflow}} 4. Giriş Necə Qərarlaşır?</h2>
+<ol class="steps max-w-3xl mx-auto mb-6">
+    <li><p class="text-neutral-700">İstifadəçi tətbiqin ünvanına (access proxy) müraciət edir; FortiClient cihaz sertifikatını təqdim edir.</p></li>
+    <li><p class="text-neutral-700">FortiGate sertifikatı və EMS-dən gələn <strong>tag</strong>-ları yoxlayır.</p></li>
+    <li><p class="text-neutral-700">İstifadəçi autentifikasiya olunur (SAML/LDAP/MFA).</p></li>
+    <li><p class="text-neutral-700">Proxy policy həm istifadəçi, həm tag-ı təsdiqləyirsə, sorğu real servere ötürülür.</p></li>
+    <li><p class="text-neutral-700">Cihaz vəziyyəti pisləşəndə (məs. AV söndürülüb) tag silinir və giriş dərhal kəsilir.</p></li>
+</ol>
+<div class="note-box">
+    {{i:lightbulb}}
+    <p class="text-neutral-800">Sertifikat vaxtı və DNS: access proxy ünvanının DNS qeydi düzgün olmalı, sertifikat həmin adı əhatə etməlidir; cihaz və FortiGate vaxtı sinxron olmalıdır.</p>
+</div>
+        </section>
+
+<!--END-->
