@@ -1,0 +1,67 @@
+<!--PAGE title="DNS Filter: Domen Səviyyəsində Qoruma" icon="globe" nav="intro:Giriş|how:İşləmə|config:Konfiqurasiya|compare:Müqayisə|limits:Məhdudiyyətlər"-->
+        <section id="intro" class="section-card">
+            <h2 class="section-title">{{i:globe}} Giriş: Sayta Qoşulmazdan Əvvəl</h2>
+<p class="lead">Hər veb bağlantı DNS sorğusu ilə başlayır. <strong>DNS filter</strong> zərərli və ya qadağan olunmuş domenləri <strong>ad həll olunan anda</strong> bloklayır: istifadəçi saytın IP-sini hələ almayıb, bağlantı heç başlamır. Bu üsul SSL inspection tələb etmir.</p>
+        </section>
+
+        <section id="how" class="section-card">
+            <h2 class="section-title">{{i:workflow}} 1. Necə İşləyir?</h2>
+<ol class="steps max-w-3xl mx-auto">
+    <li><p class="text-neutral-700">İstifadəçi <code>bad-site.com</code> üçün DNS sorğusu göndərir (FortiGate-dən keçir).</p></li>
+    <li><p class="text-neutral-700">FortiGate domeni FortiGuard kateqoriyası və botnet siyahısı ilə yoxlayır.</p></li>
+    <li><p class="text-neutral-700">Block action-da cavab olaraq <strong>blok səhifəsinin IP-si</strong> (redirect) qaytarılır.</p></li>
+    <li><p class="text-neutral-700">Brauzer həmin səhifəyə qoşulur və xəbərdarlıq görür.</p></li>
+</ol>
+        </section>
+
+        <section id="config" class="section-card">
+            <h2 class="section-title">{{i:settings}} 2. Konfiqurasiya</h2>
+<div class="code-block">
+    <pre><code>config dnsfilter profile
+    edit "DNSF-STD"
+        config ftgd-dns
+            config filters
+                edit 1
+                    set category 26
+                    set action block
+                next
+            end
+        end
+        set block-botnet enable
+        set safe-search enable
+    next
+end</code></pre>
+    <p class="code-note"><code>block-botnet enable</code> botnet C&amp;C domenlərini bloklayır. <code>safe-search</code> axtarış mühərriklərində süzgəci məcbur edir. Static domain filter ilə əlavə domenlər (simple, wildcard, regex) əl ilə də bloklanır.</p>
+</div>
+        </section>
+
+        <section id="compare" class="section-card">
+            <h2 class="section-title">{{i:scale}} 3. DNS Filter və Web Filter</h2>
+<div class="table-wrap mb-6">
+    <table class="data-table">
+        <thead><tr><th></th><th>DNS filter</th><th>Web filter</th></tr></thead>
+        <tbody>
+            <tr><td><strong>Nə vaxt</strong></td><td>Ad həll olunanda</td><td>Bağlantı və HTTP sorğusu zamanı</td></tr>
+            <tr><td><strong>SSL inspection</strong></td><td>Tələb olunmur</td><td>Tam URL üçün deep inspection lazım ola bilər</td></tr>
+            <tr><td><strong>Dəqiqlik</strong></td><td>Yalnız domen</td><td>Tam URL, məzmun</td></tr>
+            <tr><td><strong>Yük</strong></td><td>Çox az</td><td>Daha çox</td></tr>
+            <tr><td><strong>Botnet C&amp;C</strong></td><td>Domen əsaslı blokla</td><td>Məhdud</td></tr>
+        </tbody>
+    </table>
+</div>
+<div class="note-box">
+    {{i:lightbulb}}
+    <p class="text-neutral-800">Ən yaxşı yanaşma ikisini <strong>birlikdə</strong> istifadə etməkdir: DNS filter təhlükəli domenləri erkən tutur, web filter isə dərin yoxlama aparır.</p>
+</div>
+        </section>
+
+        <section id="limits" class="section-card">
+            <h2 class="section-title">{{i:triangle-alert}} 4. Məhdudiyyətlər</h2>
+<div class="feature-grid">
+    <div class="feature-item">{{i:lock}}<p class="text-neutral-700"><strong>Şifrəli DNS (DoH/DoT):</strong> brauzer DNS sorğusunu FortiGate-ə göstərmədən şifrələyərsə DNS filter görmür — DoH-u application control ilə bloklayın və ya DoT/DoH filtri aktivləşdirin.</p></div>
+    <div class="feature-item">{{i:network}}<p class="text-neutral-700"><strong>Başqa DNS server:</strong> klient birbaşa 8.8.8.8 istifadə edirsə, bu sorğu da FortiGate-dən keçməlidir; əks halda DNS-i yalnız daxili serverə məhdudlaşdırın.</p></div>
+    <div class="feature-item">{{i:server}}<p class="text-neutral-700"><strong>FortiGate DNS server kimi:</strong> DNS filter profili FortiGate-in DNS server interfeysinə də bağlana bilər.</p></div>
+</div>
+        </section>
+
+<!--END-->

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>Debug Flow: Paketin FortiGate-dəki Yolunu İzləmək — Fortinet Dərsləri</title>
+    <meta name="description" content="Debug flow filtrləri, çıxışın oxunması, allowed/denied mesajları, route və NAT sətirləri və tipik nəticələr.">
+    <link rel="canonical" href="https://cavadmikayil.github.io/fortinet-dersleri/lessons/nse4-debug-flow.html">
+    <meta name="theme-color" content="#0a0a0a">
+    <meta name="author" content="Cavad Mikayil">
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="../assets/favicon-32.png" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Fortinet Dərsləri">
+    <meta property="og:locale" content="az_AZ">
+    <meta property="og:title" content="Debug Flow: Paketin FortiGate-dəki Yolunu İzləmək — Fortinet Dərsləri">
+    <meta property="og:description" content="Debug flow filtrləri, çıxışın oxunması, allowed/denied mesajları, route və NAT sətirləri və tipik nəticələr.">
+    <meta property="og:url" content="https://cavadmikayil.github.io/fortinet-dersleri/lessons/nse4-debug-flow.html">
+    <meta property="og:image" content="https://cavadmikayil.github.io/fortinet-dersleri/assets/og.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="../assets/fonts.css">
+    <link rel="stylesheet" href="../assets/theme.css">
+    <link rel="stylesheet" href="../assets/lesson.css">
+    <link rel="stylesheet" href="../assets/site.css">
+    <link rel="stylesheet" href="../assets/tailwind.css">
+</head>
+<body class="antialiased">
+
+    <header class="lesson-header" data-site-header>
+        <div class="lesson-header-inner">
+            <div class="lesson-head-title">
+                <a href="../index.html#nse4" class="lesson-back" title="Bütün dərslər"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-left"></use></svg></a>
+                <h1><svg class="icon text-amber-600" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#bug"></use></svg> Debug Flow: Paketin FortiGate-dəki Yolunu İzləmək</h1>
+                <span class="lesson-badge">NSE 4 · 54-ci dərs</span>
+            </div>
+            <nav class="lesson-nav" aria-label="Dərsin bölmələri">
+                <a href="#intro" class="nav-link">Giriş</a>
+                <a href="#commands" class="nav-link">Əmrlər</a>
+                <a href="#read" class="nav-link">Oxumaq</a>
+                <a href="#drops" class="nav-link">Atılan paketlər</a>
+                <a href="#flow" class="nav-link">Mənim kimi düşün</a>
+                <a href="../quiz.html?t=n54" class="nav-link nav-quiz"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#notebook-pen"></use></svg> Quiz</a>
+                <button class="theme-toggle-btn" aria-label="Tema dəyiş"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#moon"></use></svg></button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 sm:px-6 py-8 max-w-6xl">
+        <section id="intro" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#bug"></use></svg> Giriş: "Niyə Paket Keçmir?" Sualının Cavabı</h2>
+<p class="lead"><strong>Debug flow</strong> FortiGate-in müəyyən paketlə nə etdiyini addım-addım göstərir: hansı interfeysdən gəldi, hansı route tapıldı, hansı policy uyğun gəldi, NAT edildimi, və ya niyə atıldı. İmtahanda çıxışı oxuyub səbəbi tapmaq tələb olunur.</p>
+        </section>
+
+        <section id="commands" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#terminal"></use></svg> 1. Debug Flow Qurmaq</h2>
+<div class="code-block">
+    <pre><code>diagnose debug reset
+diagnose debug flow filter clear
+diagnose debug flow filter saddr 10.0.10.5
+diagnose debug flow filter daddr 8.8.8.8
+diagnose debug flow filter dport 443
+diagnose debug flow filter proto 6
+diagnose debug flow show function-name enable
+diagnose debug console timestamp enable
+diagnose debug flow trace start 20
+diagnose debug enable
+
+# bitirəndə
+diagnose debug flow trace stop
+diagnose debug disable
+diagnose debug reset</code></pre>
+    <p class="code-note"><strong>Həmişə filtr qoyun</strong> — filtrsiz debug çox çıxış verir və CPU-nu yükləyir. <code>trace start 20</code> ilk 20 paketi izləyir. Bitirəndə debug-ı söndürməyi unutmayın.</p>
+</div>
+        </section>
+
+        <section id="read" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#file-text"></use></svg> 2. Çıxışı Oxumaq</h2>
+<div class="code-block no-copy">
+    <pre><code>received a packet(proto=6, 10.0.10.5:51234-&gt;8.8.8.8:443) from port2. flag [S]
+allocate a new session-00001a2b
+find a route: flag=00000000 gw-203.0.113.1 via port1
+Allowed by Policy-3: SNAT
+SNAT 10.0.10.5-&gt;203.0.113.20:62100</code></pre>
+</div>
+<div class="table-wrap">
+    <table class="data-table">
+        <thead><tr><th>Sətir</th><th>Mənası</th></tr></thead>
+        <tbody>
+            <tr><td><code>received a packet(...) from port2</code></td><td>Paket hansı interfeysdən gəldi (flag [S] = TCP SYN)</td></tr>
+            <tr><td><code>allocate a new session</code></td><td>Yeni sessiya yaradıldı (policy tapılıb)</td></tr>
+            <tr><td><code>find a route: ... gw-... via port1</code></td><td>Seçilmiş route: gateway və çıxış interfeysi</td></tr>
+            <tr><td><code>Allowed by Policy-3: SNAT</code></td><td>Policy ID 3 icazə verdi, SNAT tətbiq olundu</td></tr>
+            <tr><td><code>SNAT a-&gt;b</code></td><td>NAT-dan sonrakı mənbə IP:port</td></tr>
+        </tbody>
+    </table>
+</div>
+        </section>
+
+        <section id="drops" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#ban"></use></svg> 3. Paket Niyə Atılır?</h2>
+<div class="table-wrap">
+    <table class="data-table">
+        <thead><tr><th>Mesaj</th><th>Səbəb və həll</th></tr></thead>
+        <tbody>
+            <tr><td><code>Denied by forward policy check (policy 0)</code></td><td>Heç bir policy uyğun gəlmədi (implicit deny) — policy əlavə edin/uyğunlaşdırın</td></tr>
+            <tr><td><code>Denied by forward policy check (policy N)</code></td><td>N nömrəli deny policy bloklayır</td></tr>
+            <tr><td><code>no matching gateway for route</code> / route tapılmadı</td><td>Təyinat üçün route yoxdur</td></tr>
+            <tr><td><code>reverse path check fail, drop</code></td><td>RPF: mənbə IP üçün həmin interfeysdən route yoxdur</td></tr>
+            <tr><td><code>no session matched</code></td><td>Cavab paketi üçün sessiya yoxdur (asimmetrik routing, timeout)</td></tr>
+            <tr><td><code>iprope_in_check() check failed on policy 0, drop</code></td><td>Local-in trafik (FortiGate-in özünə) icazəsizdir</td></tr>
+        </tbody>
+    </table>
+</div>
+        </section>
+
+        <section id="flow" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#workflow"></use></svg> 4. Diaqnostika Ardıcıllığı</h2>
+<ol class="steps max-w-3xl mx-auto">
+    <li><p class="text-neutral-700">Paket <strong>gəlirmi</strong>? (<code>received a packet</code> yoxdursa problem FortiGate-ə çatmazdan əvvəldir: kabel, VLAN, upstream).</p></li>
+    <li><p class="text-neutral-700"><strong>Route</strong> tapılırmı və çıxış interfeysi düzgündürmü?</p></li>
+    <li><p class="text-neutral-700"><strong>Policy</strong> uyğun gəlirmi, yoxsa implicit deny?</p></li>
+    <li><p class="text-neutral-700"><strong>NAT</strong> gözlənilən kimidirmi?</p></li>
+    <li><p class="text-neutral-700">Paket çıxır, amma cavab yoxdur → <strong>sniffer</strong> ilə çıxış interfeysində yoxlayın (növbəti dərs).</p></li>
+</ol>
+        </section>
+
+
+        <section class="section-card lesson-end" data-lesson="lessons/nse4-debug-flow.html">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#flag"></use></svg> Dərsi bitirdiniz?</h2>
+            <p class="lead">Dərsi oxumusunuzsa qeyd edin — irəliləyişiniz Ana Səhifədə görünür. Sonra 6 sualdan ibarət testlə özünüzü yoxlayın.</p>
+            <div class="lesson-end-actions">
+                <button type="button" class="done-btn" data-href="lessons/nse4-debug-flow.html" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-dot"></use></svg> <span>Oxudum</span></button>
+                <a class="btn-primary" href="../quiz.html?t=n54"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#notebook-pen"></use></svg> Mövzu testi</a>
+            </div>
+            <nav class="pager" aria-label="Dərslər arasında keçid"><a class="pager-link" href="nse4-automation-fabric.html"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-left"></use></svg> <span><small>Əvvəlki dərs</small>Security Fabric, Automation Stitch və Threat Feed</span></a><a class="pager-link next" href="nse4-sniffer-sessions.html"><span><small>Növbəti dərs</small>Packet Sniffer, Capture və Sessiyaların Analizi</span> <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-right"></use></svg></a></nav>
+        </section>
+    </main>
+
+    <footer class="brand-footer">
+        <div class="brand-footer-inner">
+            <div class="brand-footer-top">
+                <div>
+                    <a href="../index.html" class="brand-footer-name"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#shield-check"></use></svg> Fortinet Dərsləri</a>
+                    <p class="brand-footer-tagline">Cavad Mikayil — IT Director, IT Instructor, Network Security Engineer · PCNSA · FCP · Security+ · 2xCCNA</p>
+                </div>
+                <nav class="brand-footer-links" aria-label="Footer keçidləri">
+                    <a href="../index.html">Ana Səhifə</a>
+                    <a href="../quiz.html">Quiz</a>
+                    <a href="../cli.html">CLI Arayışı</a>
+                    <a href="https://portal.cavadmikayil.com/" target="_blank" rel="noopener">Təlim Portalı</a>
+                </nav>
+            </div>
+            <div class="brand-footer-social-wrap">
+                <div class="brand-footer-social" aria-label="Sosial şəbəkələr">
+                    <a href="https://youtube.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="YouTube kanalı" aria-label="YouTube kanalı"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-youtube"></use></svg></a>
+                    <a href="https://az.linkedin.com/in/cavad-mikayil-0a8153212" target="_blank" rel="noopener noreferrer" title="LinkedIn" aria-label="LinkedIn"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-linkedin-in"></use></svg></a>
+                    <a href="https://instagram.com/cavadmikayil.com_" target="_blank" rel="noopener noreferrer" title="Instagram" aria-label="Instagram"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-instagram"></use></svg></a>
+                    <a href="https://t.me/cavadmikayil" target="_blank" rel="noopener noreferrer" title="Telegram" aria-label="Telegram"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-telegram"></use></svg></a>
+                    <a href="https://tiktok.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="TikTok" aria-label="TikTok"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-tiktok"></use></svg></a>
+                    <a href="https://cavadmikayil.com" target="_blank" rel="noopener noreferrer" title="Blog sayt" aria-label="Blog sayt"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#globe"></use></svg></a>
+                    <a href="mailto:info@cavadmikayil.com" title="Email" aria-label="Email"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#mail"></use></svg></a>
+                </div>
+            </div>
+            <p class="brand-footer-disclaimer">Fortinet, FortiGate, FortiManager, FortiAnalyzer və digər məhsul adları Fortinet, Inc. şirkətinin ticarət nişanlarıdır. Bu sayt müstəqil təhsil resursudur və Fortinet ilə rəsmi əlaqəsi yoxdur.</p>
+            <p class="brand-footer-copy">&copy; 2026 <strong>Cavad Mikayil</strong>. Bütün hüquqlar qorunur.</p>
+        </div>
+    </footer>
+
+    <script src="../assets/lesson.js"></script>
+    <script src="../assets/theme.js"></script>
+</body>
+</html>

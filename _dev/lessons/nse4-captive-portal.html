@@ -1,0 +1,78 @@
+<!--PAGE title="Firewall Autentifikasiyası: Captive Portal, NTLM və Kerberos" icon="door-open" nav="intro:Giriş|policy:Identity policy|captive:Captive portal|passive:NTLM və Kerberos|verify:Yoxlama"-->
+        <section id="intro" class="section-card">
+            <h2 class="section-title">{{i:door-open}} Giriş: Aktiv və Passiv Autentifikasiya</h2>
+<p class="lead">Autentifikasiya iki cür ola bilər: <strong>aktiv</strong> (istifadəçi login pəncərəsində ad və parol yazır) və <strong>passiv</strong> (FortiGate istifadəçini özü tanıyır — məsələn FSSO). Bu dərs aktiv üsulları və identity-based policy məntiqini əhatə edir.</p>
+        </section>
+
+        <section id="policy" class="section-card">
+            <h2 class="section-title">{{i:brick-wall}} 1. Identity-based Policy</h2>
+<p class="text-neutral-700 mb-6">Policy-də source olaraq <strong>istifadəçi və ya qrup</strong> seçilibsə, FortiGate həmin qaydanı tətbiq etmək üçün istifadəçinin kimliyini bilməlidir. Bilmirsə, trafikdə (HTTP/HTTPS/FTP/Telnet) istifadəçini autentifikasiya səhifəsinə yönləndirir.</p>
+<div class="code-block">
+    <pre><code>config firewall policy
+    edit 30
+        set srcintf "lan"
+        set dstintf "wan1"
+        set srcaddr "LAN-NET"
+        set dstaddr "all"
+        set groups "AD-STAFF"
+        set action accept
+        set schedule "always"
+        set service "ALL"
+        set nat enable
+    next
+end</code></pre>
+</div>
+<div class="note-box">
+    {{i:triangle-alert}}
+    <p class="text-neutral-800">Qrup-əsaslı policy-lərdən əvvəl <strong>identity gözləmədən</strong> qaydalar (məs. DNS, NTP) yazılmalıdır — əks halda DNS də autentifikasiya gözləyər.</p>
+</div>
+        </section>
+
+        <section id="captive" class="section-card">
+            <h2 class="section-title">{{i:globe-lock}} 2. Captive Portal</h2>
+<div class="code-block">
+    <pre><code>config system interface
+    edit "port2"
+        set security-mode captive-portal
+        set security-groups "AD-STAFF"
+    next
+end
+
+config user setting
+    set auth-type http https
+    set auth-timeout 5
+    set auth-timeout-type idle-timeout
+end</code></pre>
+    <p class="code-note">İnterfeys səviyyəsində captive portal həmin interfeysdən gələn <strong>bütün</strong> istifadəçini autentifikasiyaya məcbur edir (qonaq Wi-Fi üçün tipikdir). <code>auth-timeout</code> — boş qalma müddətindən sonra yenidən login (dəqiqə ilə).</p>
+</div>
+<div class="feature-grid">
+    <div class="feature-item">{{i:lock}}<p class="text-neutral-700"><strong>HTTPS portal:</strong> istifadəçi FortiGate-in portal ünvanına yönləndirilir; sertifikat etibarlı olmasa brauzer xəbərdarlıq verir. <code>auth-cert</code> ilə etibarlı sertifikat təyin edin.</p></div>
+    <div class="feature-item">{{i:timer}}<p class="text-neutral-700"><strong>Timeout növləri:</strong> idle (boş qalma), hard (sabit müddət), new-session (yeni sessiya açılanda yenilənir).</p></div>
+    <div class="feature-item">{{i:ban}}<p class="text-neutral-700"><strong>HTTPS trafik:</strong> SSL inspection olmadan HTTPS-də yönləndirmə sertifikat xətası verir.</p></div>
+</div>
+        </section>
+
+        <section id="passive" class="section-card">
+            <h2 class="section-title">{{i:fingerprint}} 3. NTLM və Kerberos</h2>
+<p class="text-neutral-700 mb-6">Domenə qoşulmuş kompüterlərdə brauzer FortiGate-ə istifadəçi kimliyini <strong>avtomatik</strong> göndərə bilər — parol sorulmur. Bu, <strong>transparent/explicit proxy</strong> və proxy policy ilə işləyir.</p>
+<div class="table-wrap">
+    <table class="data-table">
+        <thead><tr><th>Üsul</th><th>Qeyd</th></tr></thead>
+        <tbody>
+            <tr><td><strong>NTLM</strong></td><td>Köhnə, geniş dəstək; FortiGate domen xidməti ilə əlaqə qurur</td></tr>
+            <tr><td><strong>Kerberos (negotiate)</strong></td><td>Daha müasir və təhlükəsiz; keytab və DNS adı (SPN) düzgün qurulmalı, vaxt sinxron olmalıdır</td></tr>
+        </tbody>
+    </table>
+</div>
+        </section>
+
+        <section id="verify" class="section-card">
+            <h2 class="section-title">{{i:search-check}} 4. Yoxlama</h2>
+<div class="code-block">
+    <pre><code>diagnose firewall auth list
+diagnose firewall auth clear</code></pre>
+    <p class="code-note">Birinci əmr hazırda autentifikasiyadan keçmiş istifadəçiləri göstərir; ikincisi onları silir (test üçün — istifadəçilər yenidən login olmalı olacaq).</p>
+</div>
+        </section>
+
+<!--END-->

@@ -1,0 +1,79 @@
+<!--PAGE title="FSSO: Fortinet Single Sign-On" icon="user-check" nav="intro:Giriş|how:İşləmə|modes:Rejimlər|config:Konfiqurasiya|verify:Yoxlama"-->
+        <section id="intro" class="section-card">
+            <h2 class="section-title">{{i:user-check}} Giriş: İstifadəçi Heç Nə Yazmır</h2>
+<p class="lead"><strong>FSSO</strong> Active Directory-yə daxil olan istifadəçini <strong>şəffaf</strong> tanıyır. İstifadəçi domenə login olanda FortiGate onun IP ünvanını, adını və AD qruplarını öyrənir və policy-lərdə identity-based qayda tətbiq edir. Əlavə login pəncərəsi çıxmır.</p>
+        </section>
+
+        <section id="how" class="section-card">
+            <h2 class="section-title">{{i:workflow}} 1. Necə İşləyir?</h2>
+<ol class="steps max-w-3xl mx-auto">
+    <li><p class="text-neutral-700">İstifadəçi Windows-a login olur; <strong>domain controller</strong> logon hadisəsini (event log) qeyd edir.</p></li>
+    <li><p class="text-neutral-700"><strong>FSSO agent</strong> (DC agent / collector agent) bu hadisəni oxuyur: istifadəçi adı + IP + qrup.</p></li>
+    <li><p class="text-neutral-700">Collector agent məlumatı <strong>FortiGate-ə</strong> göndərir.</p></li>
+    <li><p class="text-neutral-700">FortiGate "IP ↔ istifadəçi/qrup" cədvəlini qurur.</p></li>
+    <li><p class="text-neutral-700">Trafik gələndə policy qrupa görə uyğunlaşdırılır.</p></li>
+</ol>
+        </section>
+
+        <section id="modes" class="section-card">
+            <h2 class="section-title">{{i:layers}} 2. FSSO Rejimləri</h2>
+<div class="table-wrap mb-6">
+    <table class="data-table">
+        <thead><tr><th>Rejim</th><th>Necə</th><th>Qeyd</th></tr></thead>
+        <tbody>
+            <tr><td><strong>DC agent mode</strong></td><td>Hər domain controller-də agent, bir collector agent</td><td>Daha az yük, ən çox istifadə olunan klassik üsul</td></tr>
+            <tr><td><strong>Polling mode (collector agent)</strong></td><td>Collector agent DC-lərdən event log-ları sorğulayır</td><td>DC-lərdə agent lazım deyil</td></tr>
+            <tr><td><strong>Agentless polling (FortiGate)</strong></td><td>FortiGate DC-lərdən birbaşa məlumat alır</td><td>Kiçik mühitlər üçün sadə, agentsiz</td></tr>
+        </tbody>
+    </table>
+</div>
+<div class="feature-grid">
+    <div class="feature-item">{{i:plug}}<p class="text-neutral-700"><strong>Portlar (klassik):</strong> FortiGate → collector agent <strong>TCP 8000</strong>; DC agent → collector <strong>UDP 8002</strong>.</p></div>
+    <div class="feature-item">{{i:server}}<p class="text-neutral-700"><strong>LDAP də lazımdır:</strong> FortiGate qrupları AD-dən oxumaq üçün LDAP serverlə də əlaqə qurmalıdır.</p></div>
+</div>
+        </section>
+
+        <section id="config" class="section-card">
+            <h2 class="section-title">{{i:settings}} 3. FortiGate Konfiqurasiyası</h2>
+<div class="code-block">
+    <pre><code>config user fsso
+    edit "FSSO-AD"
+        set server "10.0.0.20"
+        set password &lt;parol&gt;
+        set ldap-server "AD-HQ"
+    next
+end</code></pre>
+    <p class="code-note">Bağlantı qurulandan sonra FortiGate collector-dan AD qruplarını alır; bunlar <strong>Fortinet Single Sign-On Agent</strong> qrupları kimi policy-də source olaraq seçilir.</p>
+</div>
+<div class="code-block">
+    <pre><code>config user group
+    edit "FSSO-STAFF"
+        set group-type fsso-service
+        set member "CN=Staff,OU=Groups,DC=example,DC=az"
+    next
+end</code></pre>
+</div>
+        </section>
+
+        <section id="verify" class="section-card">
+            <h2 class="section-title">{{i:search-check}} 4. Yoxlama</h2>
+<div class="code-block">
+    <pre><code>diagnose debug authd fsso server-status
+diagnose debug authd fsso list
+diagnose firewall auth list</code></pre>
+    <p class="code-note">İlk əmr collector ilə əlaqəni, <code>fsso list</code> aktiv istifadəçiləri (IP, ad, qrup), <code>firewall auth list</code> isə hazırda autentifikasiyadan keçmiş sessiyaları göstərir.</p>
+</div>
+<div class="table-wrap">
+    <table class="data-table">
+        <thead><tr><th>Problem</th><th>Yoxlayın</th></tr></thead>
+        <tbody>
+            <tr><td>FortiGate collector-a qoşulmur</td><td>TCP 8000, parol, collector xidməti və firewall</td></tr>
+            <tr><td>İstifadəçi görünmür</td><td>Collector-un DC log-larını oxuması, istifadəçinin həqiqətən login olması, IP dəyişikliyi</td></tr>
+            <tr><td>İstifadəçi var, policy işləmir</td><td>Qrup adı uyğunluğu, qrupun policy-də seçilməsi, qaydanın sırası</td></tr>
+            <tr><td>Terminal server / çoxlu istifadəçi bir IP</td><td>Terminal Services (TS) agent lazımdır — IP əvəzinə port aralığı ilə fərqləndirir</td></tr>
+        </tbody>
+    </table>
+</div>
+        </section>
+
+<!--END-->

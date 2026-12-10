@@ -1,0 +1,70 @@
+<!--PAGE title="Packet Sniffer, Capture və Sessiyaların Analizi" icon="radar" nav="intro:Giriş|syntax:Syntax|read:Şərh|offload:Offload|sessions:Sessiyalar"-->
+        <section id="intro" class="section-card">
+            <h2 class="section-title">{{i:radar}} Giriş: Kabeldə Nə Var?</h2>
+<p class="lead">Debug flow FortiGate-in <strong>daxili qərarını</strong> göstərir, <strong>sniffer</strong> isə interfeysdə həqiqətən hansı paketlərin getdiyini/gəldiyini. İkisini birlikdə istifadə etmək problemin kimdə (FortiGate, provayder, server) olduğunu aydınlaşdırır.</p>
+        </section>
+
+        <section id="syntax" class="section-card">
+            <h2 class="section-title">{{i:terminal}} 1. Syntax</h2>
+<div class="code-block">
+    <pre><code>diagnose sniffer packet &lt;interfeys|any&gt; '&lt;filtr&gt;' &lt;verbosity&gt; &lt;say&gt; &lt;vaxt&gt;
+
+diagnose sniffer packet any 'host 10.0.10.5 and tcp port 443' 4 100 l
+diagnose sniffer packet port2 'icmp' 1 20 a
+diagnose sniffer packet any 'net 10.0.0.0/8 and not port 22' 6 0 l</code></pre>
+    <p class="code-note">Filtr <strong>tcpdump</strong> sintaksisindədir (<code>host</code>, <code>net</code>, <code>port</code>, <code>tcp</code>, <code>udp</code>, <code>icmp</code>, <code>and</code>, <code>or</code>, <code>not</code>). <code>say</code> 0 olduqda Ctrl+C-yə qədər davam edir. Vaxt: <code>l</code> — lokal, <code>a</code> — UTC.</p>
+</div>
+<div class="table-wrap">
+    <table class="data-table">
+        <thead><tr><th>Verbosity</th><th>Nə göstərir</th></tr></thead>
+        <tbody>
+            <tr><td><strong>1</strong></td><td>Paket başlığı (qısa)</td></tr>
+            <tr><td><strong>2</strong></td><td>Başlıq + IP məlumatı</td></tr>
+            <tr><td><strong>3</strong></td><td>Başlıq + Ethernet məlumatı</td></tr>
+            <tr><td><strong>4</strong></td><td>Başlıq + <strong>interfeys adı</strong> (ən çox istifadə olunan)</td></tr>
+            <tr><td><strong>5</strong></td><td>Başlıq + IP məlumatı + interfeys adı</td></tr>
+            <tr><td><strong>6</strong></td><td>Başlıq + Ethernet məlumatı + interfeys adı (Wireshark üçün)</td></tr>
+        </tbody>
+    </table>
+</div>
+        </section>
+
+        <section id="read" class="section-card">
+            <h2 class="section-title">{{i:search-check}} 2. Nəticəni Şərh Etmək</h2>
+<div class="table-wrap">
+    <table class="data-table">
+        <thead><tr><th>Müşahidə</th><th>Nəticə</th></tr></thead>
+        <tbody>
+            <tr><td>İçəri interfeysdə SYN var, çıxış interfeysdə SYN yoxdur</td><td>FortiGate atır: policy, route və ya RPF</td></tr>
+            <tr><td>Çıxışda SYN var, SYN-ACK yoxdur</td><td>Problem FortiGate-dən kənardadır (ISP, server, firewall qarşıda)</td></tr>
+            <tr><td>SYN-ACK gəlir, amma klientə çatmır</td><td>Cavab FortiGate-də atılır (policy, session, asimmetriya)</td></tr>
+            <tr><td>Yalnız RST görünür</td><td>Server və ya aradakı cihaz bağlantını rədd edir</td></tr>
+        </tbody>
+    </table>
+</div>
+        </section>
+
+        <section id="offload" class="section-card">
+            <h2 class="section-title">{{i:zap}} 3. NP Offload və Sniffer</h2>
+<p class="text-neutral-700 mb-6">Sessiya NP aparatına offload olunubsa, qalan paketlər CPU-dan keçmir və <strong>sniffer onları görməyə bilər</strong> (yalnız ilk paketlər görünür). Dəqiq analiz üçün müvəqqəti olaraq offload-u söndürün:</p>
+<div class="code-block">
+    <pre><code>config firewall policy
+    edit 3
+        set auto-asic-offload disable
+    next
+end</code></pre>
+    <p class="code-note">Test bitəndən sonra offload-u yenidən aktiv edin. GUI-də Network → <strong>Packet Capture</strong> da var: nəticəni PCAP kimi yükləyib Wireshark-da açmaq olar.</p>
+</div>
+        </section>
+
+        <section id="sessions" class="section-card">
+            <h2 class="section-title">{{i:list-video}} 4. Sessiya Cədvəli ilə Birlikdə</h2>
+<div class="code-block">
+    <pre><code>diagnose sys session filter src 10.0.10.5
+diagnose sys session filter dport 443
+diagnose sys session list</code></pre>
+    <p class="code-note">Sniffer paketi göstərir, sessiya cədvəli isə FortiGate-in onu necə <strong>qəbul etdiyini</strong> (policy ID, NAT, timeout). Birlikdə: "paket gəlib, policy 3 ilə buraxılıb, NAT olunub, amma cavab gəlmir" — nəticə: problem xarici tərəfdədir.</p>
+</div>
+        </section>
+
+<!--END-->

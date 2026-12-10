@@ -1,0 +1,81 @@
+<!--PAGE title="IPS: İmza Əsaslı Hücum Aşkarlama və Qoruma" icon="shield-alert" nav="intro:Giriş|sensor:Sensor|predefined:Predefined|tuning:Tuning|failopen:Fail-open"-->
+        <section id="intro" class="section-card">
+            <h2 class="section-title">{{i:shield-alert}} Giriş: Zəifliklərdən Qorunmaq</h2>
+<p class="lead"><strong>IPS (Intrusion Prevention System)</strong> trafikdə məlum hücum və zəiflik istismarı imzalarını axtarır. Hər gün yeni zəifliklər kəşf olunur; IPS imzaları FortiGuard vasitəsilə yenilənir və yamaq tətbiq olunana qədər "virtual yamaq" rolunu oynayır.</p>
+        </section>
+
+        <section id="sensor" class="section-card">
+            <h2 class="section-title">{{i:sliders-horizontal}} 1. IPS Sensoru</h2>
+<div class="code-block">
+    <pre><code>config ips sensor
+    edit "IPS-STD"
+        config entries
+            edit 1
+                set severity critical high
+                set location server
+                set action block
+                set status enable
+            next
+            edit 2
+                set severity medium
+                set action default
+            next
+        end
+    next
+end</code></pre>
+    <p class="code-note">Sensorda <strong>entry</strong>-lər imzaları şiddət (severity), hədəf (server/client), əməliyyat sistemi, protokol və tətbiqə görə filtr edir və action təyin edir.</p>
+</div>
+<div class="table-wrap">
+    <table class="data-table">
+        <thead><tr><th>Action</th><th>Davranış</th></tr></thead>
+        <tbody>
+            <tr><td><strong>default</strong></td><td>İmzanın özünün tövsiyə etdiyi action</td></tr>
+            <tr><td><strong>pass</strong></td><td>İcazə verir, loglamaya bilər</td></tr>
+            <tr><td><strong>monitor</strong></td><td>İcazə verir və loglayır</td></tr>
+            <tr><td><strong>block</strong></td><td>Paketi atır</td></tr>
+            <tr><td><strong>reset</strong></td><td>Bağlantını sıfırlayır</td></tr>
+            <tr><td><strong>quarantine</strong></td><td>Mənbə IP-ni müvəqqəti bloklayır</td></tr>
+        </tbody>
+    </table>
+</div>
+        </section>
+
+        <section id="predefined" class="section-card">
+            <h2 class="section-title">{{i:boxes}} 2. Hazır Sensorlar</h2>
+<div class="feature-grid mb-6">
+    <div class="feature-item">{{i:check}}<p class="text-neutral-700"><strong>default / all_default:</strong> imzaların defolt action-ları ilə.</p></div>
+    <div class="feature-item">{{i:server}}<p class="text-neutral-700"><strong>protect_http_server / protect_email_server:</strong> server tərəfi qoruma üçün optimallaşdırılıb.</p></div>
+    <div class="feature-item">{{i:laptop}}<p class="text-neutral-700"><strong>protect_client:</strong> istifadəçi cihazlarını (brauzer, Office) hədəf alan hücumlar üçün.</p></div>
+    <div class="feature-item">{{i:shield-plus}}<p class="text-neutral-700"><strong>high_security:</strong> daha sərt blok.</p></div>
+</div>
+<div class="note-box">
+    {{i:lightbulb}}
+    <p class="text-neutral-800">Hər şeyi bloklamaq false positive-lərə səbəb ola bilər. Əvvəlcə <strong>monitor</strong> ilə izləyin, loglara baxın, sonra <strong>block</strong>-a keçin.</p>
+</div>
+        </section>
+
+        <section id="tuning" class="section-card">
+            <h2 class="section-title">{{i:wrench}} 3. Tuning və İstisnalar</h2>
+<div class="feature-grid">
+    <div class="feature-item">{{i:map-pin}}<p class="text-neutral-700"><strong>IP exemption:</strong> konkret mənbə/təyinat üçün imzanı söndürmək.</p></div>
+    <div class="feature-item">{{i:camera}}<p class="text-neutral-700"><strong>Packet logging:</strong> <code>set log-packet enable</code> — imza işləyəndə paketi log ilə saxlayır (analiz üçün).</p></div>
+    <div class="feature-item">{{i:pen-line}}<p class="text-neutral-700"><strong>Custom signature:</strong> öz imzanızı yazmaq (daxili tətbiq üçün).</p></div>
+    <div class="feature-item">{{i:refresh-cw}}<p class="text-neutral-700"><strong>Yeniləmə:</strong> IPS engine və imzalar FortiGuard ilə yenilənir.</p></div>
+</div>
+        </section>
+
+        <section id="failopen" class="section-card">
+            <h2 class="section-title">{{i:triangle-alert}} 4. Fail-open və Performans</h2>
+<p class="text-neutral-700 mb-6">IPS engine yüklənəndə və ya xəta verəndə trafikə nə olacağını <strong>fail-open</strong> ayarı təyin edir: açıqdırsa trafik yoxlamasız keçir (əlçatanlıq), bağlıdırsa bloklanır (təhlükəsizlik).</p>
+<div class="code-block">
+    <pre><code>config ips global
+    set fail-open enable
+end
+
+get system performance status
+diagnose sys top 2 15</code></pre>
+    <p class="code-note">Mühitin prioritetinə görə qərar verin: <strong>təhlükəsizlik</strong> yoxsa <strong>əlçatanlıq</strong>. Performans problemində <code>ipsengine</code> prosesinin CPU-sunu izləyin.</p>
+</div>
+        </section>
+
+<!--END-->

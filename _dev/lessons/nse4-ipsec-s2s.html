@@ -1,0 +1,103 @@
+<!--PAGE title="Site-to-Site IPsec VPN: Konfiqurasiya və Troubleshooting" icon="cable" nav="intro:Giriş|p1:Phase 1|p2:Phase 2|route:Route və policy|verify:Yoxlama"-->
+        <section id="intro" class="section-card">
+            <h2 class="section-title">{{i:cable}} Giriş: HQ ↔ Filial</h2>
+<p class="lead">İki ofisi (HQ <code>10.10.0.0/16</code> və Filial <code>10.20.0.0/16</code>) birləşdirmək üçün hər iki FortiGate-də <strong>eyni</strong> parametrlərlə (simmetrik) tunel qurulur. Dörd şey lazımdır: <strong>Phase 1</strong>, <strong>Phase 2</strong>, <strong>route</strong> və <strong>firewall policy</strong>.</p>
+        </section>
+
+        <section id="p1" class="section-card">
+            <h2 class="section-title">{{i:settings}} 1. Phase 1 Konfiqurasiyası</h2>
+<div class="code-block">
+    <pre><code>config vpn ipsec phase1-interface
+    edit "TO-BRANCH"
+        set interface "wan1"
+        set ike-version 2
+        set remote-gw 198.51.100.10
+        set peertype any
+        set proposal aes256-sha256
+        set dhgrp 14
+        set psksecret &lt;güclü-açar&gt;
+        set dpd on-idle
+        set dpd-retryinterval 10
+    next
+end</code></pre>
+    <p class="code-note">Filial tərəfdə <code>remote-gw</code> HQ-nun WAN IP-si olur, qalan parametrlər eyni qalır. PSK güclü və hər iki tərəfdə eyni olmalıdır. <code>dpd</code> (Dead Peer Detection) peer-in itdiyini aşkarlayıb tuneli yenidən qurur.</p>
+</div>
+        </section>
+
+        <section id="p2" class="section-card">
+            <h2 class="section-title">{{i:layers}} 2. Phase 2 Konfiqurasiyası</h2>
+<div class="code-block">
+    <pre><code>config vpn ipsec phase2-interface
+    edit "TO-BRANCH-P2"
+        set phase1name "TO-BRANCH"
+        set proposal aes256-sha256
+        set pfs enable
+        set dhgrp 14
+        set src-subnet 10.10.0.0 255.255.0.0
+        set dst-subnet 10.20.0.0 255.255.0.0
+        set auto-negotiate enable
+    next
+end</code></pre>
+    <p class="code-note">Selector-lər (<code>src-subnet</code>/<code>dst-subnet</code>) iki tərəfdə <strong>güzgü</strong> kimi olmalıdır: HQ-da src=10.10, dst=10.20 isə Filialda src=10.20, dst=10.10. Uyğunsuzluq Phase 2-nin qurulmamasına səbəb olur.</p>
+</div>
+        </section>
+
+        <section id="route" class="section-card">
+            <h2 class="section-title">{{i:route}} 3. Route və Firewall Policy</h2>
+<div class="code-block">
+    <pre><code>config router static
+    edit 10
+        set dst 10.20.0.0 255.255.0.0
+        set device "TO-BRANCH"
+    next
+    edit 11
+        set dst 10.20.0.0 255.255.0.0
+        set blackhole enable
+        set distance 254
+    next
+end
+
+config firewall policy
+    edit 40
+        set name "LAN-to-BRANCH"
+        set srcintf "lan"
+        set dstintf "TO-BRANCH"
+        set srcaddr "NET-HQ"
+        set dstaddr "NET-BRANCH"
+        set action accept
+        set schedule "always"
+        set service "ALL"
+        set nat disable
+    next
+    edit 41
+        set name "BRANCH-to-LAN"
+        set srcintf "TO-BRANCH"
+        set dstintf "lan"
+        set srcaddr "NET-BRANCH"
+        set dstaddr "NET-HQ"
+        set action accept
+        set schedule "always"
+        set service "ALL"
+        set nat disable
+    next
+end</code></pre>
+    <p class="code-note">Route-based VPN-də trafik <strong>route ilə</strong> tunelə yönləndirilir, ona görə uzaq şəbəkəyə tunel interfeysi üzərindən static route lazımdır. İki istiqamət üçün ayrıca policy yazılır. <strong>NAT söndürülür</strong> (aralarında özəl şəbəkə var). Distance 254 olan blackhole route tunel düşəndə trafikin default route-la internetə sızmasının qarşısını alır.</p>
+</div>
+        </section>
+
+        <section id="verify" class="section-card">
+            <h2 class="section-title">{{i:search-check}} 4. Yoxlama Addımları</h2>
+<ol class="steps max-w-3xl mx-auto mb-6">
+    <li><p class="text-neutral-700"><code>get vpn ipsec tunnel summary</code> — tunel "up"-dırmı? Gələn/gedən baytlar artırmı?</p></li>
+    <li><p class="text-neutral-700">Tunel qalxmırsa: <code>diagnose vpn ike gateway list</code> və IKE debug — Phase 1 yoxsa Phase 2 problemi?</p></li>
+    <li><p class="text-neutral-700">Tunel up, ping yoxdur: <code>get router info routing-table details &lt;uzaq-IP&gt;</code> — route tunelə gedirmi?</p></li>
+    <li><p class="text-neutral-700">Policy hit count və <code>diagnose debug flow</code> — paket <code>Allowed by Policy</code> ilə keçirmi?</p></li>
+    <li><p class="text-neutral-700">İki tərəfdə <strong>selector-lər</strong> və <strong>subnet</strong>-lər güzgü kimidirmi? Üst-üstə düşən subnet yoxdurmu?</p></li>
+</ol>
+<div class="note-box">
+    {{i:lightbulb}}
+    <p class="text-neutral-800">Aralarında üst-üstə düşən subnet (məsələn hər ofisdə <code>192.168.1.0/24</code>) varsa NAT (VIP/IP pool ilə) və ya subnet dəyişikliyi lazımdır.</p>
+</div>
+        </section>
+
+<!--END-->

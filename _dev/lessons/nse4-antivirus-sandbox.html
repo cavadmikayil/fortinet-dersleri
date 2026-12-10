@@ -1,0 +1,86 @@
+<!--PAGE title="Antivirus, Botnet və Sandbox" icon="bug" nav="intro:Giriş|profile:Profil|features:Əlavə|botnet:Botnet|sandbox:Sandbox|test:Test"-->
+        <section id="intro" class="section-card">
+            <h2 class="section-title">{{i:bug}} Giriş: Məlum və Naməlum Zərərli Proqramlar</h2>
+<p class="lead">Antivirus FortiGuard <strong>imzaları</strong> ilə məlum zərərli faylları tapır. Naməlum (zero-day) təhdidlər üçün isə fayl <strong>sandbox</strong>-a göndərilir: təcrid olunmuş mühitdə işə salınır və davranışı analiz edilir.</p>
+        </section>
+
+        <section id="profile" class="section-card">
+            <h2 class="section-title">{{i:shield-check}} 1. Antivirus Profili</h2>
+<div class="code-block">
+    <pre><code>config antivirus profile
+    edit "AV-STD"
+        set feature-set flow
+        config http
+            set av-scan block
+        end
+        config ftp
+            set av-scan block
+        end
+        config smtp
+            set av-scan monitor
+        end
+        set outbreak-prevention block
+    next
+end</code></pre>
+    <p class="code-note">Hər protokol (HTTP, FTP, SMTP, POP3, IMAP, MAPI, CIFS, SSH) üçün action seçilir: <strong>block</strong> (blokla), <strong>monitor</strong> (yalnız logla), <strong>disable</strong>. HTTPS trafikinin içinə baxmaq üçün <strong>SSL deep inspection</strong> lazımdır.</p>
+</div>
+        </section>
+
+        <section id="features" class="section-card">
+            <h2 class="section-title">{{i:sparkles}} 2. Əlavə İmkanlar</h2>
+<div class="feature-grid">
+    <div class="feature-item">{{i:zap}}<p class="text-neutral-700"><strong>Outbreak prevention:</strong> FortiGuard-ın tez yayılan yeni təhdidlər üçün əlavə imza bazası.</p></div>
+    <div class="feature-item">{{i:file-lock}}<p class="text-neutral-700"><strong>Content disarm and reconstruction (CDR):</strong> faylın aktiv məzmununu (makro, skript) təmizləyib təhlükəsiz nüsxə təqdim edir.</p></div>
+    <div class="feature-item">{{i:ban}}<p class="text-neutral-700"><strong>External blocklist:</strong> öz hash siyahınızı əlavə etmək.</p></div>
+    <div class="feature-item">{{i:archive-restore}}<p class="text-neutral-700"><strong>Arxivlər:</strong> şifrəli arxivi skan etmək mümkün deyil — siyasət qərarı lazımdır (blokla/icazə ver).</p></div>
+</div>
+        </section>
+
+        <section id="botnet" class="section-card">
+            <h2 class="section-title">{{i:radar}} 3. Botnet Qoruması</h2>
+<p class="text-neutral-700 mb-6">Yoluxmuş kompüter komanda-nəzarət (C&amp;C) serverlərinə qoşulmağa çalışır. FortiGate bunu <strong>IPS</strong> (botnet IP-ləri), <strong>DNS filter</strong> (botnet domenləri) və <strong>web filter</strong> vasitəsilə tapıb blokla bilər.</p>
+<div class="code-block">
+    <pre><code>config ips sensor
+    edit "IPS-STD"
+        set scan-botnet-connections block
+    next
+end</code></pre>
+    <p class="code-note">Botnet loqları yoluxmuş daxili cihazı tapmaq üçün çox qiymətli məlumatdır: <strong>mənbə IP</strong> yoluxmuş hostdur.</p>
+</div>
+        </section>
+
+        <section id="sandbox" class="section-card">
+            <h2 class="section-title">{{i:flask-conical}} 4. Sandbox İnteqrasiyası</h2>
+<div class="table-wrap mb-6">
+    <table class="data-table">
+        <thead><tr><th>Növ</th><th>Qeyd</th></tr></thead>
+        <tbody>
+            <tr><td><strong>FortiSandbox (appliance/VM)</strong></td><td>Lokal sandbox serveri</td></tr>
+            <tr><td><strong>FortiSandbox Cloud / FortiGate Cloud Sandbox</strong></td><td>Bulud sandbox — aparat tələb etmir (lisenziyaya görə)</td></tr>
+        </tbody>
+    </table>
+</div>
+<ol class="steps max-w-3xl mx-auto mb-6">
+    <li><p class="text-neutral-700">FortiGate fayla antivirus imza yoxlaması edir.</p></li>
+    <li><p class="text-neutral-700">Naməlum şübhəli fayl sandbox-a göndərilir.</p></li>
+    <li><p class="text-neutral-700">Sandbox nəticəni (təmiz/zərərli) qaytarır.</p></li>
+    <li><p class="text-neutral-700">Zərərli nəticə FortiGuard-a və Security Fabric-ə ötürülür; yeni imza yaranır.</p></li>
+</ol>
+<div class="note-box">
+    {{i:lightbulb}}
+    <p class="text-neutral-800">Bəzi versiyalarda <strong>inline sandbox</strong> fayl nəticəsi gələnə qədər faylı saxlayır (gecikmə yaranır). Real vaxt tələbləri olan trafikdə (məs. video) ehtiyatlı olun.</p>
+</div>
+        </section>
+
+        <section id="test" class="section-card">
+            <h2 class="section-title">{{i:search-check}} 5. Test: EICAR</h2>
+<p class="text-neutral-700 mb-6">Antivirusun işlədiyini təhlükəsiz yoxlamaq üçün <strong>EICAR test faylı</strong> istifadə olunur — zərərli deyil, amma bütün AV məhsulları onu "virus" kimi tanıyır. HTTP üzərindən endirməyə çalışdıqda FortiGate blok səhifəsi göstərməlidir.</p>
+<div class="code-block">
+    <pre><code>diagnose debug application scanunit -1
+get system status
+execute update-now</code></pre>
+    <p class="code-note">Test uğursuzdursa: policy-də AV profil seçilibmi, HTTPS üçün deep inspection varmı, imzalar yenilənibmi (<code>diagnose autoupdate status</code>) — bunları yoxlayın.</p>
+</div>
+        </section>
+
+<!--END-->

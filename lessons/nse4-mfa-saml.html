@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>MFA: FortiToken və SAML SSO — Fortinet Dərsləri</title>
+    <meta name="description" content="FortiToken növləri, iki faktorlu girişin qurulması, push bildiriş, SAML SP kimi FortiGate və identity provider ilə inteqrasiya.">
+    <link rel="canonical" href="https://cavadmikayil.github.io/fortinet-dersleri/lessons/nse4-mfa-saml.html">
+    <meta name="theme-color" content="#0a0a0a">
+    <meta name="author" content="Cavad Mikayil">
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="../assets/favicon-32.png" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Fortinet Dərsləri">
+    <meta property="og:locale" content="az_AZ">
+    <meta property="og:title" content="MFA: FortiToken və SAML SSO — Fortinet Dərsləri">
+    <meta property="og:description" content="FortiToken növləri, iki faktorlu girişin qurulması, push bildiriş, SAML SP kimi FortiGate və identity provider ilə inteqrasiya.">
+    <meta property="og:url" content="https://cavadmikayil.github.io/fortinet-dersleri/lessons/nse4-mfa-saml.html">
+    <meta property="og:image" content="https://cavadmikayil.github.io/fortinet-dersleri/assets/og.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="../assets/fonts.css">
+    <link rel="stylesheet" href="../assets/theme.css">
+    <link rel="stylesheet" href="../assets/lesson.css">
+    <link rel="stylesheet" href="../assets/site.css">
+    <link rel="stylesheet" href="../assets/tailwind.css">
+</head>
+<body class="antialiased">
+
+    <header class="lesson-header" data-site-header>
+        <div class="lesson-header-inner">
+            <div class="lesson-head-title">
+                <a href="../index.html#nse4" class="lesson-back" title="Bütün dərslər"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-left"></use></svg></a>
+                <h1><svg class="icon text-amber-600" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#fingerprint"></use></svg> MFA: FortiToken və SAML SSO</h1>
+                <span class="lesson-badge">NSE 4 · 34-ci dərs</span>
+            </div>
+            <nav class="lesson-nav" aria-label="Dərsin bölmələri">
+                <a href="#intro" class="nav-link">Giriş</a>
+                <a href="#tokens" class="nav-link">Token növləri</a>
+                <a href="#config" class="nav-link">Konfiqurasiya</a>
+                <a href="#saml" class="nav-link">SAML</a>
+                <a href="#trouble" class="nav-link">Troubleshooting</a>
+                <a href="#videos" class="nav-link">Video</a>
+                <a href="../quiz.html?t=n34" class="nav-link nav-quiz"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#notebook-pen"></use></svg> Quiz</a>
+                <button class="theme-toggle-btn" aria-label="Tema dəyiş"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#moon"></use></svg></button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 sm:px-6 py-8 max-w-6xl">
+        <section id="intro" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#fingerprint"></use></svg> Giriş: Parol Tək Kifayət Deyil</h2>
+<p class="lead">Oğurlanmış parol hücumların ən çox yayılmış yoludur. <strong>MFA</strong> (multi-factor authentication) ikinci faktor — bildiyiniz (parol) və <strong>sahib olduğunuz</strong> (token) — tələb edir. FortiGate həm öz tokenlərini, həm də xarici identity provider-ləri (SAML) dəstəkləyir.</p>
+        </section>
+
+        <section id="tokens" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#smartphone"></use></svg> 1. FortiToken Növləri</h2>
+<div class="table-wrap">
+    <table class="data-table">
+        <thead><tr><th>Növ</th><th>Necə işləyir</th><th>Qeyd</th></tr></thead>
+        <tbody>
+            <tr><td><strong>FortiToken Mobile (FTM)</strong></td><td>Telefon tətbiqi; OTP kodu və ya push təsdiqi</td><td>Çox rahat; telefon itərsə yenidən aktivləşdirmə lazımdır</td></tr>
+            <tr><td><strong>FortiToken hardware</strong></td><td>Fiziki cihaz, vaxta əsaslı OTP</td><td>Telefon istifadə edə bilməyənlər üçün</td></tr>
+            <tr><td><strong>Email / SMS token</strong></td><td>OTP e-poçt/SMS ilə göndərilir</td><td>Ehtiyat üsul, daha az təhlükəsiz</td></tr>
+        </tbody>
+    </table>
+</div>
+        </section>
+
+        <section id="config" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#settings"></use></svg> 2. İki Faktorlu Giriş</h2>
+<div class="code-block">
+    <pre><code>config user local
+    edit "ali.mammadov"
+        set type password
+        set passwd &lt;parol&gt;
+        set two-factor fortitoken
+        set fortitoken "FTKMOB0000000001"
+        set email-to "ali@example.az"
+    next
+end</code></pre>
+    <p class="code-note">Token istifadəçiyə təyin edilir; FTM aktivləşdirmə üçün istifadəçi e-poçtuna kod/link gəlir. Eyni mexanizm VPN, admin girişi və captive portal üçün işləyir.</p>
+</div>
+<div class="feature-grid">
+    <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#bell-ring"></use></svg><p class="text-neutral-700"><strong>Push:</strong> FortiGate-in FTM push xidməti üçün əlçatan olması lazımdır (interfeysdə <code>ftm</code> access) — telefon internet üzərindən təsdiq göndərir.</p></div>
+    <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#clock"></use></svg><p class="text-neutral-700"><strong>Vaxt:</strong> token vaxta əsaslıdır; FortiGate və token arasında vaxt fərqi olsa kod qəbul olunmaz.</p></div>
+    <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#shield-alert"></use></svg><p class="text-neutral-700"><strong>MFA fatigue:</strong> istifadəçilərə gözləmədikləri push-u təsdiqləməməyi izah edin.</p></div>
+</div>
+        </section>
+
+        <section id="saml" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#log-in"></use></svg> 3. SAML SSO</h2>
+<p class="text-neutral-700 mb-6"><strong>SAML</strong> vahid girişdir: istifadəçi bir dəfə identity provider-ə (IdP: Entra ID, Okta, ADFS, FortiAuthenticator) daxil olur, IdP FortiGate-ə təsdiqləmə (assertion) göndərir. <strong>FortiGate service provider (SP)</strong> rolundadır.</p>
+<div class="code-block">
+    <pre><code>config user saml
+    edit "ENTRA"
+        set cert "fgt-saml-cert"
+        set entity-id "https://vpn.example.az/remote/saml/metadata"
+        set single-sign-on-url "https://vpn.example.az/remote/saml/login"
+        set single-logout-url "https://vpn.example.az/remote/saml/logout"
+        set idp-entity-id "https://sts.windows.net/&lt;tenant&gt;/"
+        set idp-single-sign-on-url "https://login.microsoftonline.com/&lt;tenant&gt;/saml2"
+        set idp-cert "REMOTE_Cert_1"
+        set user-name "username"
+        set group-name "group"
+    next
+end</code></pre>
+    <p class="code-note">SP tərəfindəki URL-lər IdP-də də qeydiyyatdan keçməlidir. IdP sertifikatı FortiGate-ə import olunur. Qrup atributu ilə istifadəçi FortiGate qrupuna bağlanır. SAML VPN portalında, admin GUI girişində və Security Fabric-də istifadə oluna bilər.</p>
+</div>
+        </section>
+
+        <section id="trouble" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#bug"></use></svg> 4. Tipik Problemlər</h2>
+<div class="table-wrap">
+    <table class="data-table">
+        <thead><tr><th>Problem</th><th>Səbəb</th></tr></thead>
+        <tbody>
+            <tr><td>OTP "yanlış" deyilir</td><td>FortiGate və ya telefon vaxtı sinxron deyil</td></tr>
+            <tr><td>Push gəlmir</td><td>FTM push üçün FortiGate əlçatan deyil, <code>ftm</code> allowaccess yoxdur</td></tr>
+            <tr><td>SAML login uğursuz</td><td>URL/Entity ID uyğunsuzluğu, sertifikat, vaxt fərqi, qrup atributu</td></tr>
+        </tbody>
+    </table>
+</div>
+        </section>
+
+        <section id="videos" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-youtube"></use></svg> Video Dərslər</h2>
+            <p class="lead">Mövzunu praktikada görmək üçün müəllifin YouTube kanalındakı video dərslər (yeni pəncərədə açılır).</p>
+            <div class="video-list">
+                <a class="video-link" href="https://www.youtube.com/watch?v=DlNZ2WrNark" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-play"></use></svg><span>FortiToken MFA ilə Fortiyə daxil olmaq, IPsec və SSL VPN üçün Two Factor Authentication</span><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#external-link"></use></svg></a>
+            </div>
+        </section>
+
+        <section class="section-card lesson-end" data-lesson="lessons/nse4-mfa-saml.html">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#flag"></use></svg> Dərsi bitirdiniz?</h2>
+            <p class="lead">Dərsi oxumusunuzsa qeyd edin — irəliləyişiniz Ana Səhifədə görünür. Sonra 6 sualdan ibarət testlə özünüzü yoxlayın.</p>
+            <div class="lesson-end-actions">
+                <button type="button" class="done-btn" data-href="lessons/nse4-mfa-saml.html" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-dot"></use></svg> <span>Oxudum</span></button>
+                <a class="btn-primary" href="../quiz.html?t=n34"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#notebook-pen"></use></svg> Mövzu testi</a>
+            </div>
+            <nav class="pager" aria-label="Dərslər arasında keçid"><a class="pager-link" href="nse4-captive-portal.html"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-left"></use></svg> <span><small>Əvvəlki dərs</small>Firewall Autentifikasiyası: Captive Portal, NTLM və Kerberos</span></a><a class="pager-link next" href="nse4-inspection-modes.html"><span><small>Növbəti dərs</small>Security Profile-ların Əsasları: Profil, Protocol Options və Inspection</span> <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-right"></use></svg></a></nav>
+        </section>
+    </main>
+
+    <footer class="brand-footer">
+        <div class="brand-footer-inner">
+            <div class="brand-footer-top">
+                <div>
+                    <a href="../index.html" class="brand-footer-name"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#shield-check"></use></svg> Fortinet Dərsləri</a>
+                    <p class="brand-footer-tagline">Cavad Mikayil — IT Director, IT Instructor, Network Security Engineer · PCNSA · FCP · Security+ · 2xCCNA</p>
+                </div>
+                <nav class="brand-footer-links" aria-label="Footer keçidləri">
+                    <a href="../index.html">Ana Səhifə</a>
+                    <a href="../quiz.html">Quiz</a>
+                    <a href="../cli.html">CLI Arayışı</a>
+                    <a href="https://portal.cavadmikayil.com/" target="_blank" rel="noopener">Təlim Portalı</a>
+                </nav>
+            </div>
+            <div class="brand-footer-social-wrap">
+                <div class="brand-footer-social" aria-label="Sosial şəbəkələr">
+                    <a href="https://youtube.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="YouTube kanalı" aria-label="YouTube kanalı"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-youtube"></use></svg></a>
+                    <a href="https://az.linkedin.com/in/cavad-mikayil-0a8153212" target="_blank" rel="noopener noreferrer" title="LinkedIn" aria-label="LinkedIn"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-linkedin-in"></use></svg></a>
+                    <a href="https://instagram.com/cavadmikayil.com_" target="_blank" rel="noopener noreferrer" title="Instagram" aria-label="Instagram"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-instagram"></use></svg></a>
+                    <a href="https://t.me/cavadmikayil" target="_blank" rel="noopener noreferrer" title="Telegram" aria-label="Telegram"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-telegram"></use></svg></a>
+                    <a href="https://tiktok.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="TikTok" aria-label="TikTok"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-tiktok"></use></svg></a>
+                    <a href="https://cavadmikayil.com" target="_blank" rel="noopener noreferrer" title="Blog sayt" aria-label="Blog sayt"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#globe"></use></svg></a>
+                    <a href="mailto:info@cavadmikayil.com" title="Email" aria-label="Email"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#mail"></use></svg></a>
+                </div>
+            </div>
+            <p class="brand-footer-disclaimer">Fortinet, FortiGate, FortiManager, FortiAnalyzer və digər məhsul adları Fortinet, Inc. şirkətinin ticarət nişanlarıdır. Bu sayt müstəqil təhsil resursudur və Fortinet ilə rəsmi əlaqəsi yoxdur.</p>
+            <p class="brand-footer-copy">&copy; 2026 <strong>Cavad Mikayil</strong>. Bütün hüquqlar qorunur.</p>
+        </div>
+    </footer>
+
+    <script src="../assets/lesson.js"></script>
+    <script src="../assets/theme.js"></script>
+</body>
+</html>

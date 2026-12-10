@@ -1,0 +1,77 @@
+<!--PAGE title="MFA: FortiToken və SAML SSO" icon="fingerprint" nav="intro:Giriş|tokens:Token növləri|config:Konfiqurasiya|saml:SAML|trouble:Troubleshooting"-->
+        <section id="intro" class="section-card">
+            <h2 class="section-title">{{i:fingerprint}} Giriş: Parol Tək Kifayət Deyil</h2>
+<p class="lead">Oğurlanmış parol hücumların ən çox yayılmış yoludur. <strong>MFA</strong> (multi-factor authentication) ikinci faktor — bildiyiniz (parol) və <strong>sahib olduğunuz</strong> (token) — tələb edir. FortiGate həm öz tokenlərini, həm də xarici identity provider-ləri (SAML) dəstəkləyir.</p>
+        </section>
+
+        <section id="tokens" class="section-card">
+            <h2 class="section-title">{{i:smartphone}} 1. FortiToken Növləri</h2>
+<div class="table-wrap">
+    <table class="data-table">
+        <thead><tr><th>Növ</th><th>Necə işləyir</th><th>Qeyd</th></tr></thead>
+        <tbody>
+            <tr><td><strong>FortiToken Mobile (FTM)</strong></td><td>Telefon tətbiqi; OTP kodu və ya push təsdiqi</td><td>Çox rahat; telefon itərsə yenidən aktivləşdirmə lazımdır</td></tr>
+            <tr><td><strong>FortiToken hardware</strong></td><td>Fiziki cihaz, vaxta əsaslı OTP</td><td>Telefon istifadə edə bilməyənlər üçün</td></tr>
+            <tr><td><strong>Email / SMS token</strong></td><td>OTP e-poçt/SMS ilə göndərilir</td><td>Ehtiyat üsul, daha az təhlükəsiz</td></tr>
+        </tbody>
+    </table>
+</div>
+        </section>
+
+        <section id="config" class="section-card">
+            <h2 class="section-title">{{i:settings}} 2. İki Faktorlu Giriş</h2>
+<div class="code-block">
+    <pre><code>config user local
+    edit "ali.mammadov"
+        set type password
+        set passwd &lt;parol&gt;
+        set two-factor fortitoken
+        set fortitoken "FTKMOB0000000001"
+        set email-to "ali@example.az"
+    next
+end</code></pre>
+    <p class="code-note">Token istifadəçiyə təyin edilir; FTM aktivləşdirmə üçün istifadəçi e-poçtuna kod/link gəlir. Eyni mexanizm VPN, admin girişi və captive portal üçün işləyir.</p>
+</div>
+<div class="feature-grid">
+    <div class="feature-item">{{i:bell-ring}}<p class="text-neutral-700"><strong>Push:</strong> FortiGate-in FTM push xidməti üçün əlçatan olması lazımdır (interfeysdə <code>ftm</code> access) — telefon internet üzərindən təsdiq göndərir.</p></div>
+    <div class="feature-item">{{i:clock}}<p class="text-neutral-700"><strong>Vaxt:</strong> token vaxta əsaslıdır; FortiGate və token arasında vaxt fərqi olsa kod qəbul olunmaz.</p></div>
+    <div class="feature-item">{{i:shield-alert}}<p class="text-neutral-700"><strong>MFA fatigue:</strong> istifadəçilərə gözləmədikləri push-u təsdiqləməməyi izah edin.</p></div>
+</div>
+        </section>
+
+        <section id="saml" class="section-card">
+            <h2 class="section-title">{{i:log-in}} 3. SAML SSO</h2>
+<p class="text-neutral-700 mb-6"><strong>SAML</strong> vahid girişdir: istifadəçi bir dəfə identity provider-ə (IdP: Entra ID, Okta, ADFS, FortiAuthenticator) daxil olur, IdP FortiGate-ə təsdiqləmə (assertion) göndərir. <strong>FortiGate service provider (SP)</strong> rolundadır.</p>
+<div class="code-block">
+    <pre><code>config user saml
+    edit "ENTRA"
+        set cert "fgt-saml-cert"
+        set entity-id "https://vpn.example.az/remote/saml/metadata"
+        set single-sign-on-url "https://vpn.example.az/remote/saml/login"
+        set single-logout-url "https://vpn.example.az/remote/saml/logout"
+        set idp-entity-id "https://sts.windows.net/&lt;tenant&gt;/"
+        set idp-single-sign-on-url "https://login.microsoftonline.com/&lt;tenant&gt;/saml2"
+        set idp-cert "REMOTE_Cert_1"
+        set user-name "username"
+        set group-name "group"
+    next
+end</code></pre>
+    <p class="code-note">SP tərəfindəki URL-lər IdP-də də qeydiyyatdan keçməlidir. IdP sertifikatı FortiGate-ə import olunur. Qrup atributu ilə istifadəçi FortiGate qrupuna bağlanır. SAML VPN portalında, admin GUI girişində və Security Fabric-də istifadə oluna bilər.</p>
+</div>
+        </section>
+
+        <section id="trouble" class="section-card">
+            <h2 class="section-title">{{i:bug}} 4. Tipik Problemlər</h2>
+<div class="table-wrap">
+    <table class="data-table">
+        <thead><tr><th>Problem</th><th>Səbəb</th></tr></thead>
+        <tbody>
+            <tr><td>OTP "yanlış" deyilir</td><td>FortiGate və ya telefon vaxtı sinxron deyil</td></tr>
+            <tr><td>Push gəlmir</td><td>FTM push üçün FortiGate əlçatan deyil, <code>ftm</code> allowaccess yoxdur</td></tr>
+            <tr><td>SAML login uğursuz</td><td>URL/Entity ID uyğunsuzluğu, sertifikat, vaxt fərqi, qrup atributu</td></tr>
+        </tbody>
+    </table>
+</div>
+        </section>
+
+<!--END-->

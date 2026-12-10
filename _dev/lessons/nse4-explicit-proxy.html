@@ -1,0 +1,78 @@
+<!--PAGE title="Explicit və Transparent Web Proxy" icon="server" nav="intro:Giriş|explicit:Explicit proxy|policy:Proxy policy|transparent:Transparent proxy|wad:wad"-->
+        <section id="intro" class="section-card">
+            <h2 class="section-title">{{i:server}} Giriş: Brauzer Birbaşa FortiGate-ə Danışır</h2>
+<p class="lead">Adi (transparent) firewall-da klient proxy-dən xəbərsizdir. <strong>Explicit web proxy</strong> rejimində brauzer <strong>proxy kimi FortiGate-in ünvanına</strong> qoşulur. Üstünlüyü: istifadəçi autentifikasiyası (NTLM/Kerberos) sadə və dəqiq olur, HTTPS-də tam URL görünür.</p>
+        </section>
+
+        <section id="explicit" class="section-card">
+            <h2 class="section-title">{{i:globe}} 1. Explicit Proxy Qurmaq</h2>
+<div class="code-block">
+    <pre><code>config web-proxy explicit
+    set status enable
+    set http-incoming-port 8080
+    set pac-file-server-status enable
+    set pac-file-name "proxy.pac"
+end
+
+config system interface
+    edit "lan"
+        set explicit-web-proxy enable
+    next
+end</code></pre>
+    <p class="code-note">Proxy yalnız <strong>explicit-web-proxy aktiv edilmiş interfeysdə</strong> dinləyir. Brauzerə ünvan əl ilə yazıla, GPO ilə paylana və ya <strong>PAC faylı</strong> ilə avtomatik verilə bilər.</p>
+</div>
+        </section>
+
+        <section id="policy" class="section-card">
+            <h2 class="section-title">{{i:brick-wall}} 2. Proxy Policy</h2>
+<div class="code-block">
+    <pre><code>config firewall proxy-policy
+    edit 1
+        set proxy explicit-web
+        set dstintf "wan1"
+        set srcaddr "LAN-NET"
+        set dstaddr "all"
+        set service "webproxy"
+        set action accept
+        set schedule "always"
+        set groups "AD-STAFF"
+        set utm-status enable
+        set av-profile "AV-STD"
+        set webfilter-profile "WF-STD"
+        set ssl-ssh-profile "DEEP-CUSTOM"
+    next
+end</code></pre>
+    <p class="code-note">Explicit proxy trafiki <strong>firewall policy ilə yox, proxy policy ilə</strong> idarə olunur. Proxy policy HTTP başlıqları, URL kateqoriyası, istifadəçi və qrup kimi dərin meyarlardan istifadə edə bilir.</p>
+</div>
+        </section>
+
+        <section id="transparent" class="section-card">
+            <h2 class="section-title">{{i:eye}} 3. Transparent Proxy</h2>
+<p class="text-neutral-700 mb-6">Klient proxy konfiqurasiyasına ehtiyac duymur. Firewall policy-də proxy inspection seçilir və HTTP/HTTPS trafiki şəffaf şəkildə proxy-yə yönləndirilir; sonra proxy policy işləyir. Autentifikasiya NTLM və ya Kerberos ilə, bəzən isə captive portal ilə həll olunur.</p>
+<div class="table-wrap">
+    <table class="data-table">
+        <thead><tr><th></th><th>Explicit</th><th>Transparent</th></tr></thead>
+        <tbody>
+            <tr><td><strong>Klient ayarı</strong></td><td>Brauzerdə proxy ünvanı (PAC/GPO)</td><td>Lazım deyil</td></tr>
+            <tr><td><strong>İstifadəçi autentifikasiyası</strong></td><td>Çox rahat (Kerberos/NTLM brauzerdən)</td><td>Daha məhdud</td></tr>
+            <tr><td><strong>Yayılma</strong></td><td>Yalnız brauzer/proxy dəstəkləyən proqramlar</td><td>Bütün HTTP/HTTPS trafiki</td></tr>
+        </tbody>
+    </table>
+</div>
+        </section>
+
+        <section id="wad" class="section-card">
+            <h2 class="section-title">{{i:activity}} 4. wad Prosesi və Yoxlama</h2>
+<div class="code-block">
+    <pre><code>diagnose test application wad 1000
+diagnose wad session list
+diagnose debug application wad -1</code></pre>
+    <p class="code-note">Proxy trafiki <strong>wad</strong> prosesindədir. Yüksək yük və yaddaş istifadəsi proxy rejiminin xüsusiyyətidir; model seçimində və SSL inspection istisnalarında bunu nəzərə alın.</p>
+</div>
+<div class="feature-grid">
+    <div class="feature-item">{{i:refresh-cw}}<p class="text-neutral-700"><strong>Forward proxy:</strong> FortiGate trafiki başqa (yuxarı) proxy-yə göndərə bilər (<code>web-proxy forward-server</code>).</p></div>
+    <div class="feature-item">{{i:lock}}<p class="text-neutral-700"><strong>Autentifikasiya:</strong> proxy policy-də qrup seçmək istifadəçini avtomatik autentifikasiya mexanizminə yönləndirir.</p></div>
+</div>
+        </section>
+
+<!--END-->

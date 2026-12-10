@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>Security Profile-ların Əsasları: Profil, Protocol Options və Inspection — Fortinet Dərsləri</title>
+    <meta name="description" content="Security profile növləri, policy-də tətbiqi, protocol options, flow və proxy inspection fərqləri və profil qrupları.">
+    <link rel="canonical" href="https://cavadmikayil.github.io/fortinet-dersleri/lessons/nse4-inspection-modes.html">
+    <meta name="theme-color" content="#0a0a0a">
+    <meta name="author" content="Cavad Mikayil">
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="../assets/favicon-32.png" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Fortinet Dərsləri">
+    <meta property="og:locale" content="az_AZ">
+    <meta property="og:title" content="Security Profile-ların Əsasları: Profil, Protocol Options və Inspection — Fortinet Dərsləri">
+    <meta property="og:description" content="Security profile növləri, policy-də tətbiqi, protocol options, flow və proxy inspection fərqləri və profil qrupları.">
+    <meta property="og:url" content="https://cavadmikayil.github.io/fortinet-dersleri/lessons/nse4-inspection-modes.html">
+    <meta property="og:image" content="https://cavadmikayil.github.io/fortinet-dersleri/assets/og.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="../assets/fonts.css">
+    <link rel="stylesheet" href="../assets/theme.css">
+    <link rel="stylesheet" href="../assets/lesson.css">
+    <link rel="stylesheet" href="../assets/site.css">
+    <link rel="stylesheet" href="../assets/tailwind.css">
+</head>
+<body class="antialiased">
+
+    <header class="lesson-header" data-site-header>
+        <div class="lesson-header-inner">
+            <div class="lesson-head-title">
+                <a href="../index.html#nse4" class="lesson-back" title="Bütün dərslər"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-left"></use></svg></a>
+                <h1><svg class="icon text-amber-600" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#shield-check"></use></svg> Security Profile-ların Əsasları: Profil, Protocol Options və Inspection</h1>
+                <span class="lesson-badge">NSE 4 · 35-ci dərs</span>
+            </div>
+            <nav class="lesson-nav" aria-label="Dərsin bölmələri">
+                <a href="#intro" class="nav-link">Giriş</a>
+                <a href="#types" class="nav-link">Növlər</a>
+                <a href="#apply" class="nav-link">Tətbiq</a>
+                <a href="#options" class="nav-link">Protocol options</a>
+                <a href="#modes" class="nav-link">Flow və proxy</a>
+                <a href="../quiz.html?t=n35" class="nav-link nav-quiz"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#notebook-pen"></use></svg> Quiz</a>
+                <button class="theme-toggle-btn" aria-label="Tema dəyiş"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#moon"></use></svg></button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 sm:px-6 py-8 max-w-6xl">
+        <section id="intro" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#shield-check"></use></svg> Giriş: İcazə Verilən Trafik də Təhlükəli Ola Bilər</h2>
+<p class="lead">Firewall policy "bu trafikə icazə var" deyir; <strong>security profile</strong>-lar isə icazə verilmiş trafikin <strong>içinə</strong> baxır: virus, zərərli sayt, qadağan olunmuş tətbiq, hücum imzası. Profil policy-yə bağlandıqda tətbiq olunur.</p>
+        </section>
+
+        <section id="types" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#layers"></use></svg> 1. Profil Növləri</h2>
+<div class="table-wrap">
+    <table class="data-table">
+        <thead><tr><th>Profil</th><th>Nəyi yoxlayır</th></tr></thead>
+        <tbody>
+            <tr><td><strong>Antivirus</strong></td><td>Zərərli proqram, fayl məzmunu</td></tr>
+            <tr><td><strong>Web Filter</strong></td><td>URL və kateqoriya</td></tr>
+            <tr><td><strong>DNS Filter</strong></td><td>DNS sorğuları (domen kateqoriyası, botnet)</td></tr>
+            <tr><td><strong>Application Control</strong></td><td>Tətbiq (Facebook, BitTorrent, TeamViewer)</td></tr>
+            <tr><td><strong>IPS</strong></td><td>Hücum imzaları, zəifliklər</td></tr>
+            <tr><td><strong>File Filter / DLP</strong></td><td>Fayl növü; həssas məlumat</td></tr>
+            <tr><td><strong>Email Filter</strong></td><td>Spam və e-poçt məzmunu</td></tr>
+            <tr><td><strong>SSL/SSH Inspection</strong></td><td>Şifrəli trafikin açılması (yuxarıdakılara şərait yaradır)</td></tr>
+        </tbody>
+    </table>
+</div>
+        </section>
+
+        <section id="apply" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#settings"></use></svg> 2. Policy-yə Tətbiq</h2>
+<div class="code-block">
+    <pre><code>config firewall policy
+    edit 3
+        set utm-status enable
+        set inspection-mode flow
+        set ssl-ssh-profile "deep-inspection-custom"
+        set av-profile "AV-STD"
+        set webfilter-profile "WF-STD"
+        set dnsfilter-profile "DNSF-STD"
+        set ips-sensor "IPS-STD"
+        set application-list "APP-STD"
+        set profile-protocol-options "PO-STD"
+    next
+end</code></pre>
+    <p class="code-note">Profillər policy-də seçilir; yalnız <strong>accept</strong> policy-lərə tətbiq olunur. Bir profil bir neçə policy-də istifadə oluna bilər. <strong>Profile group</strong> yaradıb bir neçə profili bir yerdə seçmək də mümkündür.</p>
+</div>
+        </section>
+
+        <section id="options" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#sliders-horizontal"></use></svg> 3. Protocol Options</h2>
+<p class="text-neutral-700 mb-6"><strong>Protocol options</strong> profili hansı portlarda hansı protokolun yoxlanacağını və fayl ölçüsü limitlərini müəyyən edir (HTTP, FTP, SMTP, POP3, IMAP, CIFS və s.).</p>
+<div class="feature-grid">
+    <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#hash"></use></svg><p class="text-neutral-700"><strong>Portlar:</strong> HTTP defolt 80; standart olmayan portda işləyən HTTP-ni də yoxlamaq üçün port əlavə edilir.</p></div>
+    <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#ruler"></use></svg><p class="text-neutral-700"><strong>Oversize limit:</strong> limitdən böyük fayl yoxlanılmır (defolt təxminən 10 MB) — bu "keçid" ola bilər, ona görə <code>oversize</code> hərəkətini nəzərdən keçirin.</p></div>
+    <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#flag"></use></svg><p class="text-neutral-700"><strong>Skan rejimi:</strong> flow və proxy-də bəzi parametrlər fərqli davranır.</p></div>
+</div>
+        </section>
+
+        <section id="modes" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#scale"></use></svg> 4. Flow-based və Proxy-based Yoxlama</h2>
+<div class="table-wrap mb-6">
+    <table class="data-table">
+        <thead><tr><th></th><th>Flow-based</th><th>Proxy-based</th></tr></thead>
+        <tbody>
+            <tr><td><strong>Prinsip</strong></td><td>Axın paket-paket yoxlanılır</td><td>Proxy bağlantını tam bitirib faylı yığır, sonra yoxlayır</td></tr>
+            <tr><td><strong>Performans</strong></td><td>Yüksək, gecikmə aşağı</td><td>Daha aşağı, daha çox yaddaş/CPU</td></tr>
+            <tr><td><strong>İnspection mühərriki</strong></td><td>ipsengine</td><td>wad</td></tr>
+            <tr><td><strong>Nə vaxt</strong></td><td>Əksər ssenarilər üçün standart</td><td>Dərin faylı/məzmun əməliyyatları və proxy funksiyaları tələb olunanda</td></tr>
+        </tbody>
+    </table>
+</div>
+<div class="note-box">
+    <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#lightbulb"></use></svg>
+    <p class="text-neutral-800">Rejim policy səviyyəsində seçilir. Bəzi profil parametrləri yalnız bir rejimdə mövcuddur — rejimi dəyişəndə profilin davranışını yenidən yoxlayın.</p>
+</div>
+        </section>
+
+
+        <section class="section-card lesson-end" data-lesson="lessons/nse4-inspection-modes.html">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#flag"></use></svg> Dərsi bitirdiniz?</h2>
+            <p class="lead">Dərsi oxumusunuzsa qeyd edin — irəliləyişiniz Ana Səhifədə görünür. Sonra 6 sualdan ibarət testlə özünüzü yoxlayın.</p>
+            <div class="lesson-end-actions">
+                <button type="button" class="done-btn" data-href="lessons/nse4-inspection-modes.html" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-dot"></use></svg> <span>Oxudum</span></button>
+                <a class="btn-primary" href="../quiz.html?t=n35"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#notebook-pen"></use></svg> Mövzu testi</a>
+            </div>
+            <nav class="pager" aria-label="Dərslər arasında keçid"><a class="pager-link" href="nse4-mfa-saml.html"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-left"></use></svg> <span><small>Əvvəlki dərs</small>MFA: FortiToken və SAML SSO</span></a><a class="pager-link next" href="nse4-antivirus-sandbox.html"><span><small>Növbəti dərs</small>Antivirus, Botnet və Sandbox</span> <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-right"></use></svg></a></nav>
+        </section>
+    </main>
+
+    <footer class="brand-footer">
+        <div class="brand-footer-inner">
+            <div class="brand-footer-top">
+                <div>
+                    <a href="../index.html" class="brand-footer-name"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#shield-check"></use></svg> Fortinet Dərsləri</a>
+                    <p class="brand-footer-tagline">Cavad Mikayil — IT Director, IT Instructor, Network Security Engineer · PCNSA · FCP · Security+ · 2xCCNA</p>
+                </div>
+                <nav class="brand-footer-links" aria-label="Footer keçidləri">
+                    <a href="../index.html">Ana Səhifə</a>
+                    <a href="../quiz.html">Quiz</a>
+                    <a href="../cli.html">CLI Arayışı</a>
+                    <a href="https://portal.cavadmikayil.com/" target="_blank" rel="noopener">Təlim Portalı</a>
+                </nav>
+            </div>
+            <div class="brand-footer-social-wrap">
+                <div class="brand-footer-social" aria-label="Sosial şəbəkələr">
+                    <a href="https://youtube.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="YouTube kanalı" aria-label="YouTube kanalı"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-youtube"></use></svg></a>
+                    <a href="https://az.linkedin.com/in/cavad-mikayil-0a8153212" target="_blank" rel="noopener noreferrer" title="LinkedIn" aria-label="LinkedIn"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-linkedin-in"></use></svg></a>
+                    <a href="https://instagram.com/cavadmikayil.com_" target="_blank" rel="noopener noreferrer" title="Instagram" aria-label="Instagram"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-instagram"></use></svg></a>
+                    <a href="https://t.me/cavadmikayil" target="_blank" rel="noopener noreferrer" title="Telegram" aria-label="Telegram"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-telegram"></use></svg></a>
+                    <a href="https://tiktok.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="TikTok" aria-label="TikTok"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-tiktok"></use></svg></a>
+                    <a href="https://cavadmikayil.com" target="_blank" rel="noopener noreferrer" title="Blog sayt" aria-label="Blog sayt"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#globe"></use></svg></a>
+                    <a href="mailto:info@cavadmikayil.com" title="Email" aria-label="Email"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#mail"></use></svg></a>
+                </div>
+            </div>
+            <p class="brand-footer-disclaimer">Fortinet, FortiGate, FortiManager, FortiAnalyzer və digər məhsul adları Fortinet, Inc. şirkətinin ticarət nişanlarıdır. Bu sayt müstəqil təhsil resursudur və Fortinet ilə rəsmi əlaqəsi yoxdur.</p>
+            <p class="brand-footer-copy">&copy; 2026 <strong>Cavad Mikayil</strong>. Bütün hüquqlar qorunur.</p>
+        </div>
+    </footer>
+
+    <script src="../assets/lesson.js"></script>
+    <script src="../assets/theme.js"></script>
+</body>
+</html>

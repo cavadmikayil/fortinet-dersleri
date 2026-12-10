@@ -2,6 +2,8 @@
 
 FortiGate, FortiManager, FortiAnalyzer və digər Fortinet məhsulları üzrə Azərbaycan dilində pulsuz dərslər, FortiOS CLI arayışı və izahlı quiz.
 
+**Kateqoriyalar:** FortiGate (16 dərs) · **NSE 4 / FCP — FortiGate Administrator (57 dərs)** · FortiManager və FortiAnalyzer (3) · Endpoint, Switch və Access (3) · Digər məhsullar və sertifikatlar (2). Cəmi 81 dərs, 480+ izahlı sual.
+
 Müəllif: **Cavad Mikayil** — IT Director, IT Instructor, Network Security Engineer (PCNSA · FCP · Security+ · 2xCCNA · AZ-900).
 Digər IT dərsləri: [Cavad Mikayil Təlim Portalı](https://portal.cavadmikayil.com/)
 

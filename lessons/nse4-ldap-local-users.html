@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>Lokal İstifadəçilər, Qruplar və LDAP/Active Directory — Fortinet Dərsləri</title>
+    <meta name="description" content="Local user və qruplar, LDAP server qurmaq, bind hesabı, LDAPS, AD qrupları ilə identity-based policy və test əmrləri.">
+    <link rel="canonical" href="https://cavadmikayil.github.io/fortinet-dersleri/lessons/nse4-ldap-local-users.html">
+    <meta name="theme-color" content="#0a0a0a">
+    <meta name="author" content="Cavad Mikayil">
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="../assets/favicon-32.png" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Fortinet Dərsləri">
+    <meta property="og:locale" content="az_AZ">
+    <meta property="og:title" content="Lokal İstifadəçilər, Qruplar və LDAP/Active Directory — Fortinet Dərsləri">
+    <meta property="og:description" content="Local user və qruplar, LDAP server qurmaq, bind hesabı, LDAPS, AD qrupları ilə identity-based policy və test əmrləri.">
+    <meta property="og:url" content="https://cavadmikayil.github.io/fortinet-dersleri/lessons/nse4-ldap-local-users.html">
+    <meta property="og:image" content="https://cavadmikayil.github.io/fortinet-dersleri/assets/og.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="../assets/fonts.css">
+    <link rel="stylesheet" href="../assets/theme.css">
+    <link rel="stylesheet" href="../assets/lesson.css">
+    <link rel="stylesheet" href="../assets/site.css">
+    <link rel="stylesheet" href="../assets/tailwind.css">
+</head>
+<body class="antialiased">
+
+    <header class="lesson-header" data-site-header>
+        <div class="lesson-header-inner">
+            <div class="lesson-head-title">
+                <a href="../index.html#nse4" class="lesson-back" title="Bütün dərslər"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-left"></use></svg></a>
+                <h1><svg class="icon text-amber-600" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#users"></use></svg> Lokal İstifadəçilər, Qruplar və LDAP/Active Directory</h1>
+                <span class="lesson-badge">NSE 4 · 30-ci dərs</span>
+            </div>
+            <nav class="lesson-nav" aria-label="Dərsin bölmələri">
+                <a href="#intro" class="nav-link">Giriş</a>
+                <a href="#local" class="nav-link">Local</a>
+                <a href="#ldap" class="nav-link">LDAP</a>
+                <a href="#groups" class="nav-link">AD qrupları</a>
+                <a href="#test" class="nav-link">Test</a>
+                <a href="#videos" class="nav-link">Video</a>
+                <a href="../quiz.html?t=n30" class="nav-link nav-quiz"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#notebook-pen"></use></svg> Quiz</a>
+                <button class="theme-toggle-btn" aria-label="Tema dəyiş"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#moon"></use></svg></button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 sm:px-6 py-8 max-w-6xl">
+        <section id="intro" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#users"></use></svg> Giriş: Kimlər İnternetə Çıxa Bilər?</h2>
+<p class="lead">IP ünvan istifadəçini tam təmsil etmir. <strong>Identity-based policy</strong> qaydanı IP əvəzinə <strong>istifadəçi və qrupa</strong> bağlayır. İstifadəçilər FortiGate-in lokal bazasında ola bilər, amma real şəbəkələrdə əsas mənbə <strong>Active Directory (LDAP)</strong>-dir.</p>
+        </section>
+
+        <section id="local" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#user"></use></svg> 1. Lokal İstifadəçilər və Qruplar</h2>
+<div class="code-block">
+    <pre><code>config user local
+    edit "ali.mammadov"
+        set type password
+        set passwd &lt;parol&gt;
+    next
+end
+
+config user group
+    edit "LOCAL-USERS"
+        set member "ali.mammadov"
+    next
+end</code></pre>
+    <p class="code-note">Lokal bazadan kiçik mühitlər, müvəqqəti istifadəçilər və ehtiyat hesablar üçün istifadə olunur. Çox istifadəçili mühitdə AD ilə inteqrasiya daha idarə olunandır.</p>
+</div>
+        </section>
+
+        <section id="ldap" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#server"></use></svg> 2. LDAP Server Qurmaq</h2>
+<div class="code-block">
+    <pre><code>config user ldap
+    edit "AD-HQ"
+        set server "10.0.0.10"
+        set cnid "sAMAccountName"
+        set dn "dc=example,dc=az"
+        set type regular
+        set username "CN=svc-fgt,OU=Service,DC=example,DC=az"
+        set password &lt;parol&gt;
+        set secure ldaps
+        set port 636
+    next
+end</code></pre>
+    <p class="code-note"><code>dn</code> axtarışın başladığı kökdür. <code>type regular</code> + <code>username/password</code> — FortiGate-in AD-ya <strong>bind</strong> olduğu xidmət hesabıdır (minimum hüquqla, yalnız oxumaq). <code>cnid sAMAccountName</code> AD-də login adı sahəsidir. LDAPS portu 636-dır; şifrəsiz LDAP 389-dur.</p>
+</div>
+<div class="feature-grid">
+    <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#lock"></use></svg><p class="text-neutral-700"><strong>LDAPS və ya StartTLS:</strong> parol açıq mətnlə getməsin; AD sertifikatını yoxlamaq üçün CA sertifikatı FortiGate-ə import edilir.</p></div>
+    <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#key-round"></use></svg><p class="text-neutral-700"><strong>Bind hesabı:</strong> adi istifadəçi hesabı yox, xüsusi xidmət hesabı; parolu müddətsiz, hüquqları minimum.</p></div>
+    <div class="feature-item"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#folder-tree"></use></svg><p class="text-neutral-700"><strong>GUI-də "Browse":</strong> DN-ni seçməyə və qrupları görməyə imkan verir — səhv DN ən çox rast gəlinən problemdir.</p></div>
+</div>
+        </section>
+
+        <section id="groups" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#folder-tree"></use></svg> 3. AD Qruplarını FortiGate Qrupuna Bağlamaq</h2>
+<div class="code-block">
+    <pre><code>config user group
+    edit "VPN-USERS"
+        set member "AD-HQ"
+        config match
+            edit 1
+                set server-name "AD-HQ"
+                set group-name "CN=VPN-Users,OU=Groups,DC=example,DC=az"
+            next
+        end
+    next
+end</code></pre>
+    <p class="code-note">FortiGate qrupu AD qrupuna <code>match</code> ilə bağlanır; istifadəçi həmin AD qrupunun üzvüdürsə FortiGate qrupuna daxil sayılır. Bu qrup policy-də <strong>source</strong> kimi seçilir.</p>
+</div>
+        </section>
+
+        <section id="test" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#bug"></use></svg> 4. Test və Troubleshooting</h2>
+<div class="code-block">
+    <pre><code>diagnose test authserver ldap AD-HQ istifadeci parol
+diagnose debug application fnbamd -1
+diagnose debug enable</code></pre>
+    <p class="code-note">Autentifikasiya prosesi <code>fnbamd</code> daemon-undadır. Debug çıxışında bind uğurlu olub-olmadığı, istifadəçinin tapılıb-tapılmadığı və qrupların nə qaytardığı görünür.</p>
+</div>
+<div class="table-wrap">
+    <table class="data-table">
+        <thead><tr><th>Problem</th><th>Yoxlayın</th></tr></thead>
+        <tbody>
+            <tr><td>Bind uğursuz</td><td>Bind hesabının DN-i və parolu, port (389/636), CA sertifikatı</td></tr>
+            <tr><td>İstifadəçi tapılmır</td><td>Base DN, <code>cnid</code> (sAMAccountName vs userPrincipalName)</td></tr>
+            <tr><td>İstifadəçi tapılır, qrup uyğun gəlmir</td><td>Qrupun tam DN-i, <code>group-object-filter</code>, iç-içə qruplar</td></tr>
+        </tbody>
+    </table>
+</div>
+        </section>
+
+        <section id="videos" class="section-card">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-youtube"></use></svg> Video Dərslər</h2>
+            <p class="lead">Mövzunu praktikada görmək üçün müəllifin YouTube kanalındakı video dərslər (yeni pəncərədə açılır).</p>
+            <div class="video-list">
+                <a class="video-link" href="https://www.youtube.com/watch?v=KJPTf9PyRWw" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-play"></use></svg><span>Fortigate Firewall 11 - Local Database User &amp; Groups yaradılması</span><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#external-link"></use></svg></a>
+                <a class="video-link" href="https://www.youtube.com/watch?v=7QSM0rZmlWU" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-play"></use></svg><span>Fortigate Firewall 12 - LDAP Server ilə AD-də olan user və qrupları firewall-a gətirmək</span><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#external-link"></use></svg></a>
+            </div>
+        </section>
+
+        <section class="section-card lesson-end" data-lesson="lessons/nse4-ldap-local-users.html">
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#flag"></use></svg> Dərsi bitirdiniz?</h2>
+            <p class="lead">Dərsi oxumusunuzsa qeyd edin — irəliləyişiniz Ana Səhifədə görünür. Sonra 6 sualdan ibarət testlə özünüzü yoxlayın.</p>
+            <div class="lesson-end-actions">
+                <button type="button" class="done-btn" data-href="lessons/nse4-ldap-local-users.html" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#circle-dot"></use></svg> <span>Oxudum</span></button>
+                <a class="btn-primary" href="../quiz.html?t=n30"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#notebook-pen"></use></svg> Mövzu testi</a>
+            </div>
+            <nav class="pager" aria-label="Dərslər arasında keçid"><a class="pager-link" href="nse4-sdwan-sla-rules.html"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-left"></use></svg> <span><small>Əvvəlki dərs</small>SD-WAN: Health Check, SLA və Rule Strategiyaları</span></a><a class="pager-link next" href="nse4-radius-tacacs.html"><span><small>Növbəti dərs</small>RADIUS və TACACS+: Server, Atributlar və Admin Girişi</span> <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#arrow-right"></use></svg></a></nav>
+        </section>
+    </main>
+
+    <footer class="brand-footer">
+        <div class="brand-footer-inner">
+            <div class="brand-footer-top">
+                <div>
+                    <a href="../index.html" class="brand-footer-name"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#shield-check"></use></svg> Fortinet Dərsləri</a>
+                    <p class="brand-footer-tagline">Cavad Mikayil — IT Director, IT Instructor, Network Security Engineer · PCNSA · FCP · Security+ · 2xCCNA</p>
+                </div>
+                <nav class="brand-footer-links" aria-label="Footer keçidləri">
+                    <a href="../index.html">Ana Səhifə</a>
+                    <a href="../quiz.html">Quiz</a>
+                    <a href="../cli.html">CLI Arayışı</a>
+                    <a href="https://portal.cavadmikayil.com/" target="_blank" rel="noopener">Təlim Portalı</a>
+                </nav>
+            </div>
+            <div class="brand-footer-social-wrap">
+                <div class="brand-footer-social" aria-label="Sosial şəbəkələr">
+                    <a href="https://youtube.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="YouTube kanalı" aria-label="YouTube kanalı"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-youtube"></use></svg></a>
+                    <a href="https://az.linkedin.com/in/cavad-mikayil-0a8153212" target="_blank" rel="noopener noreferrer" title="LinkedIn" aria-label="LinkedIn"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-linkedin-in"></use></svg></a>
+                    <a href="https://instagram.com/cavadmikayil.com_" target="_blank" rel="noopener noreferrer" title="Instagram" aria-label="Instagram"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-instagram"></use></svg></a>
+                    <a href="https://t.me/cavadmikayil" target="_blank" rel="noopener noreferrer" title="Telegram" aria-label="Telegram"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-telegram"></use></svg></a>
+                    <a href="https://tiktok.com/@cavadmikayil" target="_blank" rel="noopener noreferrer" title="TikTok" aria-label="TikTok"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#brand-tiktok"></use></svg></a>
+                    <a href="https://cavadmikayil.com" target="_blank" rel="noopener noreferrer" title="Blog sayt" aria-label="Blog sayt"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#globe"></use></svg></a>
+                    <a href="mailto:info@cavadmikayil.com" title="Email" aria-label="Email"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=f4970381#mail"></use></svg></a>
+                </div>
+            </div>
+            <p class="brand-footer-disclaimer">Fortinet, FortiGate, FortiManager, FortiAnalyzer və digər məhsul adları Fortinet, Inc. şirkətinin ticarət nişanlarıdır. Bu sayt müstəqil təhsil resursudur və Fortinet ilə rəsmi əlaqəsi yoxdur.</p>
+            <p class="brand-footer-copy">&copy; 2026 <strong>Cavad Mikayil</strong>. Bütün hüquqlar qorunur.</p>
+        </div>
+    </footer>
+
+    <script src="../assets/lesson.js"></script>
+    <script src="../assets/theme.js"></script>
+</body>
+</html>
